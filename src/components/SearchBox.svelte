@@ -139,7 +139,7 @@
   
   .search-main input {
     flex: 1;
-    min-width: 0; /* КРИТИЧНО: Исправляет вылезание галочки на мобильных */
+    min-width: 0; /* Фикс для мобильных */
     border: none;
     background: transparent;
     font: 500 20px/1.4 "Manrope", sans-serif;

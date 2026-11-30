@@ -12,23 +12,23 @@
 <div class="app-container">
   <BackgroundWords />
   
-  <!-- Плавающее меню -->
   <div class="floating-top">
-    <!-- Тема теперь слева -->
+    <!-- Тема слева -->
     <div class="floating-top__left">
       <ThemeToggle />
     </div>
     
+    <!-- Логотип по центру -->
     <div class="floating-top__center">
       <Wordmark />
     </div>
     
+    <!-- Язык справа -->
     <div class="floating-top__right">
       <LangSwitch />
     </div>
   </div>
 
-  <!-- z-index: 10 гарантирует, что контент поверх фоновых слов -->
   <main class="main-layout" class:landing={appState.layout === "landing"} class:results={appState.layout === "results"}>
     <div class="search-section">
       <SearchBox />
@@ -64,7 +64,7 @@
   
   .floating-top {
     position: fixed; top: 0; left: 0; width: 100vw; height: 80px;
-    pointer-events: none; z-index: 50; /* Шапка поверх всего */
+    pointer-events: none; z-index: 50;
   }
   .floating-top__left {
     position: absolute; left: 24px; top: 24px; pointer-events: auto;
@@ -79,7 +79,7 @@
   .main-layout {
     display: flex; flex-direction: column; align-items: center;
     width: 100vw; min-height: 100vh; position: relative; 
-    z-index: 10; /* Контент над фоном */
+    z-index: 10; /* Контент выше фона */
     transition: padding 0.4s ease, justify-content 0.4s ease;
   }
   .main-layout.landing { justify-content: center; padding-bottom: 10vh; }
