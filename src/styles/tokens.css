@@ -9,18 +9,16 @@
   --mint: #10B981;
   --amber: #F59E0B;
   --rose: #F43F5E;
-  --warm: #F3EEE7;
   --surface: rgba(255, 255, 255, 0.72);
   --glass: rgba(255, 255, 255, 0.55);
-  --scrim: rgba(13, 18, 32, 0.45);
   --tip-bg: rgba(13, 18, 32, 0.92);
   --tip-ink: #F5F7FA;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0B0E15;
-  --ink: #E9EDF5;
-  --muted: #9AA6BC;
+  --bg: #090B10;
+  --ink: #F0F3FA;
+  --muted: #8B96AB;
   --iris: #8B7CF6;
   --azure: #38BDF8;
   --cyan: #67E8F9;
@@ -28,10 +26,8 @@
   --mint: #34D399;
   --amber: #FBBF24;
   --rose: #FB7185;
-  --warm: #1E1A16;
-  --surface: rgba(17, 21, 32, 0.66);
-  --glass: rgba(17, 21, 32, 0.5);
-  --scrim: rgba(0, 0, 0, 0.6);
-  --tip-bg: rgba(233, 237, 245, 0.96);
-  --tip-ink: #0B0E15;
+  --surface: rgba(20, 26, 40, 0.6);
+  --glass: rgba(20, 26, 40, 0.5);
+  --tip-bg: rgba(240, 243, 250, 0.96);
+  --tip-ink: #090B10;
 }

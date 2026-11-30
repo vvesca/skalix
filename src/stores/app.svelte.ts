@@ -1,4 +1,4 @@
-import { slugify } from "$core/slugs";
+import { slugify } from "../core/slugs";
 import type {
   FontCard,
   LangFocus,
@@ -7,7 +7,7 @@ import type {
   Tone,
   ContrastPreset,
   TierPlan
-} from "$core/types";
+} from "../core/types";
 
 type Layout = "landing" | "results";
 type ValidationState = "idle" | "typing" | "valid" | "invalid";
@@ -48,7 +48,7 @@ export const appState = $state<AppState>({
   scenario: "landing",
   tone: "any",
   contrast: "balanced",
-  langFocus: "both",
+  langFocus: (localStorage.getItem("skalix.langFocus") as LangFocus) || "both",
   fullCoverage: false,
   matches: [],
   pool: [],
@@ -65,24 +65,27 @@ export const appState = $state<AppState>({
 });
 
 export async function loadCatalog() {
-  const [cat, aliases] = await Promise.all([
-    fetch("/data/catalog.json").then((r) => r.json()),
-    fetch("/data/aliases.json").then((r) => r.json())
-  ]);
-  appState.catalog = cat.fonts as FontCard[];
-  (window as any).__aliases = aliases;
-}
-
-export async function loadFontData(slug: string) {
-  if (appState.fontsData[slug]) return appState.fontsData[slug];
   try {
-    const res = await fetch(`/data/fonts/${slug}.json`);
-    if (!res.ok) return null;
-    const card = await res.json();
-    appState.fontsData[slug] = card;
-    return card;
-  } catch {
-    return null;
+    const catRes = await fetch("/skalix/data/catalog.json");
+    const cat = await catRes.json();
+    
+    // Скачиваем полные данные для каждого шрифта параллельно
+    const fullFonts = await Promise.all(
+      cat.fonts.map(async (f: any) => {
+        const res = await fetch(`/skalix/data/fonts/${f.slug}.json`);
+        if (res.ok) return await res.json();
+        return f; // fallback
+      })
+    );
+    
+    appState.catalog = fullFonts as FontCard[];
+    
+    const aliasesRes = await fetch("/skalix/data/aliases.json");
+    if (aliasesRes.ok) {
+      (window as any).__aliases = await aliasesRes.json();
+    }
+  } catch (e) {
+    console.error("Failed to load catalog", e);
   }
 }
 
@@ -155,7 +158,6 @@ export function loadResults() {
 
 function buildMatchFor(locked: FontCard, cand: FontCard): Match | null {
   try {
-    // local sync import to keep things simple
     const core = (window as any).__core;
     if (!core) return null;
     const [accent, body] = appState.role === "accent" ? [locked, cand] : [cand, locked];
@@ -211,6 +213,7 @@ function buildMatchFor(locked: FontCard, cand: FontCard): Match | null {
       }
     };
   } catch (e) {
+    console.error(e);
     return null;
   }
 }

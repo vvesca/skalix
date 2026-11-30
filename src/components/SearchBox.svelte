@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { appState, setQuery } from "$stores/app.svelte";
+  import { appState, setQuery } from "../stores/app.svelte";
 
   let inputRef: HTMLInputElement | null = $state(null);
 
@@ -30,11 +30,6 @@
     class:valid={appState.validation === "valid"}
     class:invalid={appState.validation === "invalid"}
     aria-live="polite"
-    aria-label={appState.validation === "valid"
-      ? "Font found"
-      : appState.validation === "invalid"
-        ? "Font not found"
-        : ""}
   >
     {#if appState.validation === "valid"}✓{:else if appState.validation === "invalid"}✗{/if}
   </span>
@@ -49,32 +44,45 @@
     height: 64px;
     background: var(--surface);
     border-radius: 20px;
-    border: 1px solid rgba(13, 18, 32, 0.08);
-    padding: 0 16px;
-    gap: 12px;
-    box-shadow: 0 8px 32px rgba(13, 18, 32, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0 20px;
+    gap: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px) saturate(1.4);
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .search__icon { font-size: 18px; }
+  .search:focus-within {
+    border-color: var(--iris);
+    box-shadow: 0 12px 40px rgba(110, 86, 207, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .search__icon { font-size: 20px; opacity: 0.5; }
   .search input {
     flex: 1;
     border: none;
     background: transparent;
-    font: 500 18px/1.4 "Manrope", sans-serif;
+    font: 500 20px/1.4 "Manrope", sans-serif;
     color: var(--ink);
     outline: none;
   }
+  .search input::placeholder { color: var(--muted); }
   .search__indicator {
-    min-width: 24px;
-    height: 24px;
+    min-width: 28px;
+    height: 28px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: #fff;
+    transition: all 0.2s;
   }
   .search__indicator.valid { background: #10B981; }
   .search__indicator.invalid { background: #F43F5E; }
-  .search.locked { height: 48px; border-radius: 12px; }
+  .search.locked { 
+    height: 52px; 
+    border-radius: 12px;
+    padding: 0 16px;
+  }
+  .search.locked input { font-size: 16px; }
 </style>

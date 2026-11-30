@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { appState, lockFont } from "$stores/app.svelte";
+  import { appState, lockFont } from "../stores/app.svelte";
   import { helpTip } from "../actions/helpTip";
 </script>
 
@@ -25,25 +25,39 @@
     gap: 12px;
     justify-content: center;
     align-items: center;
+    margin-top: 8px;
   }
   .cta {
-    padding: 14px 24px;
-    border-radius: 14px;
+    padding: 16px 32px;
+    border-radius: 16px;
     border: none;
     background: linear-gradient(135deg, var(--iris), var(--violet));
     color: #fff;
-    font: 600 15px/1.2 "Manrope", sans-serif;
+    font: 600 16px/1.2 "Manrope", sans-serif;
     cursor: pointer;
-    transition: opacity 160ms ease;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(110, 86, 207, 0.3);
   }
-  .cta:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cta:hover:not(:disabled) { 
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+  .cta:disabled { 
+    opacity: 0.5; 
+    cursor: not-allowed; 
+    background: var(--muted);
+    box-shadow: none;
+  }
   .cta-secondary {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
     background: var(--surface);
-    border: 1px solid rgba(13, 18, 32, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     cursor: pointer;
-    font-size: 20px;
+    font-size: 24px;
+    backdrop-filter: blur(16px);
+    transition: transform 0.2s;
   }
+  .cta-secondary:hover { transform: scale(1.05); }
 </style>
