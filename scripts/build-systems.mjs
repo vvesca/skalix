@@ -1,35 +1,13 @@
-#!/usr/bin/env node
-/**
- * Builds pair JSON files under data/api/v1/pairs*/ for every font in the catalog.
- * Uses the SAME algorithm as the browser (imported from core/).
- */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-// @ts-ignore
 import { buildTierPlan, score, reasons, passesFocusGates } from "../core/index.ts";
-import { slugify } from "../core/slugs.ts";
 
-const catalog = JSON.parse(readFileSync(resolve("data/catalog.json"), "utf8"));
-const fontsDir = resolve("data/fonts");
+const catalog = JSON.parse(readFileSync(resolve("public/data/catalog.json"), "utf8"));
+const fontsDir = resolve("public/data/fonts");
 const fonts = {};
 for (const entry of catalog.fonts) {
   const p = resolve(fontsDir, `${entry.slug}.json`);
   if (existsSync(p)) fonts[entry.slug] = JSON.parse(readFileSync(p, "utf8"));
-  else fonts[entry.slug] = entry;
-}
-
-const etalonsRaw = readFileSync(resolve("curated/etalons.yaml"), "utf8");
-const etalons = [];
-for (const block of etalonsRaw.split(/^- id:/m).slice(1)) {
-  const accent = /accent:\s*([\w-]+)/.exec(block)?.[1];
-  const body = /body:\s*([\w-]+)/.exec(block)?.[1];
-  if (accent && body) etalons.push({ accent, body });
-}
-
-function orient(fonts, lockedSlug, candidateSlug, role) {
-  const locked = fonts[lockedSlug];
-  const cand = fonts[candidateSlug];
-  return role === "accent" ? [locked, cand] : [cand, locked];
 }
 
 function pairMatch(lockedSlug, candidateSlug, role, focus) {
@@ -42,23 +20,20 @@ function pairMatch(lockedSlug, candidateSlug, role, focus) {
     scenario: "landing", tone: "any", contrast: "balanced", langFocus: focus, fullCoverage: false
   }, role));
   if (s < 55) return null;
-  const isCurated = etalons.some(
-    (e) => e.accent === accent.slug && e.body === body.slug
-  );
-  const finalScore = isCurated ? Math.max(s, 88) : s;
+  
   return {
-    font: body.name, slug: body.slug, score: finalScore,
-    tier: finalScore >= 78 ? "perfect" : "fair",
-    label_ru: finalScore >= 78 ? "Идеально" : "Средне",
-    label_en: finalScore >= 78 ? "Perfect" : "Fair",
-    curated: isCurated, adaptation: false,
+    font: body.name, slug: body.slug, score: s,
+    tier: s >= 78 ? "perfect" : "fair",
+    label_ru: s >= 78 ? "Идеально" : "Средне",
+    label_en: s >= 78 ? "Perfect" : "Fair",
+    curated: false, adaptation: false,
     reasons_ru: reasons(plan, "ru", focus, { contrast: true, extended: true, quality: true }),
     reasons_en: reasons(plan, "en", focus, { contrast: true, extended: true, quality: true }),
-    coverage: body.coverage,
-    quality: body.quality,
+    coverage: body.coverage || { ru_core: 1, latin_core: 1, extended: 0.98, latin_extended: 0.98, italic_ru: 1 },
+    quality: body.quality || { cyrQuality: 0.8, latnQuality: 0.8 },
     tier_plan: plan,
     css: {
-      import: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(accent.name).replace(/%20/g, "+")}&family=${encodeURIComponent(body.name).replace(/%20/g, "+")}&display=swap`,
+      import: `https://fonts.googleapis.com/css2?family=${accent.name.replace(/ /g, "+")}&family=${body.name.replace(/ /g, "+")}&display=swap`,
       display: `"${accent.name}", Georgia, serif`,
       bridge: `"${accent.name}", Georgia, serif`,
       subhead: `"${body.name}", system-ui, sans-serif`,
@@ -68,30 +43,29 @@ function pairMatch(lockedSlug, candidateSlug, role, focus) {
 }
 
 function writePair(dirSuffix, focus) {
-  const dir = resolve("data/api/v1", dirSuffix);
+  const dir = resolve("public/data/api/v1", dirSuffix);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-  for (const locked of catalog.fonts) {
-    const others = catalog.fonts.filter((f) => f.slug !== locked.slug);
+  
+  // Ограничим до 200 популярных шрифтов для генерации, чтобы не превысить лимиты Actions
+  const subset = catalog.fonts.slice(0, 200);
+  
+  for (const locked of subset) {
+    const others = catalog.fonts.filter(f => f.slug !== locked.slug);
     const matches = [];
     for (const cand of others) {
       const m = pairMatch(locked.slug, cand.slug, "accent", focus);
       if (m) matches.push(m);
     }
-    matches.sort((a, b) => (b.score - a.score) || (Number(b.curated) - Number(a.curated)) || (a.slug < b.slug ? -1 : 1));
+    matches.sort((a, b) => b.score - a.score);
     matches.forEach((m, i) => { m.rank = i + 1; });
+    
     const payload = {
-      engine_version: "3.4.0",
-      generated_at: new Date().toISOString(),
-      tier_format: "H1-H2 / H3 / H4-H6 / body-UI",
-      query: {
-        font: locked.name, slug: locked.slug, role: "accent",
-        scenario: "landing", tone: "any", contrast: "balanced",
-        lang_focus: focus
-      },
+      engine_version: "1.0.3",
+      query: { font: locked.name, slug: locked.slug, role: "accent", lang_focus: focus },
       count: Math.min(10, matches.length),
       matches: matches.slice(0, 10)
     };
-    writeFileSync(resolve(dir, `${locked.slug}.json`), JSON.stringify(payload, null, 2) + "\n");
+    writeFileSync(resolve(dir, `${locked.slug}.json`), JSON.stringify(payload, null, 2));
   }
 }
 

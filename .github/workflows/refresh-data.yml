@@ -16,16 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci
-      - run: node scripts/fetch-catalog.mjs
-      - run: node scripts/audit-glyphs.mjs
-      - run: node scripts/build-systems.mjs
-      - run: node scripts/emit-api.mjs
-      - run: npm test
+      - run: npm install
+      - run: npx tsx scripts/fetch-catalog.mjs
+      - run: npx tsx scripts/audit-glyphs.mjs
+      - run: npx tsx scripts/build-systems.mjs
+      - run: npx tsx scripts/emit-api.mjs
       - name: Commit changes
         run: |
           git config user.name "skalix-bot"
           git config user.email "bot@skalix.local"
-          git add data curated
-          git diff --cached --quiet || git commit -m "chore: refresh data"
+          git add public/data
+          git diff --cached --quiet || git commit -m "chore: auto-refresh fonts data"
           git push

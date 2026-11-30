@@ -41,7 +41,7 @@
 </script>
 
 <div class="search-wrapper">
-  <!-- Главная строка (Матовое стекло, standalone) -->
+  <!-- Главная строка (Матовое стекло, без анимации свечения) -->
   <div class="search-main">
     <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="8"></circle>
@@ -75,10 +75,10 @@
     {/if}
   </div>
 
-  <!-- Выезжающая панель (Цвета по запросу) -->
+  <!-- Выезжающая панель (Ширина 100%, меньше высота) -->
   <div class="search-extensions">
     <button class="extension-btn" onclick={randomize}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
         <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle>
@@ -116,7 +116,6 @@
   }
   @media (max-width: 900px) { .search-wrapper { width: calc(100vw - 32px); } }
 
-  /* Свечение только вокруг основной строки */
   .search-main {
     position: relative;
     z-index: 10;
@@ -128,7 +127,7 @@
     backdrop-filter: blur(16px) saturate(1.5);
     -webkit-backdrop-filter: blur(16px) saturate(1.5);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 24px; /* Полностью скругленный */
+    border-radius: 20px;
     padding: 0 20px;
     gap: 12px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -136,26 +135,6 @@
   :global([data-theme="dark"]) .search-main {
     background: rgba(20, 26, 40, 0.7);
     border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .search-main::before {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    z-index: -1;
-    border-radius: 28px;
-    background: linear-gradient(90deg, var(--iris), var(--azure), var(--violet), var(--iris));
-    background-size: 300% 300%;
-    animation: glow 4s linear infinite;
-    filter: blur(16px);
-    opacity: 0.5;
-    transition: opacity 0.3s;
-  }
-  .search-main:focus-within::before { opacity: 0.8; filter: blur(20px); }
-  @keyframes glow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
   }
 
   .search-icon { color: var(--muted); flex-shrink: 0; }
@@ -169,18 +148,10 @@
   }
   .search-main input::placeholder { color: var(--muted); }
 
-  /* Кнопка поиска (стрелка) */
   .search-submit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--iris);
-    color: #fff;
-    border: none;
-    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--iris); color: #fff; border: none; cursor: pointer;
     transition: transform 0.2s;
   }
   .search-submit:hover { transform: scale(1.1); }
@@ -193,19 +164,18 @@
   .search__indicator.valid { background: #10B981; }
   .search__indicator.invalid { background: #F43F5E; }
 
-  /* Выезжающая панель */
+  /* Панель рандомайзера: 100% ширина, высота 32px */
   .search-extensions {
     position: relative;
-    z-index: 5; /* Ниже, чем у инпута */
-    margin-top: -16px; /* Заезжает под инпут */
-    padding-top: 24px; /* Опускает контент ниже перекрытия */
-    padding-bottom: 8px;
-    width: 80%; /* Уже, чем поисковик */
+    z-index: 5;
+    margin-top: -12px; 
+    padding-top: 16px;
+    height: 32px;
+    width: 100%; 
     display: flex;
     justify-content: center;
+    align-items: center;
     border-radius: 0 0 16px 16px;
-    
-    /* Дефолт для светлой темы */
     background: #C1C4C8;
     color: #000;
   }
@@ -216,24 +186,13 @@
   }
 
   .extension-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: transparent;
-    border: none;
-    color: inherit;
-    font: 500 14px "Manrope", sans-serif;
-    cursor: pointer;
-    padding: 6px 16px;
-    border-radius: 8px;
-    transition: background 0.2s;
+    display: flex; align-items: center; gap: 6px;
+    background: transparent; border: none; color: inherit;
+    font: 500 12px "Manrope", sans-serif; cursor: pointer;
+    padding: 2px 12px; border-radius: 8px; transition: background 0.2s;
   }
-  .extension-btn:hover {
-    background: rgba(0, 0, 0, 0.1);
-  }
-  :global([data-theme="dark"]) .extension-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
+  .extension-btn:hover { background: rgba(0, 0, 0, 0.1); }
+  :global([data-theme="dark"]) .extension-btn:hover { background: rgba(255, 255, 255, 0.1); }
 
   .autocomplete {
     position: absolute; top: 64px; left: 0; width: 100%;

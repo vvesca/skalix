@@ -4,12 +4,13 @@
   import ThemeToggle from "./components/ThemeToggle.svelte";
   import SearchBox from "./components/SearchBox.svelte";
   import SystemCard from "./components/SystemCard.svelte";
+  import BackgroundWords from "./components/BackgroundWords.svelte";
   import { appState, showMore, setLangFocus } from "./stores/app.svelte";
   import { t } from "./stores/locale.svelte";
 </script>
 
 <div class="app-container">
-  <div class="aurora-bg"></div>
+  <BackgroundWords />
   
   <div class="floating-top">
     <div class="floating-top__center"><Wordmark /></div>
@@ -50,19 +51,7 @@
 </div>
 
 <style>
-  .app-container { position: relative; min-height: 100vh; }
-  .aurora-bg {
-    position: fixed; inset: 0; z-index: -1; background: var(--bg);
-    background-image: 
-      radial-gradient(ellipse at 20% 20%, rgba(110, 86, 207, 0.15) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 40%, rgba(14, 165, 233, 0.12) 0%, transparent 60%),
-      radial-gradient(ellipse at 50% 80%, rgba(34, 211, 238, 0.08) 0%, transparent 60%);
-    animation: aurora 60s ease infinite alternate;
-  }
-  @keyframes aurora {
-    0% { transform: scale(1) translate(0, 0); }
-    100% { transform: scale(1.1) translate(-2%, 2%); }
-  }
+  .app-container { position: relative; min-height: 100vh; background: var(--bg); }
   
   .floating-top {
     position: fixed; top: 0; left: 0; width: 100vw; height: 80px;
@@ -78,7 +67,7 @@
 
   .main-layout {
     display: flex; flex-direction: column; align-items: center;
-    width: 100vw; min-height: 100vh;
+    width: 100vw; min-height: 100vh; position: relative; z-index: 1;
     transition: padding 0.4s ease, justify-content 0.4s ease;
   }
   .main-layout.landing { justify-content: center; padding-bottom: 10vh; }
