@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Match } from "$core/types";
-  import { t } from "../stores/locale.svelte";
+  import { t, localeState } from "../stores/locale.svelte";
 
   let { match }: { match: Match } = $props();
+
+  const displayReasons = $derived(localeState.current === "ru" ? match.reasons_ru : match.reasons_en);
 </script>
 
 <article class="card">
@@ -14,7 +16,7 @@
     <div class="card__score">{match.score}</div>
   </header>
   <ul class="card__reasons">
-    {#each match.reasons_en.slice(0, 3) as reason}
+    {#each displayReasons.slice(0, 3) as reason}
       <li>{reason}</li>
     {/each}
   </ul>

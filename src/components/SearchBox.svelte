@@ -1,6 +1,6 @@
 <script lang="ts">
   import fuzzysort from "fuzzysort";
-  import { appState, setQuery, randomize } from "../stores/app.svelte";
+  import { appState, setQuery, randomize, lockFont } from "../stores/app.svelte";
   import { t } from "../stores/locale.svelte";
   import type { FontCard } from "$core/types";
 
@@ -25,18 +25,24 @@
     }
   }
 
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.key === "Enter" && appState.validation === "valid") {
+      lockFont();
+      showDropdown = false;
+    }
+  }
+
   function selectSuggestion(name: string) {
     appState.query = name;
     setQuery(name);
     showDropdown = false;
-    inputRef?.focus();
+    lockFont();
   }
 </script>
 
 <div class="search-wrapper">
-  <!-- Главная строка (Матовое стекло) -->
+  <!-- Главная строка (Матовое стекло, standalone) -->
   <div class="search-main">
-    <!-- Иконка поиска (SVG) -->
     <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="8"></circle>
       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -47,6 +53,7 @@
       type="text"
       value={appState.query}
       oninput={onInput}
+      onkeydown={handleKeydown}
       onblur={() => setTimeout(() => showDropdown = false, 150)}
       onfocus={() => { if (suggestions.length > 0) showDropdown = true; }}
       placeholder={t("search.placeholder")}
@@ -54,16 +61,24 @@
       spellcheck="false"
     />
     
-    <span class="search__indicator" class:valid={appState.validation === "valid"} class:invalid={appState.validation === "invalid"}>
-      {#if appState.validation === "valid"}✓{:else if appState.validation === "invalid"}✗{/if}
-    </span>
+    {#if appState.validation === "valid" && appState.layout === "landing"}
+      <button class="search-submit" onclick={lockFont} aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    {:else}
+      <span class="search__indicator" class:valid={appState.validation === "valid"} class:invalid={appState.validation === "invalid"}>
+        {#if appState.validation === "valid"}✓{:else if appState.validation === "invalid"}✗{/if}
+      </span>
+    {/if}
   </div>
 
-  <!-- Нижняя панель (Цвет #67676C) -->
+  <!-- Выезжающая панель (Цвета по запросу) -->
   <div class="search-extensions">
     <button class="extension-btn" onclick={randomize}>
-      <!-- Иконка кубика (SVG) -->
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
         <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle>
@@ -95,18 +110,40 @@
     width: calc(100vw - 300px);
     max-width: 820px;
     margin: 0 auto;
-    border-radius: 20px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   @media (max-width: 900px) { .search-wrapper { width: calc(100vw - 32px); } }
 
-  /* Свечение */
-  .search-wrapper::before {
+  /* Свечение только вокруг основной строки */
+  .search-main {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 24px; /* Полностью скругленный */
+    padding: 0 20px;
+    gap: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+  :global([data-theme="dark"]) .search-main {
+    background: rgba(20, 26, 40, 0.7);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .search-main::before {
     content: '';
     position: absolute;
     inset: -4px;
     z-index: -1;
-    border-radius: 24px;
+    border-radius: 28px;
     background: linear-gradient(90deg, var(--iris), var(--azure), var(--violet), var(--iris));
     background-size: 300% 300%;
     animation: glow 4s linear infinite;
@@ -114,34 +151,14 @@
     opacity: 0.5;
     transition: opacity 0.3s;
   }
-  .search-wrapper:focus-within::before { opacity: 0.8; filter: blur(20px); }
+  .search-main:focus-within::before { opacity: 0.8; filter: blur(20px); }
   @keyframes glow {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
   }
 
-  .search-main {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 64px;
-    background: rgba(255, 255, 255, 0.4); /* Матовое стекло */
-    backdrop-filter: blur(16px) saturate(1.5);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-bottom: none;
-    border-radius: 20px 20px 0 0;
-    padding: 0 20px;
-    gap: 12px;
-    z-index: 2;
-  }
-  :global([data-theme="dark"]) .search-main {
-    background: rgba(20, 26, 40, 0.6);
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .search-icon { color: var(--muted); }
+  .search-icon { color: var(--muted); flex-shrink: 0; }
   .search-main input {
     flex: 1;
     border: none;
@@ -152,15 +169,50 @@
   }
   .search-main input::placeholder { color: var(--muted); }
 
+  /* Кнопка поиска (стрелка) */
+  .search-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--iris);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .search-submit:hover { transform: scale(1.1); }
+
+  .search__indicator {
+    min-width: 24px; height: 24px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .search__indicator.valid { background: #10B981; }
+  .search__indicator.invalid { background: #F43F5E; }
+
+  /* Выезжающая панель */
   .search-extensions {
+    position: relative;
+    z-index: 5; /* Ниже, чем у инпута */
+    margin-top: -16px; /* Заезжает под инпут */
+    padding-top: 24px; /* Опускает контент ниже перекрытия */
+    padding-bottom: 8px;
+    width: 80%; /* Уже, чем поисковик */
     display: flex;
     justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 40px;
-    background: #67676C; /* Заданный цвет */
-    border-radius: 0 0 20px 20px;
-    z-index: 2;
+    border-radius: 0 0 16px 16px;
+    
+    /* Дефолт для светлой темы */
+    background: #C1C4C8;
+    color: #000;
+  }
+
+  :global([data-theme="dark"]) .search-extensions {
+    background: #16171A;
+    color: #fff;
   }
 
   .extension-btn {
@@ -169,28 +221,25 @@
     gap: 8px;
     background: transparent;
     border: none;
-    color: #fff;
+    color: inherit;
     font: 500 14px "Manrope", sans-serif;
     cursor: pointer;
     padding: 6px 16px;
     border-radius: 8px;
     transition: background 0.2s;
   }
-  .extension-btn:hover { background: rgba(0, 0, 0, 0.2); }
-
-  .search__indicator {
-    min-width: 24px; height: 24px; border-radius: 50%;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; color: #fff;
+  .extension-btn:hover {
+    background: rgba(0, 0, 0, 0.1);
   }
-  .search__indicator.valid { background: #10B981; }
-  .search__indicator.invalid { background: #F43F5E; }
+  :global([data-theme="dark"]) .extension-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 
   .autocomplete {
-    position: absolute; top: calc(100% + 12px); left: 0; width: 100%;
+    position: absolute; top: 64px; left: 0; width: 100%;
     background: var(--surface); backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
-    padding: 8px; list-style: none; margin: 0; z-index: 10;
+    padding: 8px; list-style: none; margin: 12px 0 0 0; z-index: 10;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
   }
   .autocomplete button {
