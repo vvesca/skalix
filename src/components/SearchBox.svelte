@@ -32,17 +32,14 @@
   }
 
   function handleBlur() {
-    // Небольшая задержка, чтобы клик по элементу списка успел сработать
-    setTimeout(() => {
-      showDropdown = false;
-    }, 150);
+    setTimeout(() => { showDropdown = false; }, 150);
   }
 </script>
 
 <div class="search-wrapper">
-  <div class="search" class:locked={appState.layout === "results"}>
-    <button class="dice-btn" onclick={randomize} title="Random stack">🎲</button>
-    
+  <!-- Верхняя часть (Инпут) -->
+  <div class="search-main">
+    <span class="search__icon">🔍</span>
     <input
       bind:this={inputRef}
       type="text"
@@ -55,7 +52,6 @@
       autocomplete="off"
       spellcheck="false"
     />
-    
     <span
       class="search__indicator"
       class:valid={appState.validation === "valid"}
@@ -64,13 +60,19 @@
     >
       {#if appState.validation === "valid"}✓{:else if appState.validation === "invalid"}✗{/if}
     </span>
+  </div>
 
-    <!-- Иконка Сохранить появляется только если есть результаты -->
+  <!-- Нижняя часть (Кубик и Сохранение) - выглядит как продолжение блока -->
+  <div class="search-extensions">
+    <button class="extension-btn" onclick={randomize} title="Random stack">🎲</button>
+    
     {#if appState.layout === "results" && appState.matches.length > 0}
-      <button class="save-btn" title="Save results">💾</button>
+      <div class="divider"></div>
+      <button class="extension-btn" title="Save results">💾</button>
     {/if}
   </div>
 
+  <!-- Автокомплит -->
   {#if showDropdown}
     <ul class="autocomplete">
       {#each suggestions as s}
@@ -88,40 +90,23 @@
 <style>
   .search-wrapper {
     position: relative;
-    width: 100%;
-    /* Оставляем 150px от краев на десктопе */
     width: calc(100vw - 300px);
     max-width: 820px;
     margin: 0 auto;
+    /* Свечение привязано к обертке */
   }
 
   @media (max-width: 900px) {
-    .search-wrapper {
-      width: calc(100vw - 32px);
-    }
+    .search-wrapper { width: calc(100vw - 32px); }
   }
 
-  .search {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 64px;
-    background: rgba(20, 26, 40, 0.8);
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 0 16px;
-    gap: 12px;
-    z-index: 2;
-  }
-
-  /* Двойное анимированное свечение */
-  .search::before {
+  /* Свечение вокруг всего блока */
+  .search-wrapper::before {
     content: '';
     position: absolute;
     inset: -4px;
     z-index: -1;
-    border-radius: 24px;
+    border-radius: 26px;
     background: linear-gradient(90deg, var(--iris), var(--azure), var(--violet), var(--iris));
     background-size: 300% 300%;
     animation: glow 4s linear infinite;
@@ -129,38 +114,82 @@
     opacity: 0.5;
     transition: opacity 0.3s;
   }
-  .search:focus-within::before {
+  .search-wrapper:focus-within::before {
     opacity: 0.8;
     filter: blur(20px);
   }
-
   @keyframes glow {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
   }
 
-  .search input {
+  /* Основная строка поиска */
+  .search-main {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 64px;
+    background: rgba(20, 26, 40, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+    padding: 0 20px;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Нижняя панель с кубиком */
+  .search-extensions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    height: 40px;
+    background: rgba(15, 20, 30, 0.9);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: none;
+    border-radius: 0 0 20px 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .extension-btn {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 8px;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .extension-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+  }
+
+  .divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Инпут и иконки */
+  .search__icon { font-size: 20px; opacity: 0.5; }
+  .search-main input {
     flex: 1;
     border: none;
     background: transparent;
-    font: 500 18px/1.4 "Manrope", sans-serif;
+    font: 500 20px/1.4 "Manrope", sans-serif;
     color: var(--ink);
     outline: none;
   }
-  .search input::placeholder { color: var(--muted); }
+  .search-main input::placeholder { color: var(--muted); }
   
-  .dice-btn, .save-btn {
-    background: transparent;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 10px;
-    transition: background 0.2s;
-  }
-  .dice-btn:hover, .save-btn:hover { background: rgba(255, 255, 255, 0.1); }
-
   .search__indicator {
     min-width: 24px;
     height: 24px;
@@ -171,14 +200,9 @@
     font-size: 13px;
     font-weight: 700;
     color: #fff;
-    transition: all 0.2s;
   }
   .search__indicator.valid { background: #10B981; }
   .search__indicator.invalid { background: #F43F5E; }
-
-  .search.locked {
-    height: 56px;
-  }
 
   /* Автокомплит */
   .autocomplete {
@@ -209,7 +233,6 @@
     cursor: pointer;
     border-radius: 10px;
     text-align: left;
-    transition: background 0.1s;
   }
   .autocomplete button:hover { background: rgba(110, 86, 207, 0.2); }
   .font-category { color: var(--muted); font-size: 13px; text-transform: capitalize; }
