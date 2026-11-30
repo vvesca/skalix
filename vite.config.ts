@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [svelte()],
+  base: '/skalix/', // Важно: имя твоего репозитория на GitHub
   resolve: {
     alias: {
       $core: fileURLToPath(new URL('./core', import.meta.url)),
