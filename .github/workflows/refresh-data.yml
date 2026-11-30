@@ -1,0 +1,31 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: node scripts/fetch-catalog.mjs
+      - run: node scripts/audit-glyphs.mjs
+      - run: node scripts/build-systems.mjs
+      - run: node scripts/emit-api.mjs
+      - run: npm test
+      - name: Commit changes
+        run: |
+          git config user.name "skalix-bot"
+          git config user.email "bot@skalix.local"
+          git add data curated
+          git diff --cached --quiet || git commit -m "chore: refresh data"
+          git push

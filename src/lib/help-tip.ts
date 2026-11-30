@@ -1,0 +1,57 @@
+export interface HelpTipContent {
+  title: string;
+  body: string;
+  hotkey?: string;
+}
+
+let currentTimer: number | null = null;
+let currentTip: HTMLElement | null = null;
+
+export function scheduleHelpTip(
+  anchor: HTMLElement,
+  content: HelpTipContent,
+  delayMs = 3000
+) {
+  cancelHelpTip();
+  currentTimer = window.setTimeout(() => showTip(anchor, content), delayMs);
+}
+
+export function cancelHelpTip() {
+  if (currentTimer !== null) {
+    clearTimeout(currentTimer);
+    currentTimer = null;
+  }
+  hideTip();
+}
+
+export function hideTip() {
+  if (currentTip && currentTip.parentNode) currentTip.parentNode.removeChild(currentTip);
+  currentTip = null;
+}
+
+function showTip(anchor: HTMLElement, content: HelpTipContent) {
+  hideTip();
+  const rect = anchor.getBoundingClientRect();
+  const tip = document.createElement("div");
+  tip.className = "help-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.innerHTML = `
+    <div class="help-tip__title">${escape(content.title)}</div>
+    <div class="help-tip__body">${escape(content.body)}</div>
+    ${content.hotkey ? `<div class="help-tip__hotkey">${escape(content.hotkey)}</div>` : ""}
+  `;
+  document.body.appendChild(tip);
+  const tipRect = tip.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  let left = centerX - tipRect.width / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - tipRect.width - 8));
+  let top = rect.top - tipRect.height - 8;
+  if (top < 8) top = rect.bottom + 8;
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+  currentTip = tip;
+}
+
+function escape(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+}

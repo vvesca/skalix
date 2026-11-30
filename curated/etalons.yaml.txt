@@ -1,0 +1,41 @@
+# Curated reference systems (client-approved). tier_plan is authoritative.
+- id: playfair-lato
+  accent: playfair-display
+  body: lato
+  tier_plan:
+    display: { slug: playfair-display, weight: 700 }
+    bridge:
+      variant: accent
+      slug: playfair-display
+      weight: 600
+      alt: { variant: body, slug: lato, weight: 700 }
+    subhead: { slug: lato, weight: 700 }
+    body: { slug: lato, weight: 400 }
+  adaptation: false
+
+- id: montserrat-merriweather
+  accent: montserrat
+  body: merriweather
+  tier_plan:
+    display: { slug: montserrat, weight: 700 }
+    bridge:
+      variant: accent
+      slug: montserrat
+      weight: 600
+      alt: { variant: body, slug: merriweather, weight: 700 }
+    subhead: { slug: merriweather, weight: 700 }
+    body: { slug: merriweather, weight: 400 }
+  adaptation: false
+
+- id: bebas-inter
+  accent: bebas-neue
+  body: inter
+  tier_plan:
+    display: { slug: bebas-neue, weight: 400 }
+    bridge:
+      variant: body
+      slug: inter
+      weight: 700
+    subhead: { slug: inter, weight: 600 }
+    body: { slug: inter, weight: 400 }
+  adaptation: false
