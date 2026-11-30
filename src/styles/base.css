@@ -2,13 +2,13 @@
 html {
   margin: 0;
   padding: 0;
-  background: var(--bg); /* Задаем фон здесь */
+  background: var(--bg);
 }
 body {
   margin: 0;
   padding: 0;
   font-family: "Manrope", system-ui, -apple-system, sans-serif;
-  background: transparent; /* Body прозрачный, чтобы видеть фон */
+  background: transparent;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }

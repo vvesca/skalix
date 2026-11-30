@@ -9,14 +9,15 @@
     
     return Array.from({ length: 55 }).map((_, i) => {
       const isEven = i % 2 === 0;
-      const randomWords = Array.from({ length: 40 }).map(() => baseWords[Math.floor(Math.random() * baseWords.length)]);
+      // Генерируем длинную строку
+      const randomWords = Array.from({ length: 60 }).map(() => baseWords[Math.floor(Math.random() * baseWords.length)]);
       const text = randomWords.join(" • ") + " • ";
       
       return { 
         id: i, 
         text, 
         direction: isEven ? "left" : "right", 
-        duration: 40 + Math.random() * 30
+        duration: 40 + Math.random() * 40 
       };
     });
   });
@@ -34,17 +35,18 @@
   .bg-words {
     position: fixed;
     inset: 0;
-    z-index: 0; /* ТЕПЕРЬ СЛОЙ 0, А НЕ -1. Слова будут над фоном html */
+    z-index: 0; /* Слой 0: над html фоном, но под контентом */
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 10px 0;
+    padding: 15px 0;
     overflow: hidden;
     pointer-events: none;
     user-select: none;
   }
 
-  :global([data-theme="light"]) .bg-words { opacity: 0.3; }
+  /* Делаем текст заметнее */
+  :global([data-theme="light"]) .bg-words { opacity: 0.35; }
   :global([data-theme="dark"]) .bg-words { opacity: 0.15; }
 
   .row {
@@ -53,7 +55,7 @@
     font-family: "Roboto", sans-serif;
     font-weight: 200;
     font-size: 14px;
-    letter-spacing: 6px;
+    letter-spacing: 8px;
     text-transform: uppercase;
     color: var(--ink);
     will-change: transform;
