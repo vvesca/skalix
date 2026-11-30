@@ -41,8 +41,9 @@
 </script>
 
 <div class="search-wrapper">
-  <!-- Главная строка (Матовое стекло, без анимации свечения) -->
+  <!-- Главная строка -->
   <div class="search-main">
+    <!-- Лупа (отступ слева 20px) -->
     <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="8"></circle>
       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -75,10 +76,11 @@
     {/if}
   </div>
 
-  <!-- Выезжающая панель (Ширина 100%, меньше высота) -->
+  <!-- Выезжающая панель (Высота 39px, выравнивание влево) -->
   <div class="search-extensions">
     <button class="extension-btn" onclick={randomize}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Иконка выровнена ровно под лупой -->
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
         <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle>
@@ -112,7 +114,7 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch; /* Растягиваем панель на всю ширину */
   }
   @media (max-width: 900px) { .search-wrapper { width: calc(100vw - 32px); } }
 
@@ -127,10 +129,10 @@
     backdrop-filter: blur(16px) saturate(1.5);
     -webkit-backdrop-filter: blur(16px) saturate(1.5);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 20px;
-    padding: 0 20px;
+    border-radius: 20px 20px 0 0; /* Скругляем только верх */
+    padding: 0 20px; /* 20px слева */
     gap: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
   }
   :global([data-theme="dark"]) .search-main {
     background: rgba(20, 26, 40, 0.7);
@@ -164,32 +166,35 @@
   .search__indicator.valid { background: #10B981; }
   .search__indicator.invalid { background: #F43F5E; }
 
-  /* Панель рандомайзера: 100% ширина, высота 32px */
+  /* Панель рандомайзера: 39px высота (32 + 7), выравнивание влево (20px) */
   .search-extensions {
     position: relative;
     z-index: 5;
-    margin-top: -12px; 
-    padding-top: 16px;
-    height: 32px;
+    height: 39px;
     width: 100%; 
     display: flex;
-    justify-content: center;
+    justify-content: flex-start; /* Прижимаем к левому краю */
     align-items: center;
-    border-radius: 0 0 16px 16px;
+    padding-left: 20px; /* Отступ ровно как у лупы */
+    border-radius: 0 0 20px 20px;
     background: #C1C4C8;
     color: #000;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   }
 
   :global([data-theme="dark"]) .search-extensions {
     background: #16171A;
     color: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
 
   .extension-btn {
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; gap: 8px;
     background: transparent; border: none; color: inherit;
     font: 500 12px "Manrope", sans-serif; cursor: pointer;
-    padding: 2px 12px; border-radius: 8px; transition: background 0.2s;
+    padding: 4px 8px; /* Убрали левый паддинг, чтобы иконка встала ровно */
+    margin-left: -8px; /* Компенсируем внутренний паддинг кнопки для точного выравнивания */
+    border-radius: 8px; transition: background 0.2s;
   }
   .extension-btn:hover { background: rgba(0, 0, 0, 0.1); }
   :global([data-theme="dark"]) .extension-btn:hover { background: rgba(255, 255, 255, 0.1); }

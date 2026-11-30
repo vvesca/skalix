@@ -51,7 +51,8 @@
 </div>
 
 <style>
-  .app-container { position: relative; min-height: 100vh; background: var(--bg); }
+  /* Убрали background: var(--bg), чтобы был виден BackgroundWords */
+  .app-container { position: relative; min-height: 100vh; }
   
   .floating-top {
     position: fixed; top: 0; left: 0; width: 100vw; height: 80px;
@@ -83,7 +84,7 @@
   @media (max-width: 900px) { .results-section { width: calc(100vw - 32px); } }
 
   .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  .focus-filters { display: flex; align-items: center; gap: 8px; font: 500 14px "Manrope", sans-serif; color: var(--muted); }
+  .focus-filters { display: flex; align-items: center; gap: 8px; font: 500 14px "Manrope", sans-serif; color: var(--muted); background: var(--bg); padding: 4px 8px; border-radius: 8px;}
   .focus-filters button {
     background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--ink); padding: 6px 12px; border-radius: 8px; cursor: pointer;
