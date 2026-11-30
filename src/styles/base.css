@@ -1,10 +1,14 @@
 * { box-sizing: border-box; }
-html, body {
+html {
+  margin: 0;
+  padding: 0;
+  background: var(--bg); /* Задаем фон здесь */
+}
+body {
   margin: 0;
   padding: 0;
   font-family: "Manrope", system-ui, -apple-system, sans-serif;
-  /* Убрали background, теперь слои будут работать правильно */
-  background: transparent;
+  background: transparent; /* Body прозрачный, чтобы видеть фон */
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -28,11 +32,4 @@ html, body {
 @keyframes help-tip-fade {
   from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }

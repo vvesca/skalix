@@ -20,6 +20,7 @@
     </div>
   </div>
 
+  <!-- Добавлен z-index: 1, чтобы контент был выше фоновых слов -->
   <main class="main-layout" class:landing={appState.layout === "landing"} class:results={appState.layout === "results"}>
     <div class="search-section">
       <SearchBox />
@@ -51,7 +52,6 @@
 </div>
 
 <style>
-  /* Убрали background: var(--bg), чтобы был виден BackgroundWords */
   .app-container { position: relative; min-height: 100vh; }
   
   .floating-top {
@@ -68,13 +68,14 @@
 
   .main-layout {
     display: flex; flex-direction: column; align-items: center;
-    width: 100vw; min-height: 100vh; position: relative; z-index: 1;
+    width: 100vw; min-height: 100vh; position: relative; 
+    z-index: 1; /* ВАЖНО: Контент поверх фоновых слов */
     transition: padding 0.4s ease, justify-content 0.4s ease;
   }
   .main-layout.landing { justify-content: center; padding-bottom: 10vh; }
   .main-layout.results { justify-content: flex-start; padding-top: 120px; padding-bottom: 60px; }
 
-  .search-section { width: 100%; display: flex; justify-content: center; z-index: 10; }
+  .search-section { width: 100%; display: flex; justify-content: center; }
 
   .results-section {
     width: calc(100vw - 300px); max-width: 820px;
