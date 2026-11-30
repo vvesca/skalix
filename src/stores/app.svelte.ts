@@ -66,21 +66,23 @@ export const appState = $state<AppState>({
 
 export async function loadCatalog() {
   try {
-    const catRes = await fetch("/skalix/data/catalog.json");
+    const base = import.meta.env.BASE_URL;
+    const catRes = await fetch(`${base}data/catalog.json`);
+    if (!catRes.ok) throw new Error("Catalog not found");
     const cat = await catRes.json();
     
-    // Скачиваем полные данные для каждого шрифта параллельно
+    // Скачиваем полные данные для каждого шрифта
     const fullFonts = await Promise.all(
       cat.fonts.map(async (f: any) => {
-        const res = await fetch(`/skalix/data/fonts/${f.slug}.json`);
+        const res = await fetch(`${base}data/fonts/${f.slug}.json`);
         if (res.ok) return await res.json();
-        return f; // fallback
+        return f;
       })
     );
     
     appState.catalog = fullFonts as FontCard[];
     
-    const aliasesRes = await fetch("/skalix/data/aliases.json");
+    const aliasesRes = await fetch(`${base}data/aliases.json`);
     if (aliasesRes.ok) {
       (window as any).__aliases = await aliasesRes.json();
     }
@@ -125,6 +127,20 @@ export function setQuery(value: string) {
 export function lockFont() {
   if (!appState.locked) return;
   appState.lockedName = appState.locked.name;
+  appState.layout = "results";
+  appState.offset = 0;
+  appState.refreshCount = 0;
+  loadResults();
+}
+
+export function randomize() {
+  if (appState.catalog.length === 0) return;
+  const randomIndex = Math.floor(Math.random() * appState.catalog.length);
+  const randomFont = appState.catalog[randomIndex];
+  
+  appState.query = randomFont.name;
+  appState.locked = randomFont;
+  appState.validation = "valid";
   appState.layout = "results";
   appState.offset = 0;
   appState.refreshCount = 0;
