@@ -1,0 +1,62 @@
+{
+  "engine_version": "3.4.0",
+  "generated_at": "2026-11-29T04:00:00Z",
+  "tier_format": "H1-H2 / H3 / H4-H6 / body-UI",
+  "query": {
+    "font": "Playfair Display",
+    "slug": "playfair-display",
+    "role": "accent",
+    "scenario": "landing",
+    "tone": "any",
+    "contrast": "balanced",
+    "lang_focus": "ru"
+  },
+  "count": 1,
+  "matches": [
+    {
+      "rank": 1,
+      "font": "Lato",
+      "slug": "lato",
+      "score": 93,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": true,
+      "adaptation": false,
+      "reasons_ru": [
+        "Контраст didone × гуманистический гротеск",
+        "Оба шрифта: ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Didone × humanist sans contrast",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
+        "latin_extended": 0.98, "italic_ru": 1.0, "missing": []
+      },
+      "quality": { "cyrQuality": 0.82, "latnQuality": 0.93 },
+      "tier_plan": {
+        "display": { "font": "Playfair Display", "slug": "playfair-display", "weight": 700, "snaps": [] },
+        "bridge": {
+          "font": "Playfair Display", "slug": "playfair-display", "weight": 600, "variant": "accent",
+          "alt": { "font": "Lato", "slug": "lato", "weight": 700, "variant": "body" },
+          "snaps": [{ "requested": 600, "actual": 600 }]
+        },
+        "subhead": { "font": "Lato", "slug": "lato", "weight": 700, "snaps": [{ "requested": 600, "actual": 700 }] },
+        "body": { "font": "Lato", "slug": "lato", "weight": 400 }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap",
+        "display": "\"Playfair Display\", Georgia, serif",
+        "bridge": "\"Playfair Display\", Georgia, serif",
+        "subhead": "\"Lato\", system-ui, sans-serif",
+        "body": "\"Lato\", system-ui, sans-serif"
+      }
+    }
+  ]
+}

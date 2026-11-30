@@ -1,0 +1,23 @@
+{
+  "productName": "Skalix",
+  "engineVersion": "3.4.0",
+  "projectEmail": "hello@example.com",
+  "feedback": {
+    "formsubmit": "https://formsubmit.co/ajax/hello@example.com",
+    "githubIssues": "https://github.com/example/skalix/issues/new"
+  },
+  "donate": {
+    "ru": [
+      { "name": "Boosty", "url": "https://boosty.to/example" },
+      { "name": "CloudTips", "url": "https://pay.cloudtips.ru/p/example" }
+    ],
+    "en": [
+      { "name": "Ko-fi", "url": "https://ko-fi.com/example" },
+      { "name": "Buy Me a Coffee", "url": "https://buymeacoffee.com/example" }
+    ]
+  },
+  "ui": {
+    "helpTipDelayMs": 3000,
+    "autoLangByBrowser": true
+  }
+}

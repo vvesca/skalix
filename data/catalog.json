@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-11-29T04:00:00Z",
+  "engine_version": "1.0.2",
+  "fonts": [
+    { "slug": "playfair-display", "name": "Playfair Display", "category": "SERIF", "weights": [400, 500, 600, 700, 800, 900], "italic": true, "variable": true, "tags": ["didone"], "tone": ["premium"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "lato", "name": "Lato", "category": "SANS_SERIF", "weights": [100, 300, 400, 700, 900], "italic": true, "variable": false, "tags": ["humanist"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "roboto", "name": "Roboto", "category": "SANS_SERIF", "weights": [100, 300, 400, 500, 700, 900], "italic": true, "variable": true, "tags": ["grotesque"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.99 },
+    { "slug": "montserrat", "name": "Montserrat", "category": "SANS_SERIF", "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900], "italic": true, "variable": true, "tags": ["geometric"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "merriweather", "name": "Merriweather", "category": "SERIF", "weights": [300, 400, 700, 900], "italic": true, "variable": false, "tags": ["transitional"], "tone": ["strict"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "pt-sans", "name": "PT Sans", "category": "SANS_SERIF", "weights": [400, 700], "italic": true, "variable": false, "tags": ["humanist"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "pt-serif", "name": "PT Serif", "category": "SERIF", "weights": [400, 700], "italic": true, "variable": false, "tags": ["transitional"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "inter", "name": "Inter", "category": "SANS_SERIF", "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900], "italic": true, "variable": true, "tags": ["grotesque"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "bebas-neue", "name": "Bebas Neue", "category": "DISPLAY", "weights": [400], "italic": false, "variable": false, "tags": ["condensed"], "tone": ["strict"], "extended": 0.96, "latin_extended": 0.98 },
+    { "slug": "open-sans", "name": "Open Sans", "category": "SANS_SERIF", "weights": [300, 400, 500, 600, 700, 800], "italic": true, "variable": true, "tags": ["humanist"], "tone": ["modern"], "extended": 0.96, "latin_extended": 0.98 }
+  ]
+}

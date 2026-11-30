@@ -1,0 +1,42 @@
+{
+  "slug": "roboto",
+  "name": "Roboto",
+  "category": "SANS_SERIF",
+  "designer": "Christian Robertson",
+  "license": "Apache-2.0",
+  "weights": [100, 300, 400, 500, 700, 900],
+  "italic": true,
+  "variable": true,
+  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "metrics": {
+    "upm": 2048,
+    "xhCyrl": 1086,
+    "capCyrl": 1456,
+    "xhLatn": 1065,
+    "widthClass": 4,
+    "panose": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "rhythm": 0.96,
+    "kernCyrl": true,
+    "kernLatn": true,
+    "tnum": true
+  },
+  "quality": { "cyrQuality": 0.9, "latnQuality": 0.96, "ligatures": true },
+  "coverage": {
+    "ru_core": 1.0,
+    "latin_core": 1.0,
+    "extended": 0.95,
+    "latin_extended": 0.99,
+    "italic_ru": 1.0,
+    "missing": []
+  },
+  "tags": ["grotesque", "neutral"],
+  "tone": ["modern", "technical", "friendly"],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/roboto@latest/latin-400-normal.css",
+  "sizes": {
+    "cyrillic": { "400": 24000, "700": 24500 },
+    "latin": { "400": 22000, "700": 22500 }
+  },
+  "dateAdded": "2011-10-10"
+}

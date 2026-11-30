@@ -1,0 +1,62 @@
+{
+  "langFocus.ru": {
+    "title_ru": "Только русский фокус",
+    "title_en": "Russian focus only",
+    "body_ru": "Подбираем шрифты с сильной кириллицей: ё, ₽, №, і, ₴ и выверенной метрикой. Латиница тоже есть — каталог двуязычный.",
+    "body_en": "We prioritise fonts with strong Cyrillic: ё, ₽, №, і, ₴ and tuned metrics. Latin is still there — the catalogue is bilingual."
+  },
+  "langFocus.en": {
+    "title_ru": "Только английский фокус",
+    "title_en": "English focus only",
+    "body_ru": "Приоритет латинице: расширенный набор, лигатуры, кернинг. Кириллица тоже поддержана.",
+    "body_en": "Latin first: extended charset, ligatures, kerning. Cyrillic is also supported."
+  },
+  "langFocus.both": {
+    "title_ru": "Оба языка",
+    "title_en": "Both languages",
+    "body_ru": "Симметричный подбор для RU+EN макетов. Режим по умолчанию.",
+    "body_en": "Balanced RU+EN matching. Default mode."
+  },
+  "refresh": {
+    "title_ru": "Обновить подборку",
+    "title_en": "Refresh matches",
+    "body_ru": "Меняет предложенные шрифты. Ваш зафиксированный шрифт и настройки остаются. Хоткей: R.",
+    "body_en": "Changes suggested fonts. Your locked font and settings stay. Hotkey: R."
+  },
+  "random": {
+    "title_ru": "Случайный стек",
+    "title_en": "Random stack",
+    "body_ru": "Собирает готовую систему без ввода шрифта.",
+    "body_en": "Picks a ready-made system without typing a font."
+  },
+  "copyMenu": {
+    "title_ru": "Экспорт",
+    "title_en": "Export",
+    "body_ru": "CSS, ссылка, PNG, чек-лист, Markdown.",
+    "body_en": "CSS, link, PNG, checklist, Markdown."
+  },
+  "save": {
+    "title_ru": "Сохранить",
+    "title_en": "Save",
+    "body_ru": "Собирает ваши системы в Markdown-список.",
+    "body_en": "Collects your systems into a Markdown list."
+  },
+  "wordmark": {
+    "title_ru": "На главную",
+    "title_en": "Home",
+    "body_ru": "Вернуться к поиску шрифта. Фильтры и тексты сохранятся.",
+    "body_en": "Return to font search. Filters and texts are kept."
+  },
+  "search.cta": {
+    "title_ru": "Подбор под этот шрифт",
+    "title_en": "Find combinations",
+    "body_ru": "Подберём остальные уровни: H1–H2, H3, H4–H6 и body-UI.",
+    "body_en": "We'll pick the rest of the tiers: H1–H2, H3, H4–H6, body-UI."
+  },
+  "search.changeFont": {
+    "title_ru": "Вернуться к поиску",
+    "title_en": "Change font",
+    "body_ru": "Фильтры, тексты и настройки сохранятся.",
+    "body_en": "Filters, texts and settings will be kept."
+  }
+}

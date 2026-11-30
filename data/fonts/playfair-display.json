@@ -1,0 +1,42 @@
+{
+  "slug": "playfair-display",
+  "name": "Playfair Display",
+  "category": "SERIF",
+  "designer": "Claus Eggers Sørensen",
+  "license": "OFL-1.1",
+  "weights": [400, 500, 600, 700, 800, 900],
+  "italic": true,
+  "variable": true,
+  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "metrics": {
+    "upm": 1000,
+    "xhCyrl": 480,
+    "capCyrl": 700,
+    "xhLatn": 470,
+    "widthClass": 4,
+    "panose": [2, 4, 5, 2, 5, 4, 6, 3, 2, 4],
+    "rhythm": 0.94,
+    "kernCyrl": true,
+    "kernLatn": true,
+    "tnum": true
+  },
+  "quality": { "cyrQuality": 0.85, "latnQuality": 0.95, "ligatures": true },
+  "coverage": {
+    "ru_core": 1.0,
+    "latin_core": 1.0,
+    "extended": 0.96,
+    "latin_extended": 0.98,
+    "italic_ru": 1.0,
+    "missing": []
+  },
+  "tags": ["didone", "high-contrast", "editorial"],
+  "tone": ["premium", "strict"],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@latest/latin-400-normal.css",
+  "sizes": {
+    "cyrillic": { "400": 24000, "700": 24500 },
+    "latin": { "400": 22000, "700": 22500 }
+  },
+  "dateAdded": "2012-03-14"
+}
