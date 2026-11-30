@@ -1,4 +1,4 @@
-import { slugify } from "../core/slugs";
+import { slugify } from "$core/slugs";
 import type {
   FontCard,
   LangFocus,
@@ -7,7 +7,7 @@ import type {
   Tone,
   ContrastPreset,
   TierPlan
-} from "../core/types";
+} from "$core/types";
 
 type Layout = "landing" | "results";
 type ValidationState = "idle" | "typing" | "valid" | "invalid";
