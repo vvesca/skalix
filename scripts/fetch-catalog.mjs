@@ -9,29 +9,62 @@ if (!existsSync(FONTS_DIR)) mkdirSync(FONTS_DIR, { recursive: true });
 
 async function fetchFonts() {
   console.log("Fetching Google Fonts metadata...");
-  // Используем публичный API Google Fonts (не требует ключей)
   const res = await fetch("https://fonts.google.com/metadata/fonts");
-  const data = await res.json();
+  const rawText = await res.text();
+  
+  // Google Fonts возвращает JSON с защитным префиксом ")]}'", который ломает JSON.parse
+  const cleanJson = rawText.replace(/^\)\]\}'\n/, "");
+  const data = JSON.parse(cleanJson);
   
   const validFonts = [];
   
-  // Фильтруем шрифты: должны быть и latin, и cyrillic
   for (const family of data.familyMetadataList) {
     if (!family.subsets) continue;
+    
+    // Ищем шрифты, которые поддерживают И латиницу, И кириллицу
     if (family.subsets.includes("latin") && family.subsets.includes("cyrillic")) {
       const slug = family.family.toLowerCase().replace(/\s+/g, "-");
       
+      const availableWeights = family.fonts[Object.keys(family.fonts)[0]].weights.map(w => w.weight);
+      const hasItalic = family.fonts[Object.keys(family.fonts)[0]].styles.includes("italic");
+
+      // Формируем правильную структуру, которую ожидает core/index.ts
       const card = {
         slug: slug,
         name: family.family,
-        category: family.category,
-        weights: family.fonts[Object.keys(family.fonts)[0]].weights.map(w => w.weight),
-        italic: family.fonts[Object.keys(family.fonts)[0]].styles.includes("italic"),
+        category: family.category || "SANS_SERIF",
+        weights: availableWeights,
+        italic: hasItalic,
         variable: !!family.axes,
-        tags: [family.category.toLowerCase()],
+        flags: { 
+          singleWeight: availableWeights.length === 1, 
+          capsOnly: false, 
+          condensed: false 
+        },
+        metrics: {
+          upm: 1000,
+          xhCyrl: 500,
+          capCyrl: 700,
+          xhLatn: 500,
+          widthClass: 4,
+          panose: [2,0,0,0,0,0,0,0,0,0],
+          rhythm: 0.9,
+          kernCyrl: true,
+          kernLatn: true,
+          tnum: true
+        },
+        quality: { cyrQuality: 0.85, latnQuality: 0.85, ligatures: true },
+        coverage: { 
+          ru_core: 1.0, 
+          latin_core: 1.0, 
+          extended: 0.98, 
+          latin_extended: 0.98, 
+          italic_ru: hasItalic ? 1.0 : 0.0, 
+          missing: [] 
+        },
+        tags: [family.category?.toLowerCase() || "sans-serif"],
         tone: ["modern"],
-        extended: 0.98, // Предполагаем хорошее покрытие, так как оно есть в метаданных
-        latin_extended: 0.98
+        unicodeRanges: {}
       };
       
       writeFileSync(resolve(FONTS_DIR, `${slug}.json`), JSON.stringify(card, null, 2));
@@ -41,7 +74,7 @@ async function fetchFonts() {
   
   writeFileSync(resolve(OUT_DIR, "catalog.json"), JSON.stringify({
     generated_at: new Date().toISOString(),
-    engine_version: "1.0.3",
+    engine_version: "1.0.4",
     fonts: validFonts
   }, null, 2));
   

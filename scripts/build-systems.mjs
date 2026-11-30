@@ -29,8 +29,8 @@ function pairMatch(lockedSlug, candidateSlug, role, focus) {
     curated: false, adaptation: false,
     reasons_ru: reasons(plan, "ru", focus, { contrast: true, extended: true, quality: true }),
     reasons_en: reasons(plan, "en", focus, { contrast: true, extended: true, quality: true }),
-    coverage: body.coverage || { ru_core: 1, latin_core: 1, extended: 0.98, latin_extended: 0.98, italic_ru: 1 },
-    quality: body.quality || { cyrQuality: 0.8, latnQuality: 0.8 },
+    coverage: body.coverage,
+    quality: body.quality,
     tier_plan: plan,
     css: {
       import: `https://fonts.googleapis.com/css2?family=${accent.name.replace(/ /g, "+")}&family=${body.name.replace(/ /g, "+")}&display=swap`,
@@ -46,7 +46,7 @@ function writePair(dirSuffix, focus) {
   const dir = resolve("public/data/api/v1", dirSuffix);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   
-  // Ограничим до 200 популярных шрифтов для генерации, чтобы не превысить лимиты Actions
+  // Берем первые 200 шрифтов, чтобы не превысить лимиты времени GitHub Actions
   const subset = catalog.fonts.slice(0, 200);
   
   for (const locked of subset) {
@@ -60,7 +60,7 @@ function writePair(dirSuffix, focus) {
     matches.forEach((m, i) => { m.rank = i + 1; });
     
     const payload = {
-      engine_version: "1.0.3",
+      engine_version: "1.0.4",
       query: { font: locked.name, slug: locked.slug, role: "accent", lang_focus: focus },
       count: Math.min(10, matches.length),
       matches: matches.slice(0, 10)
