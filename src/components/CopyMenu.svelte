@@ -2,7 +2,7 @@
   import type { Match } from "$core/types";
   import { helpTip } from "../actions/helpTip";
 
-  export let match: Match;
+  let { match }: { match: Match } = $props();
 
   let open = $state(false);
 

@@ -2,8 +2,7 @@
   import Wordmark from "./Wordmark.svelte";
   import LangSwitch from "./LangSwitch.svelte";
   import RandomButton from "./RandomButton.svelte";
-  import { localeState } from "$stores/locale.svelte";
-  import { appState } from "$stores/app.svelte";
+  import { helpTip } from "../actions/helpTip";
 
   let theme = $state<"light" | "dark">(
     (localStorage.getItem("skalix.theme") as "light" | "dark") || "light"
@@ -29,7 +28,7 @@
   <Wordmark />
 
   <div class="header__right">
-    <button class="icon-btn" use:helpTipSave aria-label="Save">
+    <button class="icon-btn" use:helpTip={{ title: "Сохранить", body: "Собирает ваши системы в Markdown-список.", delay: 3000 }} aria-label="Save">
       <span>💾</span>
     </button>
     <button class="icon-btn" aria-label="Suggestions">✉</button>

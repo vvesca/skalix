@@ -4,7 +4,7 @@
   import TierBadge from "./TierBadge.svelte";
   import BridgeToggle from "./BridgeToggle.svelte";
 
-  export let plan: TierPlan;
+  let { plan }: { plan: TierPlan } = $props();
 
   const ru = "Съешь же ещё этих мягких французских булок, да выпей чаю";
   const en = "The quick brown fox jumps over the lazy dog";

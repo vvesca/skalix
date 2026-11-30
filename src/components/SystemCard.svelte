@@ -3,7 +3,8 @@
   import { appState } from "$stores/app.svelte";
   import CopyMenu from "./CopyMenu.svelte";
 
-  export let match: Match;
+  // Исправление для Svelte 5 ($props вместо export let)
+  let { match }: { match: Match } = $props();
 
   function openArtboard() {
     appState.currentPlan = match.tier_plan;
