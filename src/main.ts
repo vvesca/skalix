@@ -3,13 +3,18 @@ import "./styles/base.css";
 import "./styles/glass.css";
 import App from "./App.svelte";
 import { mount } from "svelte";
-import * as core from "$core/index";
 import { loadCatalog } from "./stores/app.svelte";
 
-// Привязываем ядро алгоритма к window, чтобы стор мог его использовать
-(window as any).__core = core;
+// Инициализация темы
+const savedTheme = localStorage.getItem("skalix.theme");
+if (savedTheme === "light" || savedTheme === "dark") {
+  document.documentElement.dataset.theme = savedTheme;
+} else {
+  const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+}
 
-// Загружаем каталог шрифтов перед монтированием
+// Загружаем каталог и монтируем приложение
 loadCatalog().then(() => {
   mount(App, { target: document.getElementById("app")! });
 });

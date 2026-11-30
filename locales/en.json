@@ -6,38 +6,17 @@
   "search": {
     "placeholder": "Type a font name…",
     "cta": "Find best combinations",
-    "valid": "Font found",
-    "invalid": "Font not found",
-    "suggestCta": "Suggest a font",
-    "changeFont": "Change font",
-    "landingHint": "Type a font — we'll pick the rest of the tiers"
+    "random": "Random font",
+    "language": "Focus:",
+    "showMore": "Show more"
   },
   "roles": {
     "accent": "Accent",
     "text": "Text"
   },
-  "focus": {
-    "ru": "Russian focus only",
-    "en": "English focus only",
-    "both": "Both languages"
-  },
-  "results": {
-    "showMore": "Show more",
-    "refresh": "Refresh matches",
-    "noResults": "No systems under this focus"
-  },
-  "export": {
-    "css": "Copy CSS",
-    "link": "Copy share link",
-    "png": "Copy PNG",
-    "checklist": "Copy checklist",
-    "markdown": "Copy Markdown",
+  "card": {
+    "preview": "Preview",
+    "compare": "Compare",
     "save": "Save"
-  },
-  "artboard": {
-    "close": "Close",
-    "bridge": "H3 bridge",
-    "variantAccent": "Accent",
-    "variantBody": "Body"
   }
 }
