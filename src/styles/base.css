@@ -3,7 +3,8 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: "Manrope", system-ui, -apple-system, sans-serif;
-  background: var(--bg);
+  /* Убрали background, теперь слои будут работать правильно */
+  background: transparent;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
