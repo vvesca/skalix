@@ -16,21 +16,24 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # true: зависший/очередной деплой отменяется новым — несколько участников
+  # actions/deploy-pages#418 подтвердили, что это снимает "Deployment failed, try again later".
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 20
 
@@ -43,11 +46,37 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      # Upload — РОВНО ОДИН раз. Повторный upload в том же run создаёт второй
+      # артефакт "github-pages" и ломает деплой навсегда ("Multiple artifacts").
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      # "Deployment failed, try again later" — временный сбой сервиса Pages
+      # (actions/deploy-pages#418). Ретраим ТОЛЬКО шаг деплоя, не upload.
+      - name: Deploy to GitHub Pages (attempt 1)
+        id: deploy1
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait 30s before retry
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (attempt 2)
+        id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait 60s before final retry
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        run: sleep 60
+
+      # Последняя попытка без continue-on-error: если и она упала — джоб красный,
+      # это уже реальный инцидент Pages, а не разовый сбой.
+      - name: Deploy to GitHub Pages (attempt 3, final)
+        id: deploy3
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
