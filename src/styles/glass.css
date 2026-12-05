@@ -1,5 +1,5 @@
 /* Matte glass: moderate blur (background words remain visible through it),
-   hairline border, zero gloss, zero heavy shadow. */
+   hairline border, zero gloss, zero heavy shadow. Adapts to both themes. */
 .glass {
   background: var(--glass);
   backdrop-filter: blur(12px) saturate(1.15);
@@ -15,6 +15,6 @@
 }
 
 @supports not (backdrop-filter: blur(16px)) {
-  .glass { background: rgba(32, 32, 34, 0.9); }
-  .glass-strong { background: rgba(28, 28, 30, 0.94); }
+  .glass { background: var(--glass-solid); }
+  .glass-strong { background: var(--glass-strong-solid); }
 }

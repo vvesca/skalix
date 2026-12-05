@@ -1,39 +1,37 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Unified charcoal canvas: the background is always #131313.
-     The theme switch changes the glass mood only:
-     light = brighter matte glass, dark = deeper matte glass. */
-  --bg: #131313;
-  --ink: #F4F5F7;
-  --muted: #A6ABB5;
+  /* LIGHT THEME — real light: white canvas, near-black ink.
+     The 55 background rows use --ink, so they turn black on white here. */
+  --bg: #FFFFFF;
+  --ink: #101014;
+  --muted: #5A6478;
 
-  /* Subject palette: iris dominant + editorial accents */
-  --iris: #8B7CF6;
-  --violet: #C4B5FD;
-  --azure: #38BDF8;
-  --cyan: #67E8F9;
-  --mint: #34D399;
-  --amber: #FBBF24;
-  --rose: #FB7185;
+  /* Subject palette: iris dominant + editorial accents (deepened for white) */
+  --iris: #6E56CF;
+  --violet: #A78BFA;
+  --azure: #0EA5E9;
+  --cyan: #22D3EE;
+  --mint: #047857;
+  --amber: #B45309;
+  --rose: #E11D48;
 
-  /* Matte glass surfaces — light mood.
-     Surfaces are deliberately translucent so the running background
-     words stay visible THROUGH every element. */
-  --surface: rgba(255, 255, 255, 0.05);
-  --glass: rgba(255, 255, 255, 0.04);
-  --search-glass: rgba(255, 255, 255, 0.045);
-  --ext-panel: rgba(255, 255, 255, 0.03);
-  --ext-ink: #F4F5F7;
-  --field: rgba(255, 255, 255, 0.05);
-  --line: rgba(255, 255, 255, 0.11);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --scrim: rgba(19, 19, 19, 0.62);
-  --tip-bg: rgba(30, 30, 32, 0.88);
-  --tip-ink: #F4F5F7;
+  /* Matte glass surfaces — white translucent glass, dark hairlines */
+  --surface: rgba(255, 255, 255, 0.66);
+  --glass: rgba(255, 255, 255, 0.55);
+  --search-glass: rgba(255, 255, 255, 0.6);
+  --ext-panel: rgba(16, 16, 20, 0.05);
+  --ext-ink: #101014;
+  --field: rgba(16, 16, 20, 0.05);
+  --line: rgba(16, 16, 20, 0.1);
+  --line-strong: rgba(16, 16, 20, 0.18);
+  --scrim: rgba(255, 255, 255, 0.66);
+  --tip-bg: rgba(16, 16, 20, 0.92);
+  --tip-ink: #FFFFFF;
   --words-alpha: 0.3;
-  /* Ultra-soft separation only — no volume, no gloss */
-  --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.55);
+  --shadow-ambient: 0 16px 44px -30px rgba(16, 16, 20, 0.35);
+  --glass-solid: rgba(255, 255, 255, 0.92);
+  --glass-strong-solid: rgba(255, 255, 255, 0.96);
 
   /* Shape */
   --r-sm: 10px;
@@ -58,20 +56,35 @@
 }
 
 :root[data-theme="dark"] {
-  /* Deep glass mood on the same #131313 canvas */
-  --ink: #EDEFF3;
+  color-scheme: dark;
+
+  /* DARK THEME — charcoal canvas #131313, light ink */
+  --bg: #131313;
+  --ink: #F4F5F7;
   --muted: #8F95A0;
+
+  --iris: #8B7CF6;
+  --violet: #C4B5FD;
+  --azure: #38BDF8;
+  --cyan: #67E8F9;
+  --mint: #34D399;
+  --amber: #FBBF24;
+  --rose: #FB7185;
+
+  /* Deep translucent glass — background words stay visible through it */
   --surface: rgba(19, 19, 19, 0.35);
   --glass: rgba(19, 19, 19, 0.3);
   --search-glass: rgba(19, 19, 19, 0.32);
   --ext-panel: rgba(255, 255, 255, 0.025);
-  --ext-ink: #EDEFF3;
+  --ext-ink: #F4F5F7;
   --field: rgba(255, 255, 255, 0.045);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.15);
   --scrim: rgba(10, 10, 10, 0.66);
-  --tip-bg: rgba(36, 36, 38, 0.9);
-  --tip-ink: #EDEFF3;
+  --tip-bg: rgba(36, 36, 38, 0.92);
+  --tip-ink: #F4F5F7;
   --words-alpha: 0.22;
   --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.65);
+  --glass-solid: rgba(28, 28, 30, 0.92);
+  --glass-strong-solid: rgba(24, 24, 26, 0.95);
 }

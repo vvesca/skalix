@@ -2,14 +2,15 @@
   import Icon from "./Icon.svelte";
   import { t } from "$stores/locale.svelte";
   import { helpTip } from "../actions/helpTip";
+  import { applyThemeSmooth, type Theme } from "../lib/theme";
 
-  let theme = $state<"light" | "dark">(
+  let theme = $state<Theme>(
     document.documentElement.dataset.theme === "dark" ? "dark" : "light"
   );
 
   function toggle() {
     theme = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
+    applyThemeSmooth(theme);
     localStorage.setItem("skalix.theme", theme);
   }
 </script>
