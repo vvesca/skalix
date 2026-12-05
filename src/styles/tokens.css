@@ -2,7 +2,7 @@
   color-scheme: light;
 
   /* LIGHT THEME — real light: white canvas, near-black ink.
-     The 55 background rows use --ink, so they turn black on white here. */
+     The background rows use --ink, so they turn black on white here. */
   --bg: #FFFFFF;
   --ink: #101014;
   --muted: #5A6478;
@@ -28,7 +28,8 @@
   --scrim: rgba(255, 255, 255, 0.66);
   --tip-bg: rgba(16, 16, 20, 0.92);
   --tip-ink: #FFFFFF;
-  --words-alpha: 0.3;
+  /* Quiet texture: the running words never compete with small UI text. */
+  --words-alpha: 0.12;
   --shadow-ambient: 0 16px 44px -30px rgba(16, 16, 20, 0.35);
   --glass-solid: rgba(255, 255, 255, 0.92);
   --glass-strong-solid: rgba(255, 255, 255, 0.96);
@@ -83,7 +84,8 @@
   --scrim: rgba(10, 10, 10, 0.66);
   --tip-bg: rgba(36, 36, 38, 0.92);
   --tip-ink: #F4F5F7;
-  --words-alpha: 0.22;
+  /* Quiet texture on charcoal. */
+  --words-alpha: 0.1;
   --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.65);
   --glass-solid: rgba(28, 28, 30, 0.92);
   --glass-strong-solid: rgba(24, 24, 26, 0.95);

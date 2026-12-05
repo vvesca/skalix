@@ -43,7 +43,6 @@
 
 <style>
   .landing {
-    position: relative;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -53,26 +52,6 @@
     padding: 110px 16px 12vh;
     text-align: center;
   }
-  /* Smooth dimmed zone behind the central cluster (heading, search, examples).
-     A background-coloured radial veil calms the running words under the content
-     and melts away with no visible edge — dark veil on dark, white veil on light. */
-  .landing::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      ellipse 62% 48% at 50% 47%,
-      color-mix(in srgb, var(--bg) 88%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 66%, transparent) 36%,
-      color-mix(in srgb, var(--bg) 30%, transparent) 60%,
-      transparent 80%
-    );
-    animation: veil-in 900ms var(--ease-out) both;
-  }
-  @keyframes veil-in { from { opacity: 0; } to { opacity: 1; } }
-  .landing > * { position: relative; z-index: 1; }
   .rise { animation: rise-in 650ms var(--ease-out) both; }
   @keyframes rise-in {
     from { opacity: 0; transform: translateY(14px); }

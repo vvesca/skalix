@@ -13,7 +13,7 @@
     "style", "form", "color", "contrast", "mockup", "product"
   ];
 
-  const ROWS = 55;
+  const ROWS = 65;
   const WORDS_PER_ROW = 26;
 
   interface Row {
@@ -65,8 +65,8 @@
     inset: 0;
     z-index: 0;
     display: grid;
-    /* Exactly 55 equal rows + 3px breathing room between them. */
-    grid-template-rows: repeat(55, 1fr);
+    /* Exactly 65 equal rows + 3px breathing room between them. */
+    grid-template-rows: repeat(65, 1fr);
     row-gap: 3px;
     align-items: center;
     overflow: hidden;
