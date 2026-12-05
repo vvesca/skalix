@@ -63,7 +63,7 @@
       onclick={refresh}
       disabled={appState.pool.length === 0}
       aria-label={t("a11y.refresh")}
-      use:helpTip={{ title: t("tips.refresh.title"), body: t("tips.refresh.body"), delay: 3000 }}
+      use:helpTip={{ title: t("tips.refresh.title"), body: t("tips.refresh.body"), delay: 1500 }}
     >
       <Icon name="refresh" size={16} />
     </button>
@@ -73,11 +73,13 @@
     <div class="results__meta">
       {t("toolbar.shown").replace("{shown}", String(appState.matches.length)).replace("{total}", String(appState.pool.length))}
     </div>
+
     <div class="results__grid">
       {#each appState.matches as m, i (m.slug)}
         <SystemCard match={m} index={i} />
       {/each}
     </div>
+
     {#if appState.matches.length < appState.pool.length}
       <button class="more" onclick={showMore}>{t("search.showMore")}</button>
     {/if}
@@ -93,20 +95,20 @@
 
 <style>
   .results {
-    width: min(820px, calc(100vw - 32px));
+    /* 100% (not 100vw) — never wider than the actual layout viewport. */
+    width: min(820px, calc(100% - 32px));
     margin: 0 auto;
     padding: 108px 0 90px;
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
-  .rise { animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .rise { animation: rise-in 650ms var(--ease-out) both; }
   @keyframes rise-in {
     from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: none; }
   }
-  .results__search { display: flex; justify-content: center; }
-
+  .results__search { display: flex; justify-content: center; min-width: 0; }
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -114,8 +116,9 @@
     gap: 12px;
     padding: 12px 14px;
     border-radius: var(--r-md);
+    min-width: 0;
   }
-  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .field__label {
     font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.08em;
@@ -135,14 +138,13 @@
     border: none;
     border-radius: var(--r-pill);
     background: transparent;
-    font: 700 11px/1 var(--font-ui);
+    font: 500 11px/1 var(--font-ui);
     color: var(--muted);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .segmented button.active { background: var(--ink); color: var(--bg); }
-
-  .select-wrap { position: relative; display: inline-flex; }
+  .select-wrap { position: relative; display: inline-flex; min-width: 0; }
   .select-wrap select {
     appearance: none;
     -webkit-appearance: none;
@@ -150,10 +152,11 @@
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: var(--field);
-    font: 600 12px/1 var(--font-ui);
+    font: 500 12px/1 var(--font-ui);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 160ms ease;
+    max-width: 100%;
+    transition: border-color var(--t-fast) var(--ease-out);
   }
   .select-wrap select:hover { border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); }
   :global(.select-chevron) {
@@ -164,7 +167,6 @@
     pointer-events: none;
     color: var(--muted);
   }
-
   .refresh-btn {
     display: flex;
     align-items: center;
@@ -177,7 +179,10 @@
     background: transparent;
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease, transform 300ms ease;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform 500ms var(--ease-out);
   }
   .refresh-btn:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--iris) 50%, var(--line));
@@ -185,30 +190,29 @@
     transform: rotate(90deg);
   }
   .refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
   .results__meta {
     font: 400 11px/1 var(--font-mono);
     letter-spacing: 0.04em;
     color: var(--muted);
     padding: 0 4px;
   }
-  .results__grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  /* minmax(0,1fr) — cards can never force the track wider than the screen. */
+  .results__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .more {
     display: block;
     margin: 8px auto 0;
     padding: 12px 26px;
     background: var(--glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px) saturate(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
     border: 1px solid var(--line);
     color: var(--ink);
     border-radius: var(--r-md);
-    font: 600 13px/1 var(--font-ui);
+    font: 500 13px/1 var(--font-ui);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .more:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
-
   .empty {
     display: flex;
     flex-direction: column;
@@ -219,8 +223,8 @@
     text-align: center;
     color: var(--muted);
   }
-  .empty h3 { margin: 0; font: 600 17px/1.3 var(--font-ui); color: var(--ink); }
-  .empty p { margin: 0; font: 400 13px/1.5 var(--font-ui); max-width: 380px; }
+  .empty h3 { margin: 0; font: 500 17px/1.3 var(--font-ui); color: var(--ink); }
+  .empty p { margin: 0; font: 300 13px/1.5 var(--font-ui); max-width: 380px; }
   .empty-reset {
     margin-top: 6px;
     padding: 10px 20px;
@@ -228,9 +232,9 @@
     border: 1px solid color-mix(in srgb, var(--iris) 50%, var(--line));
     background: transparent;
     color: var(--iris);
-    font: 600 13px/1 var(--font-ui);
+    font: 500 13px/1 var(--font-ui);
     cursor: pointer;
-    transition: background 160ms ease;
+    transition: background var(--t-fast) var(--ease-out);
   }
   .empty-reset:hover { background: color-mix(in srgb, var(--iris) 10%, transparent); }
 </style>

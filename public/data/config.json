@@ -17,7 +17,7 @@
     ]
   },
   "ui": {
-    "helpTipDelayMs": 3000,
+    "helpTipDelayMs": 1500,
     "autoLangByBrowser": true
   }
 }

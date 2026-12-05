@@ -10,7 +10,7 @@
   onclick={randomize}
   disabled={appState.catalogStatus !== "ready"}
   aria-label={t("a11y.random")}
-  use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 3000 }}
+  use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
 >
   <Icon name="dice" size={15} />
   <span>{t("search.random")}</span>
@@ -28,9 +28,12 @@
     border-radius: 9px;
     background: transparent;
     color: inherit;
-    font: 600 12px/1 var(--font-ui);
+    font: 500 12px/1 var(--font-ui);
     cursor: pointer;
-    transition: background 160ms ease, opacity 160ms ease;
+    transition:
+      background var(--t-fast) var(--ease-out),
+      opacity var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .ext-random:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
   .ext-random:active:not(:disabled) { transform: scale(0.97); }

@@ -34,7 +34,7 @@
         class="icon-btn"
         onclick={closeSaved}
         aria-label={t("a11y.close")}
-        use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 3000 }}
+        use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 1500 }}
       ><Icon name="x" size={16} /></button>
     </header>
 
@@ -59,13 +59,13 @@
               class="icon-btn"
               onclick={() => openArtboard(s)}
               aria-label={t("a11y.open")}
-              use:helpTip={{ title: t("tips.open.title"), body: t("tips.open.body"), delay: 3000 }}
+              use:helpTip={{ title: t("tips.open.title"), body: t("tips.open.body"), delay: 1500 }}
             ><Icon name="expand" size={14} /></button>
             <button
               class="icon-btn danger"
               onclick={() => removeSaved(pairKey(s))}
               aria-label={t("a11y.remove")}
-              use:helpTip={{ title: t("tips.remove.title"), body: t("tips.remove.body"), delay: 3000 }}
+              use:helpTip={{ title: t("tips.remove.title"), body: t("tips.remove.body"), delay: 1500 }}
             ><Icon name="trash" size={14} /></button>
           </article>
         {/each}
@@ -90,10 +90,10 @@
     z-index: 64;
     border: none;
     background: var(--scrim);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     cursor: default;
-    animation: fade-in 180ms ease both;
+    animation: fade-in 260ms ease both;
   }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   .drawer {
@@ -109,11 +109,11 @@
     border-bottom: none;
     border-right: none;
     box-shadow: var(--shadow-ambient);
-    animation: drawer-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: drawer-in 460ms var(--ease-out) both;
   }
   @keyframes drawer-in {
-    from { transform: translateX(40px); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from { transform: translateX(28px); opacity: 0; }
+    to { transform: none; opacity: 1; }
   }
   .drawer__header {
     display: flex;
@@ -122,13 +122,13 @@
     padding: 18px 18px 14px;
     border-bottom: 1px solid var(--line);
   }
-  .drawer__header h2 { margin: 0; font: 600 16px/1.3 var(--font-ui); flex: 1; }
+  .drawer__header h2 { margin: 0; font: 500 16px/1.3 var(--font-ui); flex: 1; }
   .drawer__count {
     padding: 3px 9px;
     border-radius: var(--r-pill);
     background: color-mix(in srgb, var(--iris) 13%, transparent);
     color: var(--iris);
-    font: 600 11px/1.4 var(--font-mono);
+    font: 500 11px/1.4 var(--font-mono);
   }
   .drawer__list { flex: 1; overflow-y: auto; padding: 12px; }
   .drawer__empty {
@@ -140,9 +140,8 @@
     text-align: center;
     color: var(--muted);
   }
-  .drawer__empty h3 { margin: 0; font: 600 15px/1.3 var(--font-ui); color: var(--ink); }
-  .drawer__empty p { margin: 0; font: 400 13px/1.5 var(--font-ui); }
-
+  .drawer__empty h3 { margin: 0; font: 500 15px/1.3 var(--font-ui); color: var(--ink); }
+  .drawer__empty p { margin: 0; font: 300 13px/1.5 var(--font-ui); }
   .saved-item {
     display: flex;
     align-items: center;
@@ -152,12 +151,12 @@
     border: 1px solid var(--line);
     background: var(--field);
     margin-bottom: 8px;
-    transition: border-color 160ms ease;
+    transition: border-color var(--t-fast) var(--ease-out);
   }
   .saved-item:hover { border-color: color-mix(in srgb, var(--iris) 35%, var(--line)); }
   .saved-item__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .saved-item__info strong {
-    font: 600 13px/1.35 var(--font-ui);
+    font: 500 13px/1.35 var(--font-ui);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -171,7 +170,6 @@
   }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
   .dot.perfect { background: var(--mint); }
-
   .icon-btn {
     display: flex;
     align-items: center;
@@ -184,11 +182,14 @@
     color: var(--ink);
     cursor: pointer;
     flex-shrink: 0;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .icon-btn:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .icon-btn:active { transform: scale(0.94); }
   .icon-btn.danger:hover { border-color: color-mix(in srgb, var(--rose) 55%, var(--line)); color: var(--rose); }
-
   .drawer__footer {
     display: flex;
     gap: 8px;
@@ -205,12 +206,16 @@
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: transparent;
-    font: 600 12px/1 var(--font-ui);
+    font: 500 12px/1 var(--font-ui);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .footer-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .footer-btn:active:not(:disabled) { transform: scale(0.98); }
   .footer-btn.danger:hover:not(:disabled) { border-color: color-mix(in srgb, var(--rose) 55%, var(--line)); color: var(--rose); }
   .footer-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 </style>

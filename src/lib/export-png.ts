@@ -34,7 +34,6 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
 export async function exportSystemPng(opts: PngOptions): Promise<"copied" | "downloaded"> {
   const { match, texts, fg, bg } = opts;
   const plan = match.tier_plan;
-
   const accent = getFont(plan.display.slug);
   const body = getFont(plan.body.slug);
   if (accent && body) await ensureFontsForPlan(accent, body, plan);
@@ -86,24 +85,22 @@ export async function exportSystemPng(opts: PngOptions): Promise<"copied" | "dow
   ctx.fillRect(0, 0, W, H);
 
   ctx.fillStyle = fg;
-  ctx.font = `700 26px "Unbounded", sans-serif`;
-  ctx.fillText("Skalix", pad, 78);
-
+  ctx.font = `700 26px "Roboto", sans-serif`;
+  ctx.fillText("SKALIX", pad, 78);
   ctx.globalAlpha = 0.6;
-  ctx.font = `500 15px "JetBrains Mono", monospace`;
+  ctx.font = `500 15px "Roboto", sans-serif`;
   ctx.textAlign = "right";
   ctx.fillText(`${match.score} / 100 · ${match.tier}`, W - pad, 76);
   ctx.textAlign = "left";
   ctx.globalAlpha = 1;
-
-  ctx.font = `600 30px "Manrope", sans-serif`;
+  ctx.font = `500 30px "Roboto", sans-serif`;
   ctx.fillText(`${plan.display.font} × ${plan.body.font}`, pad, 140);
 
   for (const row of rows) {
     const { s, size, lines } = row;
     ctx.globalAlpha = 0.55;
     ctx.fillStyle = fg;
-    ctx.font = `500 12px "JetBrains Mono", monospace`;
+    ctx.font = `500 12px "Roboto", sans-serif`;
     ctx.fillText(`${s.level.toUpperCase()} · ${fontOf(s.level)} · ${s.weight} · ${size}px`, pad, row.y);
     ctx.globalAlpha = 1;
     ctx.font = `${s.weight} ${size}px ${stackOf(s.level)}`;
@@ -115,7 +112,7 @@ export async function exportSystemPng(opts: PngOptions): Promise<"copied" | "dow
   }
 
   ctx.globalAlpha = 0.55;
-  ctx.font = `400 13px "JetBrains Mono", monospace`;
+  ctx.font = `400 13px "Roboto", sans-serif`;
   ctx.fillText(match.css.import, pad, H - 44);
   ctx.globalAlpha = 1;
 

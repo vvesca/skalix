@@ -16,10 +16,6 @@
 </script>
 
 <div class="app-container">
-  <div class="aurora" aria-hidden="true">
-    <span class="aurora__a"></span>
-    <span class="aurora__b"></span>
-  </div>
   <BackgroundWords />
   <Header />
 
@@ -37,36 +33,7 @@
 </div>
 
 <style>
-  .app-container { position: relative; min-height: 100vh; }
+  /* Solid charcoal canvas (#131313) — no gradients, no aurora. */
+  .app-container { position: relative; min-height: 100vh; background: var(--bg); }
   .main-layout { position: relative; z-index: 10; }
-
-  .aurora {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .aurora span { position: absolute; border-radius: 50%; }
-  .aurora__a {
-    width: 70vmax;
-    height: 70vmax;
-    left: -22vmax;
-    top: -26vmax;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--iris) 12%, transparent), transparent 70%);
-    animation: drift-a 46s ease-in-out infinite alternate;
-  }
-  .aurora__b {
-    width: 60vmax;
-    height: 60vmax;
-    right: -18vmax;
-    bottom: -22vmax;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--azure) 10%, transparent), transparent 70%);
-    animation: drift-b 52s ease-in-out infinite alternate;
-  }
-  @keyframes drift-a { to { transform: translate(9vmax, 7vmax); } }
-  @keyframes drift-b { to { transform: translate(-8vmax, -6vmax); } }
-  @media (prefers-reduced-motion: reduce) {
-    .aurora span { animation: none; }
-  }
 </style>

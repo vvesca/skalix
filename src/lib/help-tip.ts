@@ -10,7 +10,7 @@ let currentTip: HTMLElement | null = null;
 export function scheduleHelpTip(
   anchor: HTMLElement,
   content: HelpTipContent,
-  delayMs = 3000
+  delayMs = 1500
 ) {
   cancelHelpTip();
   currentTimer = window.setTimeout(() => showTip(anchor, content), delayMs);
@@ -41,6 +41,7 @@ function showTip(anchor: HTMLElement, content: HelpTipContent) {
     ${content.hotkey ? `<div class="help-tip__hotkey">${escape(content.hotkey)}</div>` : ""}
   `;
   document.body.appendChild(tip);
+
   const tipRect = tip.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
   let left = centerX - tipRect.width / 2;

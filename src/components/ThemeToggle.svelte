@@ -18,7 +18,7 @@
   class="theme-btn"
   onclick={toggle}
   aria-label={t("a11y.theme")}
-  use:helpTip={{ title: t("tips.theme.title"), body: t("tips.theme.body"), delay: 3000 }}
+  use:helpTip={{ title: t("tips.theme.title"), body: t("tips.theme.body"), delay: 1500 }}
 >
   <Icon name={theme === "light" ? "sun" : "moon"} size={18} />
 </button>
@@ -35,7 +35,10 @@
     background: transparent;
     color: var(--ink);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+    transition:
+      background var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .theme-btn:hover { background: var(--field); color: var(--iris); }
   .theme-btn:active { transform: scale(0.94); }

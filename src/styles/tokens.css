@@ -1,53 +1,15 @@
 :root {
-  color-scheme: light;
-
-  /* Ink & paper — core neutrals */
-  --bg: #F5F7FA;
-  --ink: #0D1220;
-  --muted: #5A6478;
-
-  /* Subject palette: iris dominant + editorial accents */
-  --iris: #6E56CF;
-  --violet: #A78BFA;
-  --azure: #0EA5E9;
-  --cyan: #22D3EE;
-  --mint: #10B981;
-  --amber: #F59E0B;
-  --rose: #F43F5E;
-
-  /* Matte surfaces */
-  --surface: rgba(255, 255, 255, 0.72);
-  --glass: rgba(255, 255, 255, 0.55);
-  --search-glass: rgba(255, 255, 255, 0.6);
-  --ext-panel: #C1C4C8;
-  --ext-ink: #000000;
-  --field: rgba(13, 18, 32, 0.045);
-  --line: rgba(13, 18, 32, 0.10);
-  --line-strong: rgba(13, 18, 32, 0.18);
-  --scrim: rgba(245, 247, 250, 0.7);
-  --tip-bg: rgba(13, 18, 32, 0.94);
-  --tip-ink: #F5F7FA;
-  --words-alpha: 0.32;
-  --shadow-ambient: 0 24px 64px -32px rgba(13, 18, 32, 0.28);
-
-  /* Shape & type */
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-pill: 999px;
-  --font-ui: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Unbounded", "Manrope", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-bg: "Roboto", system-ui, sans-serif;
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #090B10;
-  --ink: #F0F3FA;
-  --muted: #8B96AB;
+  /* Unified charcoal canvas: the background is always #131313 (design request).
+     The theme switch changes the glass mood only:
+     light = brighter matte glass, dark = deeper matte glass.
+     Ink stays light in both moods for readability. */
+  --bg: #131313;
+  --ink: #F4F5F7;
+  --muted: #A6ABB5;
 
+  /* Subject palette: iris dominant + editorial accents */
   --iris: #8B7CF6;
   --violet: #C4B5FD;
   --azure: #38BDF8;
@@ -56,17 +18,59 @@
   --amber: #FBBF24;
   --rose: #FB7185;
 
-  --surface: rgba(20, 26, 40, 0.6);
-  --glass: rgba(20, 26, 40, 0.5);
-  --search-glass: rgba(20, 26, 40, 0.7);
-  --ext-panel: #16171A;
-  --ext-ink: #FFFFFF;
-  --field: rgba(240, 243, 250, 0.055);
-  --line: rgba(240, 243, 250, 0.10);
-  --line-strong: rgba(240, 243, 250, 0.18);
-  --scrim: rgba(9, 11, 16, 0.72);
-  --tip-bg: rgba(240, 243, 250, 0.96);
-  --tip-ink: #090B10;
-  --words-alpha: 0.16;
-  --shadow-ambient: 0 24px 64px -32px rgba(0, 0, 0, 0.65);
+  /* Matte glass surfaces — light mood */
+  --surface: rgba(255, 255, 255, 0.07);
+  --glass: rgba(255, 255, 255, 0.055);
+  --search-glass: rgba(255, 255, 255, 0.06);
+  --ext-panel: rgba(255, 255, 255, 0.04);
+  --ext-ink: #F4F5F7;
+  --field: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --scrim: rgba(19, 19, 19, 0.62);
+  --tip-bg: rgba(30, 30, 32, 0.9);
+  --tip-ink: #F4F5F7;
+  --words-alpha: 0.18;
+  /* Ultra-soft separation only — no volume, no gloss */
+  --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.55);
+
+  /* Shape */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /* Type — Roboto everywhere; weight carries the hierarchy:
+     300 light (bg words, hero, descriptions) · 400 regular (body)
+     500 medium (buttons, labels, card titles) · 700 bold (wordmark, score) */
+  --font-ui: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Roboto", system-ui, -apple-system, sans-serif;
+  --font-mono: "Roboto", system-ui, sans-serif;
+  --font-bg: "Roboto", system-ui, sans-serif;
+
+  /* Motion — calm slow-out curves for a refined, expensive feel */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 200ms;
+  --t-med: 340ms;
+  --t-slow: 620ms;
+}
+
+:root[data-theme="dark"] {
+  /* Deep glass mood on the same #131313 canvas */
+  --ink: #EDEFF3;
+  --muted: #8F95A0;
+  --surface: rgba(26, 26, 28, 0.55);
+  --glass: rgba(26, 26, 28, 0.45);
+  --search-glass: rgba(26, 26, 28, 0.5);
+  --ext-panel: rgba(255, 255, 255, 0.03);
+  --ext-ink: #EDEFF3;
+  --field: rgba(255, 255, 255, 0.05);
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --scrim: rgba(10, 10, 10, 0.66);
+  --tip-bg: rgba(36, 36, 38, 0.92);
+  --tip-ink: #EDEFF3;
+  --words-alpha: 0.13;
+  --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.65);
 }

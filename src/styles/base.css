@@ -10,8 +10,10 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-ui);
+  font-weight: 400;
   background: transparent;
   color: var(--ink);
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -30,7 +32,7 @@ input, select, textarea { font-family: inherit; color: inherit; }
 /* Scrollbars in the artifact's own palette */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(110, 86, 207, 0.45) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -56,7 +58,7 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border: 0;
 }
 
-/* Floating help tips (3s delay, I13) */
+/* Floating help tips (1.5s delay, I13) — matte glass, no volume */
 .help-tip {
   position: fixed;
   z-index: 80;
@@ -64,18 +66,21 @@ input, select, textarea { font-family: inherit; color: inherit; }
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--tip-bg);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
   color: var(--tip-ink);
   font: 400 13px/1.45 var(--font-ui);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-ambient);
   pointer-events: none;
-  animation: help-tip-fade 160ms ease;
+  animation: help-tip-fade 240ms var(--ease-out);
 }
-.help-tip__title { font-weight: 700; margin-bottom: 4px; font-size: 13px; }
+.help-tip__title { font-weight: 500; margin-bottom: 4px; font-size: 13px; }
 .help-tip__hotkey { margin-top: 6px; opacity: 0.65; font-family: var(--font-mono); font-size: 11px; }
+
 @keyframes help-tip-fade {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

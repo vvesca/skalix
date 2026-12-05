@@ -1,6 +1,6 @@
 <script lang="ts">
   import { appState } from "../stores/app.svelte";
-  import { t } from "$stores/locale.svelte";
+  import { t } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
 
   $effect(() => {
@@ -45,13 +45,13 @@
     max-width: calc(100vw - 32px);
     padding: 11px 16px;
     border-radius: var(--r-pill);
-    font: 500 13px/1.3 var(--font-ui);
+    font: 400 13px/1.3 var(--font-ui);
     color: var(--ink);
     box-shadow: var(--shadow-ambient);
-    animation: toast-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: toast-in 420ms var(--ease-out) both;
   }
   @keyframes toast-in {
-    from { opacity: 0; transform: translate(-50%, 12px); }
+    from { opacity: 0; transform: translate(-50%, 10px); }
     to { opacity: 1; transform: translate(-50%, 0); }
   }
   :global(.toast-icon) { color: var(--mint); }
@@ -59,12 +59,13 @@
     border: none;
     background: transparent;
     color: var(--iris);
-    font: 700 12px/1 var(--font-ui);
+    font: 500 12px/1 var(--font-ui);
     cursor: pointer;
     padding: 4px 6px;
     border-radius: 8px;
     text-decoration: underline;
     text-underline-offset: 3px;
+    transition: background var(--t-fast) var(--ease-out);
   }
   .undo:hover { background: color-mix(in srgb, var(--iris) 10%, transparent); }
 </style>

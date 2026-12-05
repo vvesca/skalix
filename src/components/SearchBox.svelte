@@ -144,7 +144,7 @@
 <style>
   .search-wrapper {
     position: relative;
-    width: min(820px, calc(100vw - 32px));
+    width: min(820px, 100%);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -158,14 +158,14 @@
     width: 100%;
     height: 64px;
     background: var(--search-glass);
-    backdrop-filter: blur(22px) saturate(1.3);
-    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
     border: 1px solid var(--line);
     border-bottom: none;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
     padding: 0 18px;
     gap: 12px;
-    transition: border-color 160ms ease;
+    transition: border-color var(--t-fast) var(--ease-out);
   }
   .search-main:focus-within { border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); }
   :global(.search-icon) { color: var(--muted); }
@@ -174,11 +174,11 @@
     min-width: 0;
     border: none;
     background: transparent;
-    font: 500 19px/1.4 var(--font-ui);
+    font: 400 19px/1.4 var(--font-ui);
     color: var(--ink);
     outline: none;
   }
-  .search-main input::placeholder { color: var(--muted); }
+  .search-main input::placeholder { color: var(--muted); font-weight: 300; }
   .search-submit {
     display: flex;
     align-items: center;
@@ -191,7 +191,7 @@
     border: none;
     cursor: pointer;
     flex-shrink: 0;
-    transition: filter 160ms ease, transform 160ms ease;
+    transition: filter var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
   }
   .search-submit:hover { filter: brightness(1.1); }
   .search-submit:active { transform: scale(0.92); }
@@ -204,7 +204,6 @@
     flex-shrink: 0;
   }
   .search-state.invalid { color: var(--rose); }
-
   .search-extensions {
     position: relative;
     z-index: 5;
@@ -216,6 +215,8 @@
     padding: 0 12px 0 18px;
     border-radius: 0 0 var(--r-lg) var(--r-lg);
     background: var(--ext-panel);
+    backdrop-filter: blur(18px) saturate(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
     color: var(--ext-ink);
     border: 1px solid var(--line);
     border-top: none;
@@ -228,10 +229,10 @@
     background: transparent;
     color: inherit;
     opacity: 0.65;
-    font: 700 11px/1 var(--font-ui);
+    font: 500 11px/1 var(--font-ui);
     letter-spacing: 0.03em;
     cursor: pointer;
-    transition: background 160ms ease, opacity 160ms ease;
+    transition: background var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
   }
   .focus-group button:hover { opacity: 1; }
   .focus-group button.active {
@@ -239,7 +240,6 @@
     color: var(--bg);
     opacity: 1;
   }
-
   .autocomplete {
     position: absolute;
     top: calc(100% + 10px);
@@ -251,11 +251,11 @@
     margin: 0;
     z-index: 30;
     box-shadow: var(--shadow-ambient);
-    animation: drop-in 160ms ease both;
+    animation: drop-in 260ms var(--ease-out) both;
   }
   @keyframes drop-in {
     from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: none; }
   }
   .autocomplete button {
     display: flex;
@@ -267,11 +267,11 @@
     background: transparent;
     border: none;
     color: var(--ink);
-    font: 500 15px/1 var(--font-ui);
+    font: 400 15px/1 var(--font-ui);
     cursor: pointer;
     border-radius: 10px;
     text-align: left;
-    transition: background 120ms ease;
+    transition: background var(--t-fast) var(--ease-out);
   }
   .autocomplete button:hover, .autocomplete button.active {
     background: color-mix(in srgb, var(--iris) 12%, transparent);

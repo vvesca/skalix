@@ -94,10 +94,12 @@
       ? plan.bridge.weight
       : (plan.bridge.alt?.weight ?? plan.bridge.weight);
   });
+
   const bridgeFont = $derived.by(() => {
     if (!plan) return "";
     return bridgeVariant === "accent" ? plan.display.font : plan.body.font;
   });
+
   const bridgeStack = $derived.by(() => {
     if (!m) return "";
     return bridgeVariant === "accent" ? m.css.display : m.css.body;
@@ -165,11 +167,13 @@
     const ok = await copyText(buildCssSnippet(m, { h1Size, bodySize, ratio: viewport }));
     showToast(ok ? t("toast.copied_css") : t("toast.copy_failed"));
   }
+
   async function copyLink() {
     if (!m) return;
     const ok = await copyText(buildShareUrl(m));
     showToast(ok ? t("toast.copied_link") : t("toast.copy_failed"));
   }
+
   let exporting = $state(false);
   async function exportPng() {
     if (!m || exporting) return;
@@ -197,12 +201,14 @@
           class="icon-btn"
           onclick={closeArtboard}
           aria-label={t("a11y.close")}
-          use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 3000 }}
+          use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 1500 }}
         ><Icon name="x" size={17} /></button>
+
         <div class="artboard__title">
           <strong>{plan.display.font} × {plan.body.font}</strong>
           <span class="score-chip" class:perfect={m.tier === "perfect"}>{m.score}</span>
         </div>
+
         <div class="artboard__actions">
           <button class="text-btn" onclick={copyCss}><Icon name="copy" size={14} />{t("artboard.css")}</button>
           <button class="text-btn" onclick={exportPng} disabled={exporting}>
@@ -212,7 +218,7 @@
             class="icon-btn"
             onclick={copyLink}
             aria-label={t("a11y.link")}
-            use:helpTip={{ title: t("tips.link.title"), body: t("tips.link.body"), delay: 3000 }}
+            use:helpTip={{ title: t("tips.link.title"), body: t("tips.link.body"), delay: 1500 }}
           ><Icon name="link" size={16} /></button>
         </div>
       </header>
@@ -238,6 +244,7 @@
           <span>{t("artboard.h1")} <b>{h1Size}px</b></span>
           <input type="range" min="40" max="96" step="1" bind:value={h1Size} />
         </label>
+
         <label class="range">
           <span>{t("artboard.body")} <b>{bodySize}px</b></span>
           <input type="range" min="14" max="20" step="1" bind:value={bodySize} />
@@ -247,6 +254,7 @@
           <span>{t("artboard.fg")}</span>
           <input type="color" bind:value={fg} aria-label={t("artboard.fg")} />
         </label>
+
         <label class="color">
           <span>{t("artboard.bg")}</span>
           <input type="color" bind:value={bg} aria-label={t("artboard.bg")} />
@@ -260,7 +268,7 @@
           class="icon-btn"
           onclick={resetColors}
           aria-label={t("a11y.reset_colors")}
-          use:helpTip={{ title: t("tips.reset_colors.title"), body: t("tips.reset_colors.body"), delay: 3000 }}
+          use:helpTip={{ title: t("tips.reset_colors.title"), body: t("tips.reset_colors.body"), delay: 1500 }}
         ><Icon name="refresh" size={15} /></button>
 
         <div class="segmented" role="group" aria-label="Viewport">
@@ -306,14 +314,13 @@
     inset: 0;
     z-index: 70;
     background: var(--scrim);
-    backdrop-filter: blur(28px) saturate(1.2);
-    -webkit-backdrop-filter: blur(28px) saturate(1.2);
+    backdrop-filter: blur(28px) saturate(1.15);
+    -webkit-backdrop-filter: blur(28px) saturate(1.15);
     display: flex;
     flex-direction: column;
-    animation: art-in 220ms ease both;
+    animation: art-in 320ms var(--ease-out) both;
   }
   @keyframes art-in { from { opacity: 0; } to { opacity: 1; } }
-
   .artboard__top {
     flex-shrink: 0;
     border-left: none;
@@ -332,9 +339,9 @@
     gap: 10px;
     min-width: 0;
     flex: 1;
-    font: 600 15px/1.3 var(--font-ui);
+    font: 500 15px/1.3 var(--font-ui);
   }
-  .artboard__title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .artboard__title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .score-chip {
     padding: 3px 9px;
     border-radius: var(--r-pill);
@@ -345,7 +352,6 @@
   }
   .score-chip.perfect { background: color-mix(in srgb, var(--mint) 15%, transparent); color: var(--mint); }
   .artboard__actions { display: flex; align-items: center; gap: 8px; }
-
   .icon-btn {
     display: flex;
     align-items: center;
@@ -358,9 +364,13 @@
     color: var(--ink);
     cursor: pointer;
     flex-shrink: 0;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .icon-btn:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .icon-btn:active { transform: scale(0.94); }
   .text-btn {
     display: inline-flex;
     align-items: center;
@@ -369,20 +379,24 @@
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: transparent;
-    font: 600 12px/1 var(--font-ui);
+    font: 500 12px/1 var(--font-ui);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .text-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .text-btn:active:not(:disabled) { transform: scale(0.97); }
   .text-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
   .controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     padding: 8px 16px 12px;
+    min-width: 0;
   }
   .segmented {
     display: inline-flex;
@@ -397,28 +411,28 @@
     border: none;
     border-radius: var(--r-pill);
     background: transparent;
-    font: 700 10px/1 var(--font-ui);
+    font: 500 10px/1 var(--font-ui);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .segmented button.active { background: var(--ink); color: var(--bg); }
-
   .custom-input {
     flex: 1;
     min-width: 180px;
+    max-width: 100%;
     padding: 8px 12px;
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: var(--field);
-    font: 500 13px/1.3 var(--font-ui);
+    font: 400 13px/1.3 var(--font-ui);
     color: var(--ink);
     outline: none;
+    transition: border-color var(--t-fast) var(--ease-out);
   }
   .custom-input:focus { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); }
-
   .range { display: flex; flex-direction: column; gap: 4px; }
   .range span {
     font: 500 9px/1 var(--font-mono);
@@ -426,13 +440,12 @@
     text-transform: uppercase;
     color: var(--muted);
   }
-  .range b { color: var(--ink); font-weight: 600; }
+  .range b { color: var(--ink); font-weight: 500; }
   .range input {
     width: 130px;
     accent-color: var(--iris);
     cursor: pointer;
   }
-
   .color { display: flex; align-items: center; gap: 7px; }
   .color span {
     font: 500 9px/1 var(--font-mono);
@@ -453,15 +466,13 @@
   .color input::-webkit-color-swatch-wrapper { padding: 2px; }
   .color input::-webkit-color-swatch { border: none; border-radius: var(--r-pill); }
   .color input::-moz-color-swatch { border: none; border-radius: var(--r-pill); }
-
   .contrast-pill {
     padding: 6px 11px;
     border-radius: var(--r-pill);
-    font: 600 11px/1 var(--font-mono);
+    font: 500 11px/1 var(--font-mono);
   }
   .contrast-pill.ok { background: color-mix(in srgb, var(--mint) 15%, transparent); color: var(--mint); }
   .contrast-pill.bad { background: color-mix(in srgb, var(--rose) 15%, transparent); color: var(--rose); }
-
   .artboard__scroll {
     flex: 1;
     overflow-y: auto;
@@ -473,12 +484,11 @@
     justify-content: center;
     gap: 8px;
     margin: 0 auto 16px;
-    font: 500 11px/1 var(--font-mono);
+    font: 400 11px/1 var(--font-mono);
     color: var(--muted);
     max-width: 860px;
   }
   .font-note.warn { color: var(--amber); }
-
   .specimen {
     margin: 0 auto;
     padding: clamp(22px, 4vw, 48px);
@@ -487,13 +497,20 @@
     display: flex;
     flex-direction: column;
     gap: 30px;
-    transition: max-width 300ms ease, background 200ms ease, color 200ms ease;
+    animation: specimen-in 520ms var(--ease-out) both;
+    transition:
+      max-width 420ms var(--ease-inout),
+      background 300ms ease,
+      color 300ms ease;
+  }
+  @keyframes specimen-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
   }
   .ladder__row { display: grid; gap: 8px; }
   .ladder__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; opacity: 0.9; }
   .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
   .ladder__row p { margin: 0; overflow-wrap: break-word; }
-
   @media (max-width: 640px) {
     .artboard__bar { flex-wrap: wrap; }
     .range input { width: 110px; }

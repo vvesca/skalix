@@ -40,12 +40,12 @@
     border-radius: var(--r-pill);
     border: none;
     background: transparent;
-    font: 700 10px/1 var(--font-ui);
+    font: 500 10px/1 var(--font-ui);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .bridge button.active { background: var(--ink); color: var(--bg); }
   .bridge button:disabled { opacity: 0.4; cursor: not-allowed; }

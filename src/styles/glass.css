@@ -1,19 +1,19 @@
 /* Matte glass: soft blur, hairline border, zero gloss, zero heavy shadow. */
 .glass {
   background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
   border: 1px solid var(--line);
 }
 
 .glass-strong {
   background: var(--surface);
-  backdrop-filter: blur(28px) saturate(1.25);
-  -webkit-backdrop-filter: blur(28px) saturate(1.25);
+  backdrop-filter: blur(26px) saturate(1.15);
+  -webkit-backdrop-filter: blur(26px) saturate(1.15);
   border: 1px solid var(--line);
 }
 
 @supports not (backdrop-filter: blur(16px)) {
-  .glass { background: var(--bg); }
-  .glass-strong { background: var(--bg); }
+  .glass { background: rgba(32, 32, 34, 0.9); }
+  .glass-strong { background: rgba(28, 28, 30, 0.94); }
 }

@@ -37,8 +37,9 @@
         text,
         // Row 1 → right, row 2 → left, row 3 → right …
         dir: i % 2 === 0 ? "right" : "left",
-        dur: 70 + rnd() * 50,
-        delay: -rnd() * 120
+        // Slower drift = calmer, more expensive feel.
+        dur: 90 + rnd() * 60,
+        delay: -rnd() * 150
       };
     });
   });
@@ -87,7 +88,8 @@
     flex: none;
     white-space: nowrap;
     font-family: var(--font-bg);
-    font-weight: 200;
+    /* Roboto Light 300 */
+    font-weight: 300;
     font-size: clamp(6px, 1.45vh, 13px);
     line-height: 1;
     letter-spacing: 0.32em;

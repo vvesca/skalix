@@ -16,9 +16,7 @@
   </div>
 
   <div class="floating-top__center">
-    <div class="pill glass">
-      <Wordmark />
-    </div>
+    <Wordmark />
   </div>
 
   <div class="floating-top__right">
@@ -30,7 +28,7 @@
         onclick={toggleSavedDrawer}
         aria-label={t("a11y.saved")}
         aria-expanded={appState.savedOpen}
-        use:helpTip={{ title: t("tips.saved.title"), body: t("tips.saved.body"), delay: 3000 }}
+        use:helpTip={{ title: t("tips.saved.title"), body: t("tips.saved.body"), delay: 1500 }}
       >
         <Icon name="bookmark" size={17} filled={appState.saved.length > 0} />
         {#if appState.saved.length > 0}
@@ -50,11 +48,11 @@
     height: 76px;
     pointer-events: none;
     z-index: 50;
-    animation: header-in 0.5s ease both;
+    animation: header-in 600ms var(--ease-out) both;
   }
   @keyframes header-in {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
   }
   .pill {
     display: flex;
@@ -65,7 +63,7 @@
     pointer-events: auto;
   }
   .floating-top__left { position: absolute; left: 20px; top: 16px; }
-  /* Wordmark horizontally centred on the viewport (I14). */
+  /* Wordmark horizontally centred on the viewport (I14) — no pill, no border. */
   .floating-top__center { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); }
   .floating-top__right { position: absolute; right: 20px; top: 16px; }
   .sep { width: 1px; height: 18px; background: var(--line-strong); margin: 0 4px; }
@@ -81,7 +79,7 @@
     background: transparent;
     color: var(--ink);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .saved-btn:hover { background: var(--field); color: var(--iris); }
   .count {
@@ -94,7 +92,7 @@
     border-radius: var(--r-pill);
     background: var(--iris);
     color: #fff;
-    font: 600 9px/15px var(--font-mono);
+    font: 500 9px/15px var(--font-mono);
     text-align: center;
   }
   @media (max-width: 767px) {

@@ -38,11 +38,13 @@
     showToast(ok ? t("toast.copied_css") : t("toast.copy_failed"));
     open = false;
   }
+
   async function copyLink() {
     const ok = await copyText(buildShareUrl(match));
     showToast(ok ? t("toast.copied_link") : t("toast.copy_failed"));
     open = false;
   }
+
   async function copyPng() {
     if (busy) return;
     busy = true;
@@ -79,6 +81,7 @@
       busy = false;
     }
   }
+
   async function copyChecklist() {
     const { fg, bg } = themeColors();
     const items = buildChecklist({
@@ -91,12 +94,13 @@
     });
     const loc = localeState.current;
     const text =
-      "Skalix — checklist\n\n" +
+      "Skalix — checklist\n" +
       items.map((i) => `${i.ok ? "✓" : "○"} ${loc === "ru" ? i.label_ru : i.label_en}`).join("\n");
     const ok = await copyText(text);
     showToast(ok ? t("toast.copied_checklist") : t("toast.copy_failed"));
     open = false;
   }
+
   async function copyMarkdown() {
     const ok = await copyText(systemsToMarkdown([match], localeState.current));
     showToast(ok ? t("toast.copied_markdown") : t("toast.copy_failed"));
@@ -111,7 +115,7 @@
     aria-expanded={open}
     aria-label={t("a11y.export")}
     onclick={() => (open = !open)}
-    use:helpTip={{ title: t("tips.export.title"), body: t("tips.export.body"), delay: 3000 }}
+    use:helpTip={{ title: t("tips.export.title"), body: t("tips.export.body"), delay: 1500 }}
   >
     <Icon name={busy ? "loader" : "copy"} size={15} />
     <Icon name="chevron-down" size={12} />
@@ -140,12 +144,16 @@
     background: transparent;
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .copy-menu__trigger:hover {
     border-color: color-mix(in srgb, var(--iris) 50%, var(--line));
     color: var(--iris);
   }
+  .copy-menu__trigger:active { transform: scale(0.96); }
   .copy-menu__list {
     position: absolute;
     top: calc(100% + 6px);
@@ -157,11 +165,11 @@
     list-style: none;
     border-radius: var(--r-md);
     box-shadow: var(--shadow-ambient);
-    animation: menu-in 140ms ease both;
+    animation: menu-in 220ms var(--ease-out) both;
   }
   @keyframes menu-in {
     from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: none; }
   }
   .copy-menu__list button {
     display: flex;
@@ -174,9 +182,9 @@
     border: none;
     background: transparent;
     color: var(--ink);
-    font: 500 13px/1.3 var(--font-ui);
+    font: 400 13px/1.3 var(--font-ui);
     cursor: pointer;
-    transition: background 120ms ease;
+    transition: background var(--t-fast) var(--ease-out);
   }
   .copy-menu__list button:hover { background: color-mix(in srgb, var(--iris) 12%, transparent); }
 </style>

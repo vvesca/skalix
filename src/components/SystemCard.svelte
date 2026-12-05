@@ -50,7 +50,7 @@
   const dash = $derived((RING * Math.min(100, Math.max(0, match.score))) / 100);
 </script>
 
-<article class="card" style="animation-delay: {Math.min(index * 50, 300)}ms">
+<article class="card" style="animation-delay: {Math.min(index * 60, 360)}ms">
   <header class="card__header">
     <div class="card__title">
       <h3>{plan.display.font} × {plan.body.font}</h3>
@@ -129,21 +129,22 @@
 
 <style>
   .card {
+    min-width: 0;
+    max-width: 100%;
     padding: 18px;
     border-radius: var(--r-lg);
     background: var(--surface);
-    backdrop-filter: blur(22px) saturate(1.2);
-    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
     border: 1px solid var(--line);
-    transition: border-color 180ms ease;
-    animation: card-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transition: border-color var(--t-med) var(--ease-out);
+    animation: card-in 600ms var(--ease-out) both;
   }
   @keyframes card-in {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
   }
   .card:hover { border-color: color-mix(in srgb, var(--iris) 35%, var(--line)); }
-
   .card__header {
     display: flex;
     flex-wrap: wrap;
@@ -151,13 +152,19 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 14px;
+    min-width: 0;
   }
   .card__title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
-  .card__title h3 { font: 600 16px/1.3 var(--font-ui); margin: 0; color: var(--ink); }
+  .card__title h3 {
+    font: 500 16px/1.3 var(--font-ui);
+    margin: 0;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
   .badge {
     padding: 3px 9px;
     border-radius: var(--r-pill);
-    font: 700 10px/1.4 var(--font-ui);
+    font: 500 10px/1.4 var(--font-ui);
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
@@ -171,11 +178,12 @@
     border-radius: var(--r-pill);
     background: color-mix(in srgb, var(--iris) 13%, transparent);
     color: var(--iris);
-    font: 700 10px/1.4 var(--font-ui);
+    font: 500 10px/1.4 var(--font-ui);
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
   .card__score { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+  .card__score circle { transition: stroke-dasharray 800ms var(--ease-out); }
   .card__score span {
     position: absolute;
     inset: 0;
@@ -185,7 +193,6 @@
     font: 700 13px/1 var(--font-display);
     color: var(--ink);
   }
-
   .specimen {
     position: relative;
     display: flex;
@@ -197,6 +204,7 @@
     border: 1px solid var(--line);
     margin-bottom: 14px;
     overflow: hidden;
+    min-width: 0;
   }
   .font-state {
     position: absolute;
@@ -205,14 +213,14 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font: 600 9px/1 var(--font-mono);
+    font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--muted);
   }
   .font-state.warn { color: var(--amber); }
   .font-state.bad { color: var(--rose); }
-  .specimen__row { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; }
+  .specimen__row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: baseline; }
   .specimen__label {
     font: 500 9px/1.6 var(--font-mono);
     letter-spacing: 0.06em;
@@ -228,7 +236,6 @@
     min-width: 0;
   }
   .specimen__row p.muted { color: var(--muted); }
-
   .card__reasons {
     margin: 0 0 14px;
     padding: 0;
@@ -247,8 +254,8 @@
     border-radius: 2px;
     background: var(--iris);
   }
-
-  .card__actions { display: flex; align-items: center; gap: 8px; }
+  /* flex-wrap: action buttons never overflow narrow phones. */
+  .card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .spacer { flex: 1; }
   .action {
     display: inline-flex;
@@ -258,23 +265,32 @@
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: transparent;
-    font: 600 12px/1 var(--font-ui);
+    font: 500 12px/1 var(--font-ui);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    white-space: nowrap;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      background var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
   .action:hover {
     border-color: color-mix(in srgb, var(--iris) 50%, var(--line));
     color: var(--iris);
   }
+  .action:active { transform: scale(0.97); }
   .action.saved {
     color: var(--iris);
     border-color: color-mix(in srgb, var(--iris) 45%, var(--line));
     background: color-mix(in srgb, var(--iris) 8%, transparent);
   }
   @media (max-width: 560px) {
-    .specimen__row { grid-template-columns: 1fr; gap: 3px; }
+    .specimen__row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     .specimen__row p { font-size: 85%; }
-    .action { padding: 8px 10px; }
+    .card__actions { gap: 6px; }
+    .action { padding: 8px 10px; font-size: 11px; }
+    .spacer { display: none; }
+    .card__actions :global(.copy-menu) { margin-left: auto; }
   }
 </style>
