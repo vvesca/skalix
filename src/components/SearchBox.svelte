@@ -1,100 +1,139 @@
 <script lang="ts">
   import fuzzysort from "fuzzysort";
-  import { appState, setQuery, randomize, lockFont } from "../stores/app.svelte";
+  import type { FontCard, LangFocus } from "$core/types";
+  import {
+    appState, setQuery, lockFont, commitQuery, aliasLookup, getFont, setLangFocus
+  } from "../stores/app.svelte";
   import { t } from "../stores/locale.svelte";
-  import type { FontCard } from "$core/types";
+  import Icon from "./Icon.svelte";
+  import RandomButton from "./RandomButton.svelte";
 
-  let inputRef: HTMLInputElement | null = $state(null);
+  let inputRef = $state<HTMLInputElement | null>(null);
   let showDropdown = $state(false);
   let suggestions = $state<FontCard[]>([]);
+  let active = $state(-1);
+  let blurTimer: number | undefined;
 
   $effect(() => {
-    if (appState.layout === "landing" && !appState.query) inputRef?.focus();
+    if (
+      appState.layout === "landing" &&
+      !appState.query &&
+      matchMedia("(pointer: fine)").matches
+    ) {
+      inputRef?.focus();
+    }
   });
+
+  const CAT_KEY: Record<string, string> = {
+    SERIF: "serif", SANS_SERIF: "sans", DISPLAY: "display",
+    MONOSPACE: "mono", HANDWRITING: "handwriting"
+  };
 
   function onInput(e: Event) {
     const value = (e.target as HTMLInputElement).value;
     setQuery(value);
-    
-    if (value.length > 0) {
-      const results = fuzzysort.go(value, appState.catalog, { key: "name" });
-      suggestions = results.map(r => r.obj).slice(0, 5);
-      showDropdown = suggestions.length > 0;
-    } else {
+    active = -1;
+    const q = value.trim();
+    if (!q) {
+      suggestions = [];
+      showDropdown = false;
+      return;
+    }
+    const res = fuzzysort.go(q, appState.catalog, { key: "name", limit: 6 }).map((r) => r.obj);
+    const aliasSlug = aliasLookup(q);
+    if (aliasSlug) {
+      const f = getFont(aliasSlug);
+      if (f && !res.some((x) => x.slug === f.slug)) res.unshift(f);
+    }
+    suggestions = res.slice(0, 6);
+    showDropdown = suggestions.length > 0;
+  }
+
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key === "ArrowDown" && showDropdown) {
+      e.preventDefault();
+      active = (active + 1) % suggestions.length;
+    } else if (e.key === "ArrowUp" && showDropdown) {
+      e.preventDefault();
+      active = (active - 1 + suggestions.length) % suggestions.length;
+    } else if (e.key === "Enter") {
+      if (showDropdown && active >= 0) commitQuery(suggestions[active].name);
+      else if (appState.validation === "valid") lockFont();
+      showDropdown = false;
+    } else if (e.key === "Escape") {
       showDropdown = false;
     }
   }
 
-  function handleKeydown(e: KeyboardEvent) {
-    if (e.key === "Enter" && appState.validation === "valid") {
-      lockFont();
-      showDropdown = false;
-    }
-  }
-
-  function selectSuggestion(name: string) {
-    appState.query = name;
-    setQuery(name);
+  function pick(f: FontCard) {
+    commitQuery(f.name);
     showDropdown = false;
-    lockFont();
   }
+
+  const FOCUS: { value: LangFocus; label: string }[] = [
+    { value: "ru", label: "RU" },
+    { value: "en", label: "EN" },
+    { value: "both", label: "RU+EN" }
+  ];
 </script>
 
 <div class="search-wrapper">
   <div class="search-main">
-    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-    </svg>
-
+    <Icon name="search" size={20} class="search-icon" />
     <input
       bind:this={inputRef}
       type="text"
       value={appState.query}
       oninput={onInput}
-      onkeydown={handleKeydown}
-      onblur={() => setTimeout(() => showDropdown = false, 150)}
-      onfocus={() => { if (suggestions.length > 0) showDropdown = true; }}
+      onkeydown={onKeydown}
+      onblur={() => { blurTimer = window.setTimeout(() => (showDropdown = false), 130); }}
+      onfocus={() => { clearTimeout(blurTimer); if (suggestions.length > 0 && appState.query) showDropdown = true; }}
       placeholder={t("search.placeholder")}
       autocomplete="off"
       spellcheck="false"
+      role="combobox"
+      aria-expanded={showDropdown}
+      aria-controls="font-listbox"
+      aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
+      aria-label={t("search.placeholder")}
     />
-    
-    {#if appState.validation === "valid" && appState.layout === "landing"}
-      <button class="search-submit" onclick={lockFont} aria-label="Search">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
+    {#if appState.validation === "valid"}
+      <button class="search-submit" onclick={lockFont} aria-label={t("search.submit")}>
+        <Icon name="arrow-right" size={16} />
       </button>
-    {:else}
-      <span class="search__indicator" class:valid={appState.validation === "valid"} class:invalid={appState.validation === "invalid"}>
-        {#if appState.validation === "valid"}✓{:else if appState.validation === "invalid"}✗{/if}
-      </span>
+    {:else if appState.validation === "typing"}
+      <span class="search-state"><Icon name="loader" size={16} /></span>
+    {:else if appState.validation === "invalid"}
+      <span class="search-state invalid" title={t("search.invalid")}><Icon name="x" size={16} /></span>
     {/if}
   </div>
 
   <div class="search-extensions">
-    <button class="extension-btn" onclick={randomize}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
-        <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle>
-        <circle cx="8.5" cy="15.5" r="1.5" fill="currentColor"></circle>
-        <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"></circle>
-        <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
-      </svg>
-      <span>{t("search.random")}</span>
-    </button>
+    <RandomButton />
+    <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
+      {#each FOCUS as f (f.value)}
+        <button
+          class:active={appState.langFocus === f.value}
+          onclick={() => setLangFocus(f.value)}
+          aria-pressed={appState.langFocus === f.value}
+        >{f.label}</button>
+      {/each}
+    </div>
   </div>
 
   {#if showDropdown}
-    <ul class="autocomplete">
-      {#each suggestions as s}
+    <ul class="autocomplete glass-strong" id="font-listbox" role="listbox">
+      {#each suggestions as s, i (s.slug)}
         <li>
-          <button onmousedown={() => selectSuggestion(s.name)}>
+          <button
+            id="font-opt-{i}"
+            role="option"
+            aria-selected={i === active}
+            class:active={i === active}
+            onmousedown={(e) => { e.preventDefault(); pick(s); }}
+          >
             <span class="font-name">{s.name}</span>
-            <span class="font-category">{s.category.replace('_', ' ')}</span>
+            <span class="font-category">{t(`categories.${CAT_KEY[s.category] ?? "sans"}`)}</span>
           </button>
         </li>
       {/each}
@@ -105,15 +144,12 @@
 <style>
   .search-wrapper {
     position: relative;
-    width: calc(100vw - 300px);
-    max-width: 820px;
+    width: min(820px, calc(100vw - 32px));
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
-  @media (max-width: 900px) { .search-wrapper { width: calc(100vw - 32px); } }
-
   .search-main {
     position: relative;
     z-index: 10;
@@ -121,93 +157,134 @@
     align-items: center;
     width: 100%;
     height: 64px;
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(16px) saturate(1.5);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 20px 20px 0 0;
-    padding: 0 20px;
+    background: var(--search-glass);
+    backdrop-filter: blur(22px) saturate(1.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    padding: 0 18px;
     gap: 12px;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    transition: border-color 160ms ease;
   }
-  :global([data-theme="dark"]) .search-main {
-    background: rgba(20, 26, 40, 0.7);
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .search-icon { color: var(--muted); flex-shrink: 0; }
-  
+  .search-main:focus-within { border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); }
+  :global(.search-icon) { color: var(--muted); }
   .search-main input {
     flex: 1;
-    min-width: 0; /* Фикс для мобильных */
+    min-width: 0;
     border: none;
     background: transparent;
-    font: 500 20px/1.4 "Manrope", sans-serif;
+    font: 500 19px/1.4 var(--font-ui);
     color: var(--ink);
     outline: none;
   }
   .search-main input::placeholder { color: var(--muted); }
-
   .search-submit {
-    display: flex; align-items: center; justify-content: center;
-    width: 32px; height: 32px; border-radius: 50%;
-    background: var(--iris); color: #fff; border: none; cursor: pointer;
-    transition: transform 0.2s; flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-pill);
+    background: var(--iris);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: filter 160ms ease, transform 160ms ease;
   }
-  .search-submit:hover { transform: scale(1.1); }
-
-  .search__indicator {
-    min-width: 24px; height: 24px; border-radius: 50%;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  .search-submit:hover { filter: brightness(1.1); }
+  .search-submit:active { transform: scale(0.92); }
+  .search-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    color: var(--muted);
+    flex-shrink: 0;
   }
-  .search__indicator.valid { background: #10B981; }
-  .search__indicator.invalid { background: #F43F5E; }
+  .search-state.invalid { color: var(--rose); }
 
   .search-extensions {
     position: relative;
     z-index: 5;
     height: 39px;
-    width: 100%; 
+    width: 100%;
     display: flex;
-    justify-content: flex-start;
+    justify-content: space-between;
     align-items: center;
-    padding-left: 20px;
-    border-radius: 0 0 20px 20px;
-    background: #C1C4C8;
-    color: #000;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    padding: 0 12px 0 18px;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    background: var(--ext-panel);
+    color: var(--ext-ink);
+    border: 1px solid var(--line);
+    border-top: none;
   }
-
-  :global([data-theme="dark"]) .search-extensions {
-    background: #16171A;
-    color: #fff;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  .focus-group { display: flex; gap: 2px; }
+  .focus-group button {
+    padding: 5px 9px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.65;
+    font: 700 11px/1 var(--font-ui);
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background 160ms ease, opacity 160ms ease;
   }
-
-  .extension-btn {
-    display: flex; align-items: center; gap: 8px;
-    background: transparent; border: none; color: inherit;
-    font: 500 12px "Manrope", sans-serif; cursor: pointer;
-    padding: 4px 8px;
-    margin-left: -8px;
-    border-radius: 8px; transition: background 0.2s;
+  .focus-group button:hover { opacity: 1; }
+  .focus-group button.active {
+    background: var(--ink);
+    color: var(--bg);
+    opacity: 1;
   }
-  .extension-btn:hover { background: rgba(0, 0, 0, 0.1); }
-  :global([data-theme="dark"]) .extension-btn:hover { background: rgba(255, 255, 255, 0.1); }
 
   .autocomplete {
-    position: absolute; top: 64px; left: 0; width: 100%;
-    background: var(--surface); backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
-    padding: 8px; list-style: none; margin: 12px 0 0 0; z-index: 20;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 100%;
+    border-radius: var(--r-md);
+    padding: 6px;
+    list-style: none;
+    margin: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-ambient);
+    animation: drop-in 160ms ease both;
+  }
+  @keyframes drop-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .autocomplete button {
-    display: flex; justify-content: space-between; width: 100%;
-    padding: 12px 16px; background: transparent; border: none;
-    color: var(--ink); font: 500 16px/1 "Manrope", sans-serif;
-    cursor: pointer; border-radius: 10px; text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font: 500 15px/1 var(--font-ui);
+    cursor: pointer;
+    border-radius: 10px;
+    text-align: left;
+    transition: background 120ms ease;
   }
-  .autocomplete button:hover { background: rgba(110, 86, 207, 0.2); }
+  .autocomplete button:hover, .autocomplete button.active {
+    background: color-mix(in srgb, var(--iris) 12%, transparent);
+  }
+  .font-category {
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  @media (max-width: 600px) {
+    .search-main { height: 58px; }
+    .search-main input { font-size: 17px; }
+  }
 </style>

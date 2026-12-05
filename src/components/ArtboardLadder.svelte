@@ -1,103 +1,501 @@
 <script lang="ts">
-  import type { TierPlan } from "$core/types";
-  import { appState } from "$stores/app.svelte";
+  import { untrack } from "svelte";
+  import type { BridgeVariant } from "$core/types";
+  import { buildHierarchy } from "$core/hierarchy";
+  import { contrastRatio, wcagBadge } from "$core/contrast";
+  import { buildCssSnippet } from "$core/css";
+  import {
+    appState, closeArtboard, getFont, showToast, buildShareUrl
+  } from "../stores/app.svelte";
+  import { t, localeState } from "../stores/locale.svelte";
+  import { ensureFontsForPlan, type FontStatus } from "../lib/fallback-guard";
+  import { copyText } from "../lib/clipboard";
+  import { exportSystemPng } from "../lib/export-png";
+  import { themeColors } from "../lib/theme";
+  import Icon from "./Icon.svelte";
   import TierBadge from "./TierBadge.svelte";
   import BridgeToggle from "./BridgeToggle.svelte";
+  import { helpTip } from "../actions/helpTip";
 
-  let { plan }: { plan: TierPlan } = $props();
+  const PRESETS = {
+    ru: {
+      h1: "Типографика",
+      h2: "Система из четырёх уровней",
+      h3: "Съешь же ещё этих мягких французских булок, да выпей чаю",
+      h4: "Подзаголовок: ритм, контраст, иерархия",
+      h5: "Мелкий заголовок для карточек и форм",
+      h6: "Служебный уровень — метки и подписи",
+      body: "Шрифт — это интерфейс чтения. Проверьте ё, ₽, № и цифры 0123456789 в реальном тексте: абзац должен дышать, а строка — держать ритм на любой ширине макета."
+    },
+    en: {
+      h1: "Typography",
+      h2: "A system of four tiers",
+      h3: "The quick brown fox jumps over the lazy dog",
+      h4: "Subheading: rhythm, contrast, hierarchy",
+      h5: "Minor heading for cards and forms",
+      h6: "Utility tier — labels and captions",
+      body: "Type is the interface of reading. Test real copy with numerals 0123456789, symbols & @ $ and punctuation: paragraphs should breathe and lines should keep their rhythm at any measure."
+    }
+  } as const;
 
-  const ru = "Съешь же ещё этих мягких французских булок, да выпей чаю";
-  const en = "The quick brown fox jumps over the lazy dog";
+  type SampleLang = "ru" | "en" | "custom";
 
-  function close() {
-    appState.artboardOpen = false;
+  let lang = $state<SampleLang>("ru");
+  let customText = $state("");
+  let h1Size = $state(56);
+  let bodySize = $state(16);
+  let fg = $state("#0D1220");
+  let bg = $state("#F5F7FA");
+  let viewport = $state<"desktop" | "mobile">("desktop");
+  let bridgeVariant = $state<BridgeVariant>("accent");
+  let fontState = $state<FontStatus | "loading">("loading");
+  let closeRef = $state<HTMLButtonElement | null>(null);
+  let loadToken = 0;
+
+  const m = $derived(appState.artboard.match);
+  const open = $derived(appState.artboard.open);
+  const plan = $derived(m?.tier_plan ?? null);
+
+  $effect(() => {
+    const match = appState.artboard.match;
+    if (!match || !appState.artboard.open) return;
+    const colors = themeColors();
+    fg = colors.fg;
+    bg = colors.bg;
+    bridgeVariant = match.tier_plan.bridge.variant;
+    lang = untrack(() => localeState.current);
+    viewport = "desktop";
+    const token = ++loadToken;
+    fontState = "loading";
+    const accent = getFont(match.tier_plan.display.slug);
+    const body = getFont(match.tier_plan.body.slug);
+    if (accent && body) {
+      ensureFontsForPlan(accent, body, match.tier_plan).then((r) => {
+        if (token === loadToken) fontState = r.status;
+      });
+    } else {
+      fontState = "error";
+    }
+    queueMicrotask(() => closeRef?.focus());
+  });
+
+  $effect(() => {
+    if (!appState.artboard.open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeArtboard();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const bridgeWeight = $derived.by(() => {
+    if (!plan) return 600;
+    return bridgeVariant === plan.bridge.variant
+      ? plan.bridge.weight
+      : (plan.bridge.alt?.weight ?? plan.bridge.weight);
+  });
+  const bridgeFont = $derived.by(() => {
+    if (!plan) return "";
+    return bridgeVariant === "accent" ? plan.display.font : plan.body.font;
+  });
+  const bridgeStack = $derived.by(() => {
+    if (!m) return "";
+    return bridgeVariant === "accent" ? m.css.display : m.css.body;
+  });
+
+  const hierarchy = $derived.by(() => {
+    if (!plan) return [];
+    return buildHierarchy(
+      h1Size,
+      bodySize,
+      { display: plan.display.weight, bridge: bridgeWeight, subhead: plan.subhead.weight, body: 400 },
+      viewport
+    );
+  });
+
+  const ratio = $derived(contrastRatio(fg, bg));
+  const badge = $derived(wcagBadge(ratio));
+
+  function textFor(level: string): string {
+    const uiLang = localeState.current;
+    if (lang === "custom") {
+      return customText.trim() || PRESETS[uiLang][level as keyof (typeof PRESETS)["ru"]];
+    }
+    return PRESETS[lang][level as keyof (typeof PRESETS)["ru"]];
+  }
+
+  function stackFor(level: string): string {
+    if (!m) return "";
+    if (level === "h1" || level === "h2") return m.css.display;
+    if (level === "h3") return bridgeStack;
+    if (level === "body") return m.css.body;
+    return m.css.subhead;
+  }
+
+  function fontFor(level: string): string {
+    if (!plan) return "";
+    if (level === "h1" || level === "h2") return plan.display.font;
+    if (level === "h3") return bridgeFont;
+    if (level === "body") return plan.body.font;
+    return plan.subhead.font;
+  }
+
+  function snapsFor(level: string) {
+    if (!plan) return [];
+    if (level === "h1" || level === "h2") return plan.display.snaps;
+    if (level === "h3") return bridgeVariant === plan.bridge.variant ? plan.bridge.snaps : [];
+    if (level === "body") return [];
+    return plan.subhead.snaps;
+  }
+
+  function resetColors() {
+    const c = themeColors();
+    fg = c.fg;
+    bg = c.bg;
+  }
+
+  function currentTexts(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const s of hierarchy) out[s.level] = textFor(s.level);
+    return out;
+  }
+
+  async function copyCss() {
+    if (!m) return;
+    const ok = await copyText(buildCssSnippet(m, { h1Size, bodySize, ratio: viewport }));
+    showToast(ok ? t("toast.copied_css") : t("toast.copy_failed"));
+  }
+  async function copyLink() {
+    if (!m) return;
+    const ok = await copyText(buildShareUrl(m));
+    showToast(ok ? t("toast.copied_link") : t("toast.copy_failed"));
+  }
+  let exporting = $state(false);
+  async function exportPng() {
+    if (!m || exporting) return;
+    exporting = true;
+    try {
+      const res = await exportSystemPng({
+        match: m, texts: currentTexts(), h1Size, bodySize, fg, bg, ratio: viewport,
+        bridge: { font: bridgeFont, weight: bridgeWeight, stack: bridgeStack }
+      });
+      showToast(res === "copied" ? t("toast.copied_png") : t("toast.downloaded_png"));
+    } catch {
+      showToast(t("toast.copy_failed"));
+    } finally {
+      exporting = false;
+    }
   }
 </script>
 
-<section class="artboard" aria-label="Full ladder preview">
-  <header class="artboard__bar">
-    <button class="artboard__close" onclick={close} aria-label="Close">✕</button>
-    <span>Full ladder preview</span>
-  </header>
+{#if open && m && plan}
+  <section class="artboard" role="dialog" aria-modal="true" aria-label="{t('artboard.title')}: {plan.display.font} × {plan.body.font}">
+    <div class="artboard__top glass-strong">
+      <header class="artboard__bar">
+        <button
+          bind:this={closeRef}
+          class="icon-btn"
+          onclick={closeArtboard}
+          aria-label={t("a11y.close")}
+          use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 3000 }}
+        ><Icon name="x" size={17} /></button>
+        <div class="artboard__title">
+          <strong>{plan.display.font} × {plan.body.font}</strong>
+          <span class="score-chip" class:perfect={m.tier === "perfect"}>{m.score}</span>
+        </div>
+        <div class="artboard__actions">
+          <button class="text-btn" onclick={copyCss}><Icon name="copy" size={14} />{t("artboard.css")}</button>
+          <button class="text-btn" onclick={exportPng} disabled={exporting}>
+            <Icon name={exporting ? "loader" : "image"} size={14} />{t("artboard.png")}
+          </button>
+          <button
+            class="icon-btn"
+            onclick={copyLink}
+            aria-label={t("a11y.link")}
+            use:helpTip={{ title: t("tips.link.title"), body: t("tips.link.body"), delay: 3000 }}
+          ><Icon name="link" size={16} /></button>
+        </div>
+      </header>
 
-  <div class="ladder">
-    <div class="ladder__row">
-      <span class="ladder__label">H1 · {plan.display.font}</span>
-      <p style="font-family: '{plan.display.font}', serif; font-weight: {plan.display.weight}; font-size: 56px; line-height: 1.1; margin: 0;">
-        {ru}
-      </p>
-      <TierBadge slug={plan.display.slug} font={plan.display.font} weight={plan.display.weight} snaps={plan.display.snaps} />
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="Sample language">
+          <button class:active={lang === "ru"} onclick={() => (lang = "ru")}>{t("artboard.ru")}</button>
+          <button class:active={lang === "en"} onclick={() => (lang = "en")}>{t("artboard.en")}</button>
+          <button class:active={lang === "custom"} onclick={() => (lang = "custom")}>{t("artboard.custom")}</button>
+        </div>
+
+        {#if lang === "custom"}
+          <input
+            class="custom-input"
+            type="text"
+            bind:value={customText}
+            placeholder={t("artboard.custom_placeholder")}
+            aria-label={t("artboard.custom")}
+          />
+        {/if}
+
+        <label class="range">
+          <span>{t("artboard.h1")} <b>{h1Size}px</b></span>
+          <input type="range" min="40" max="96" step="1" bind:value={h1Size} />
+        </label>
+        <label class="range">
+          <span>{t("artboard.body")} <b>{bodySize}px</b></span>
+          <input type="range" min="14" max="20" step="1" bind:value={bodySize} />
+        </label>
+
+        <label class="color">
+          <span>{t("artboard.fg")}</span>
+          <input type="color" bind:value={fg} aria-label={t("artboard.fg")} />
+        </label>
+        <label class="color">
+          <span>{t("artboard.bg")}</span>
+          <input type="color" bind:value={bg} aria-label={t("artboard.bg")} />
+        </label>
+
+        <span class="contrast-pill" class:ok={badge !== "fail"} class:bad={badge === "fail"} title={t("artboard.contrast")}>
+          {ratio.toFixed(2)} · {badge === "fail" ? "FAIL" : badge}
+        </span>
+
+        <button
+          class="icon-btn"
+          onclick={resetColors}
+          aria-label={t("a11y.reset_colors")}
+          use:helpTip={{ title: t("tips.reset_colors.title"), body: t("tips.reset_colors.body"), delay: 3000 }}
+        ><Icon name="refresh" size={15} /></button>
+
+        <div class="segmented" role="group" aria-label="Viewport">
+          <button class:active={viewport === "desktop"} onclick={() => (viewport = "desktop")}>{t("artboard.desktop")}</button>
+          <button class:active={viewport === "mobile"} onclick={() => (viewport = "mobile")}>{t("artboard.mobile")}</button>
+        </div>
+      </div>
     </div>
 
-    <div class="ladder__row">
-      <span class="ladder__label">H3 · bridge</span>
-      <p style="font-family: '{plan.bridge.font}', serif; font-weight: {plan.bridge.weight}; font-size: 24px; line-height: 1.2; margin: 0;">
-        {en}
-      </p>
-      <BridgeToggle plan={plan} />
-    </div>
+    <div class="artboard__scroll">
+      {#if fontState === "loading"}
+        <p class="font-note"><Icon name="loader" size={13} />{t("artboard.loading")}</p>
+      {:else if fontState !== "verified"}
+        <p class="font-note warn"><Icon name="alert" size={13} />{t("artboard.fallback")}</p>
+      {/if}
 
-    <div class="ladder__row">
-      <span class="ladder__label">H4 · {plan.subhead.font}</span>
-      <p style="font-family: '{plan.subhead.font}', sans-serif; font-weight: {plan.subhead.weight}; font-size: 20px; line-height: 1.3; margin: 0;">
-        {ru}
-      </p>
-      <TierBadge slug={plan.subhead.slug} font={plan.subhead.font} weight={plan.subhead.weight} snaps={plan.subhead.snaps} />
+      <div
+        class="specimen"
+        style="background: {bg}; color: {fg}; max-width: {viewport === 'mobile' ? 390 : 860}px"
+      >
+        {#each hierarchy as step (step.level)}
+          <div class="ladder__row">
+            <div class="ladder__meta">
+              <TierBadge font={fontFor(step.level)} weight={step.weight} snaps={snapsFor(step.level)} />
+              <span class="ladder__size">{Math.round(step.size * 10) / 10}px</span>
+              {#if step.level === "h3" && plan.bridge.alt}
+                <BridgeToggle {plan} value={bridgeVariant} onchange={(v) => (bridgeVariant = v)} />
+              {/if}
+            </div>
+            <p style="font-family: {stackFor(step.level)}; font-weight: {step.weight}; font-size: {step.size}px; line-height: {step.lineHeight}; letter-spacing: {step.tracking}em;">
+              {textFor(step.level)}
+            </p>
+          </div>
+        {/each}
+      </div>
     </div>
-
-    <div class="ladder__row">
-      <span class="ladder__label">Body · {plan.body.font}</span>
-      <p style="font-family: '{plan.body.font}', sans-serif; font-weight: 400; font-size: 16px; line-height: 1.55; margin: 0;">
-        {en}
-      </p>
-    </div>
-  </div>
-</section>
+  </section>
+{/if}
 
 <style>
   .artboard {
     position: fixed;
     inset: 0;
-    z-index: 60;
-    background: var(--bg);
-    overflow-y: auto;
-  }
-  .artboard__bar {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 16px;
-    background: var(--glass);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(13, 18, 32, 0.06);
-  }
-  .artboard__close {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    font-size: 16px;
-    cursor: pointer;
-  }
-  .ladder {
-    max-width: 860px;
-    margin: 32px auto;
-    padding: 0 24px;
+    z-index: 70;
+    background: var(--scrim);
+    backdrop-filter: blur(28px) saturate(1.2);
+    -webkit-backdrop-filter: blur(28px) saturate(1.2);
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    animation: art-in 220ms ease both;
   }
-  .ladder__row {
-    display: grid;
-    gap: 8px;
+  @keyframes art-in { from { opacity: 0; } to { opacity: 1; } }
+
+  .artboard__top {
+    flex-shrink: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
   }
-  .ladder__label {
-    font: 600 11px/1 "Manrope", sans-serif;
-    color: var(--muted);
-    letter-spacing: 0.05em;
+  .artboard__bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 8px;
+  }
+  .artboard__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    font: 600 15px/1.3 var(--font-ui);
+  }
+  .artboard__title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-chip {
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--amber) 16%, transparent);
+    color: var(--amber);
+    font: 700 11px/1.4 var(--font-mono);
+    flex-shrink: 0;
+  }
+  .score-chip.perfect { background: color-mix(in srgb, var(--mint) 15%, transparent); color: var(--mint); }
+  .artboard__actions { display: flex; align-items: center; gap: 8px; }
+
+  .icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+  .icon-btn:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: transparent;
+    font: 600 12px/1 var(--font-ui);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+  .text-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .text-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 12px;
+  }
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--r-pill);
+    background: var(--field);
+    border: 1px solid var(--line);
+  }
+  .segmented button {
+    padding: 6px 11px;
+    border: none;
+    border-radius: var(--r-pill);
+    background: transparent;
+    font: 700 10px/1 var(--font-ui);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .segmented button.active { background: var(--ink); color: var(--bg); }
+
+  .custom-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--field);
+    font: 500 13px/1.3 var(--font-ui);
+    color: var(--ink);
+    outline: none;
+  }
+  .custom-input:focus { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); }
+
+  .range { display: flex; flex-direction: column; gap: 4px; }
+  .range span {
+    font: 500 9px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .range b { color: var(--ink); font-weight: 600; }
+  .range input {
+    width: 130px;
+    accent-color: var(--iris);
+    cursor: pointer;
+  }
+
+  .color { display: flex; align-items: center; gap: 7px; }
+  .color span {
+    font: 500 9px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .color input {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .color input::-webkit-color-swatch-wrapper { padding: 2px; }
+  .color input::-webkit-color-swatch { border: none; border-radius: var(--r-pill); }
+  .color input::-moz-color-swatch { border: none; border-radius: var(--r-pill); }
+
+  .contrast-pill {
+    padding: 6px 11px;
+    border-radius: var(--r-pill);
+    font: 600 11px/1 var(--font-mono);
+  }
+  .contrast-pill.ok { background: color-mix(in srgb, var(--mint) 15%, transparent); color: var(--mint); }
+  .contrast-pill.bad { background: color-mix(in srgb, var(--rose) 15%, transparent); color: var(--rose); }
+
+  .artboard__scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 20px 90px;
+  }
+  .font-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 16px;
+    font: 500 11px/1 var(--font-mono);
+    color: var(--muted);
+    max-width: 860px;
+  }
+  .font-note.warn { color: var(--amber); }
+
+  .specimen {
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 48px);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    transition: max-width 300ms ease, background 200ms ease, color 200ms ease;
+  }
+  .ladder__row { display: grid; gap: 8px; }
+  .ladder__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; opacity: 0.9; }
+  .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
+  .ladder__row p { margin: 0; overflow-wrap: break-word; }
+
+  @media (max-width: 640px) {
+    .artboard__bar { flex-wrap: wrap; }
+    .range input { width: 110px; }
   }
 </style>

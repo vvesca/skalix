@@ -1,113 +1,72 @@
 <script lang="ts">
-  import Wordmark from "./components/Wordmark.svelte";
-  import LangSwitch from "./components/LangSwitch.svelte";
-  import ThemeToggle from "./components/ThemeToggle.svelte";
-  import SearchBox from "./components/SearchBox.svelte";
-  import SystemCard from "./components/SystemCard.svelte";
   import BackgroundWords from "./components/BackgroundWords.svelte";
-  import { appState, showMore, setLangFocus } from "./stores/app.svelte";
-  import { t } from "./stores/locale.svelte";
+  import Header from "./components/Header.svelte";
+  import LandingLayout from "./components/LandingLayout.svelte";
+  import ResultsLayout from "./components/ResultsLayout.svelte";
+  import ArtboardLadder from "./components/ArtboardLadder.svelte";
+  import SavedDrawer from "./components/SavedDrawer.svelte";
+  import Toast from "./components/Toast.svelte";
+  import { appState } from "./stores/app.svelte";
+
+  // Single owner of the body scroll lock (artboard + drawer never conflict).
+  $effect(() => {
+    const lock = appState.artboard.open || appState.savedOpen;
+    document.body.style.overflow = lock ? "hidden" : "";
+  });
 </script>
 
 <div class="app-container">
-  <BackgroundWords />
-  
-  <div class="floating-top">
-    <!-- Тема слева -->
-    <div class="floating-top__left">
-      <ThemeToggle />
-    </div>
-    
-    <!-- Логотип по центру -->
-    <div class="floating-top__center">
-      <Wordmark />
-    </div>
-    
-    <!-- Язык справа -->
-    <div class="floating-top__right">
-      <LangSwitch />
-    </div>
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora__a"></span>
+    <span class="aurora__b"></span>
   </div>
+  <BackgroundWords />
+  <Header />
 
-  <main class="main-layout" class:landing={appState.layout === "landing"} class:results={appState.layout === "results"}>
-    <div class="search-section">
-      <SearchBox />
-    </div>
-
-    {#if appState.layout === "results"}
-      <div class="results-section">
-        <div class="results-header">
-          <div class="focus-filters">
-            <span>{t("search.language")}</span>
-            <button class:active={appState.langFocus === "ru"} onclick={() => setLangFocus("ru")}>RU</button>
-            <button class:active={appState.langFocus === "en"} onclick={() => setLangFocus("en")}>EN</button>
-            <button class:active={appState.langFocus === "both"} onclick={() => setLangFocus("both")}>RU+EN</button>
-          </div>
-        </div>
-
-        <div class="grid">
-          {#each appState.matches as m (m.slug)}
-            <SystemCard match={m} />
-          {/each}
-        </div>
-
-        {#if appState.matches.length < appState.pool.length}
-          <button class="show-more" onclick={showMore}>{t("search.showMore")}</button>
-        {/if}
-      </div>
+  <main class="main-layout">
+    {#if appState.layout === "landing"}
+      <LandingLayout />
+    {:else}
+      <ResultsLayout />
     {/if}
   </main>
+
+  <ArtboardLadder />
+  <SavedDrawer />
+  <Toast />
 </div>
 
 <style>
   .app-container { position: relative; min-height: 100vh; }
-  
-  .floating-top {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 80px;
-    pointer-events: none; z-index: 50;
-  }
-  .floating-top__left {
-    position: absolute; left: 24px; top: 24px; pointer-events: auto;
-  }
-  .floating-top__center {
-    position: absolute; left: 50%; top: 24px; transform: translateX(-50%); pointer-events: auto;
-  }
-  .floating-top__right {
-    position: absolute; right: 24px; top: 24px; pointer-events: auto;
-  }
+  .main-layout { position: relative; z-index: 10; }
 
-  .main-layout {
-    display: flex; flex-direction: column; align-items: center;
-    width: 100vw; min-height: 100vh; position: relative; 
-    z-index: 10; /* Контент выше фона */
-    transition: padding 0.4s ease, justify-content 0.4s ease;
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
   }
-  .main-layout.landing { justify-content: center; padding-bottom: 10vh; }
-  .main-layout.results { justify-content: flex-start; padding-top: 120px; padding-bottom: 60px; }
-
-  .search-section { width: 100%; display: flex; justify-content: center; }
-
-  .results-section {
-    width: calc(100vw - 300px); max-width: 820px;
-    margin-top: 40px; animation: slide-up 0.4s ease;
+  .aurora span { position: absolute; border-radius: 50%; }
+  .aurora__a {
+    width: 70vmax;
+    height: 70vmax;
+    left: -22vmax;
+    top: -26vmax;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--iris) 12%, transparent), transparent 70%);
+    animation: drift-a 46s ease-in-out infinite alternate;
   }
-  @keyframes slide-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @media (max-width: 900px) { .results-section { width: calc(100vw - 32px); } }
-
-  .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  .focus-filters { display: flex; align-items: center; gap: 8px; font: 500 14px "Manrope", sans-serif; color: var(--muted); background: var(--bg); padding: 4px 8px; border-radius: 8px;}
-  .focus-filters button {
-    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--ink); padding: 6px 12px; border-radius: 8px; cursor: pointer;
-    font-weight: 600; transition: all 0.2s;
+  .aurora__b {
+    width: 60vmax;
+    height: 60vmax;
+    right: -18vmax;
+    bottom: -22vmax;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--azure) 10%, transparent), transparent 70%);
+    animation: drift-b 52s ease-in-out infinite alternate;
   }
-  .focus-filters button.active { background: var(--iris); color: #fff; border-color: var(--iris); }
-
-  .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
-
-  .show-more {
-    display: block; margin: 32px auto 0; padding: 12px 24px;
-    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--ink); border-radius: 12px; font: 600 14px "Manrope", sans-serif; cursor: pointer;
+  @keyframes drift-a { to { transform: translate(9vmax, 7vmax); } }
+  @keyframes drift-b { to { transform: translate(-8vmax, -6vmax); } }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora span { animation: none; }
   }
 </style>

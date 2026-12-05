@@ -7,17 +7,16 @@ export function buildTierPlan(
   body: FontCard,
   scenario: Scenario
 ): TierPlan | null {
-  const display = pickDisplayWeight(accent.weights);
-  if (!display) return null;
+  // Guard against incomplete cards (estimated catalogue entries, I8).
+  if (!accent?.weights?.length || !body?.weights?.length) return null;
 
+  const display = pickDisplayWeight(accent.weights);
   const subhead = snapHeading(body.weights, 600, 500);
   if (!subhead) return null;
-
   if (!body.weights.includes(400)) return null;
 
   const bridge = chooseBridge(accent, body, scenario);
   if (!bridge) return null;
-
   if (subhead.weight <= 400) return null;
 
   return {

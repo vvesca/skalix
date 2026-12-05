@@ -1,66 +1,80 @@
-export const ENGINE_VERSION = "3.4.0";
+import type { Category, FontCard, Match, TierPlan } from "./types";
+import { buildHierarchy } from "./hierarchy";
 
-export const PERFECT_MIN = 78;
-export const FAIR_MIN = 55;
-
-export const FOCUS_GATES = {
-  ru: {
-    cyrQualityMin: 0.70,
-    extendedMin: 0.95,
-    italicRuTextRequired: 1.0
-  },
-  en: {
-    latnQualityMin: 0.70,
-    latinExtendedMin: 0.95
-  },
-  both: {}
-} as const;
-
-export const X_HEIGHT_TEXT_MIN = 0.44;
-
-export const TEXT_POOL_BREAKPOINTS = {
-  balance: 0.06,
-  min: 0.06,
-  max: 0.30
+const FALLBACKS: Record<Category, string> = {
+  SERIF: 'Georgia, "Times New Roman", serif',
+  SANS_SERIF: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+  DISPLAY: 'system-ui, "Segoe UI", sans-serif',
+  MONOSPACE: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
+  HANDWRITING: '"Segoe Script", "Comic Sans MS", cursive'
 };
 
-export const CURATED_OVERRIDE_SCORE = 88;
+export function fallbackFor(category: Category): string {
+  return FALLBACKS[category] ?? FALLBACKS.SANS_SERIF;
+}
 
-export const SCENARIO_WEIGHTS: Record<
-  string,
-  { C: number; X: number; H: number; R: number; V: number }
-> = {
-  landing: { C: 1, X: 1, H: 1, R: 1, V: 1 },
-  longread: { C: 0.8, X: 1, H: 1.25, R: 1.35, V: 1 },
-  dashboard: { C: 1, X: 1, H: 1, R: 1.3, V: 1.2 },
-  poster: { C: 1.4, X: 1.3, H: 0.7, R: 1.2, V: 1 }
-};
+export function stackFor(f: FontCard): string {
+  return `"${f.name}", ${fallbackFor(f.category)}`;
+}
 
-export const CONTRAST_PRESETS: Record<
-  string,
-  { C: number; H: number }
-> = {
-  calm: { C: 0.6, H: 1.4 },
-  balanced: { C: 1, H: 1 },
-  contrasty: { C: 1.4, H: 0.6 }
-};
+/** All weights the plan may draw, including the alternate bridge (I8). */
+function weightsFor(plan: TierPlan, slug: string): number[] {
+  const ws = new Set<number>();
+  if (plan.display.slug === slug) ws.add(plan.display.weight);
+  if (plan.bridge.slug === slug) ws.add(plan.bridge.weight);
+  if (plan.bridge.alt && plan.bridge.alt.slug === slug) ws.add(plan.bridge.alt.weight);
+  if (plan.subhead.slug === slug) ws.add(plan.subhead.weight);
+  if (plan.body.slug === slug) ws.add(plan.body.weight);
+  return [...ws].sort((a, b) => a - b);
+}
 
-export const CLASS_CONTRAST: Record<string, number> = {
-  "serif×sans": 1.0,
-  "slab×sans": 0.95,
-  "display×sans": 0.9,
-  "mono×sans": 0.8,
-  "mono×serif": 0.8,
-  "handwriting×sans": 0.75,
-  "sans×sans": 0.55,
-  "serif×serif": 0.35,
-  "slab×serif": 0.7,
-  "display×serif": 0.85,
-  "display×display": 0.6
-};
+export function buildCssImport(accent: FontCard, body: FontCard, plan: TierPlan): string {
+  const fams = [accent, body].map((f) => {
+    const ws = weightsFor(plan, f.slug);
+    return `family=${f.name.replace(/ /g, "+")}:wght@${ws.join(";")}`;
+  });
+  return `https://fonts.googleapis.com/css2?${fams.join("&")}&display=swap`;
+}
 
-export const BASELINE_WEIGHT = 400;
-export const DISPLAY_TARGET = 700;
-export const SUBHEAD_TARGET = 600;
-export const BRIDGE_TARGET = 600;
-export const BRIDGE_BODY_TARGET = 700;
+export function buildCssStacks(accent: FontCard, body: FontCard, plan: TierPlan) {
+  const bridgeFont = plan.bridge.slug === accent.slug ? accent : body;
+  return {
+    display: stackFor(accent),
+    bridge: stackFor(bridgeFont),
+    subhead: stackFor(body),
+    body: stackFor(body)
+  };
+}
+
+/** Exportable CSS reflecting the current artboard state. */
+export function buildCssSnippet(
+  match: Match,
+  opts?: { h1Size?: number; bodySize?: number; ratio?: "desktop" | "mobile" }
+): string {
+  const plan = match.tier_plan;
+  const steps = buildHierarchy(
+    opts?.h1Size ?? 56,
+    opts?.bodySize ?? 16,
+    { display: plan.display.weight, bridge: plan.bridge.weight, subhead: plan.subhead.weight, body: 400 },
+    opts?.ratio ?? "desktop"
+  );
+  const stackOf = (level: string) =>
+    level === "h1" || level === "h2"
+      ? match.css.display
+      : level === "h3"
+        ? match.css.bridge
+        : level === "body"
+          ? match.css.body
+          : match.css.subhead;
+
+  const lines: string[] = [`@import url("${match.css.import}");`, ""];
+  for (const s of steps) {
+    const sel = s.level === "body" ? "body, button, input" : s.level;
+    lines.push(
+      `${sel} { font-family: ${stackOf(s.level)}; font-weight: ${s.weight}; ` +
+        `font-size: ${Math.round(s.size * 10) / 10}px; line-height: ${s.lineHeight}; ` +
+        `letter-spacing: ${s.tracking}em; }`
+    );
+  }
+  return lines.join("\n");
+}

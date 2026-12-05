@@ -1,0 +1,30 @@
+{
+  "slug": "pt-serif",
+  "name": "PT Serif",
+  "category": "SERIF",
+  "designer": "ParaType",
+  "license": "OFL-1.1",
+  "weights": [400, 700],
+  "italic": true,
+  "variable": false,
+  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "metrics": {
+    "upm": 1000, "xhCyrl": 490, "capCyrl": 700, "xhLatn": 485, "widthClass": 5,
+    "panose": [2, 4, 6, 3, 5, 5, 6, 3, 2, 4], "rhythm": 0.95,
+    "kernCyrl": true, "kernLatn": true, "tnum": true
+  },
+  "quality": { "cyrQuality": 0.95, "latnQuality": 0.9, "ligatures": true },
+  "coverage": {
+    "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
+    "latin_extended": 0.98, "italic_ru": 1.0, "missing": []
+  },
+  "tags": ["transitional", "text"],
+  "tone": ["strict", "premium"],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-400-normal.css",
+  "sizes": { "cyrillic": { "400": 23000, "700": 23500 }, "latin": { "400": 21000, "700": 21500 } },
+  "dateAdded": "2010-09-21",
+  "popularity": 0.7,
+  "metricsSource": "audited"
+}

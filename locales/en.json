@@ -1,22 +1,119 @@
 {
-  "app": {
-    "name": "Skalix",
-    "tagline": "Typographic systems for RU + EN"
+  "app": { "name": "Skalix", "tagline": "Typographic systems for RU + EN" },
+  "landing": {
+    "title_pre": "Pick a type",
+    "title_accent": "system",
+    "hint": "Type a font — we'll pick the rest of the tiers: H1–H2, H3, H4–H6 and body.",
+    "examples": "Try:",
+    "loading": "Loading catalogue…",
+    "meta": "{n} fonts · engine v{v}",
+    "error": "Catalogue failed to load",
+    "retry": "Retry"
   },
   "search": {
     "placeholder": "Type a font name…",
     "cta": "Find best combinations",
     "random": "Random font",
-    "language": "Focus:",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "submit": "Find the system",
+    "invalid": "Font not found in the catalogue"
   },
-  "roles": {
-    "accent": "Accent",
-    "text": "Text"
+  "a11y": {
+    "theme": "Toggle theme",
+    "lang": "Interface language",
+    "saved": "Saved systems",
+    "wordmark": "Skalix — back to search",
+    "close": "Close",
+    "refresh": "Refresh matches",
+    "export": "Export system",
+    "random": "Random font",
+    "focus": "Matching language",
+    "preview": "Open preview",
+    "save": "Save system",
+    "link": "Copy share link",
+    "reset_colors": "Reset colours",
+    "open": "Open",
+    "remove": "Remove"
   },
+  "roles": { "accent": "Accent", "text": "Text" },
+  "toolbar": {
+    "role": "Font role",
+    "scenario": "Scenario",
+    "tone": "Tone",
+    "contrast": "Contrast",
+    "shown": "Showing {shown} of {total}"
+  },
+  "scenario": { "landing": "Landing", "longread": "Longread", "dashboard": "Dashboard", "poster": "Poster" },
+  "tone": { "any": "Any", "strict": "Strict", "modern": "Modern", "premium": "Premium", "friendly": "Friendly", "technical": "Technical" },
+  "contrast": { "calm": "Calm", "balanced": "Balanced", "contrasty": "Contrasty" },
+  "results": {
+    "empty_title": "No matches found",
+    "empty_hint": "Change the language focus, the font role, or reset the filters.",
+    "empty_reset": "Reset filters"
+  },
+  "categories": { "serif": "Serif", "sans": "Sans", "display": "Display", "mono": "Mono", "handwriting": "Handwriting" },
   "card": {
     "preview": "Preview",
-    "compare": "Compare",
-    "save": "Save"
+    "save": "Save",
+    "saved": "Saved",
+    "curated": "Curated",
+    "fallback": "Fallback font",
+    "font_error": "Font unavailable"
+  },
+  "copy": { "css": "CSS", "link": "Share link", "png": "PNG", "checklist": "Checklist", "markdown": "Markdown" },
+  "toast": {
+    "copied_css": "CSS copied",
+    "copied_link": "Link copied",
+    "copied_png": "PNG copied",
+    "downloaded_png": "PNG downloaded",
+    "copied_checklist": "Checklist copied",
+    "copied_markdown": "Markdown copied",
+    "downloaded_md": "Markdown downloaded",
+    "copy_failed": "Copy failed",
+    "saved": "System saved",
+    "removed": "System removed",
+    "restored": "Restored",
+    "cleared": "List cleared",
+    "refreshed": "Matches refreshed",
+    "reset": "Filters reset",
+    "undo": "Undo"
+  },
+  "artboard": {
+    "title": "System preview",
+    "ru": "RU",
+    "en": "EN",
+    "custom": "Custom text",
+    "custom_placeholder": "Type your own text — it stays in your browser",
+    "h1": "H1",
+    "body": "Body",
+    "fg": "Text",
+    "bg": "Background",
+    "contrast": "Contrast",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "png": "PNG",
+    "css": "CSS",
+    "fallback": "Font failed to load — showing a fallback",
+    "loading": "Loading fonts…"
+  },
+  "saved": {
+    "title": "Saved systems",
+    "empty": "Nothing here yet",
+    "empty_hint": "Tap the bookmark on a system card.",
+    "download": "Download .md",
+    "clear": "Clear"
+  },
+  "tips": {
+    "theme": { "title": "Theme", "body": "Light or dark. Defaults to your system preference." },
+    "saved": { "title": "Saved", "body": "Your systems live in the browser and export to Markdown." },
+    "refresh": { "title": "Refresh matches", "body": "Changes suggested fonts. Your locked font and settings stay." },
+    "export": { "title": "Export", "body": "CSS, link, PNG, checklist, Markdown." },
+    "wordmark": { "title": "Home", "body": "Return to font search. Filters and texts are kept." },
+    "random": { "title": "Random stack", "body": "Picks a ready-made system without typing a font." },
+    "close": { "title": "Close", "body": "Or press Esc." },
+    "link": { "title": "Share link", "body": "Font and filters are encoded in the link. Custom texts are never shared." },
+    "reset_colors": { "title": "Reset colours", "body": "Restore the current theme colours." },
+    "open": { "title": "Open", "body": "Full ladder preview." },
+    "remove": { "title": "Remove", "body": "You can undo right after removing." }
   }
 }

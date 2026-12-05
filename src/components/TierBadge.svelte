@@ -1,9 +1,7 @@
 <script lang="ts">
   import type { Snap } from "$core/types";
-  export let slug: string;
-  export let font: string;
-  export let weight: number;
-  export let snaps: Snap[] = [];
+
+  let { font, weight, snaps = [] }: { font: string; weight: number; snaps?: Snap[] } = $props();
 </script>
 
 <div class="tier-badge">
@@ -18,14 +16,17 @@
 <style>
   .tier-badge {
     display: inline-flex;
+    align-items: center;
     gap: 6px;
-    font: 500 11px/1 "Manrope", sans-serif;
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.04em;
     color: var(--muted);
+    text-transform: uppercase;
   }
   .tier-badge__snap {
-    padding: 2px 6px;
+    padding: 3px 7px;
     border-radius: 6px;
-    background: rgba(245, 158, 11, 0.15);
-    color: #92400e;
+    background: color-mix(in srgb, var(--amber) 16%, transparent);
+    color: var(--amber);
   }
 </style>

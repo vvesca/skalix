@@ -1,6 +1,6 @@
 {
-  "engine_version": "3.4.0",
-  "generated_at": "2026-11-29T04:00:00Z",
+  "engine_version": "1.0.5",
+  "generated_at": "2026-12-05T04:00:00Z",
   "thresholds": { "perfect": 78, "fair": 55 },
   "labels": {
     "perfect": { "ru": "Идеально", "en": "Perfect" },

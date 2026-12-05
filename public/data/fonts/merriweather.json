@@ -1,0 +1,30 @@
+{
+  "slug": "merriweather",
+  "name": "Merriweather",
+  "category": "SERIF",
+  "designer": "Sorkin Type",
+  "license": "OFL-1.1",
+  "weights": [300, 400, 700, 900],
+  "italic": true,
+  "variable": false,
+  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "metrics": {
+    "upm": 1000, "xhCyrl": 550, "capCyrl": 740, "xhLatn": 545, "widthClass": 5,
+    "panose": [2, 4, 6, 3, 5, 5, 6, 3, 2, 4], "rhythm": 0.96,
+    "kernCyrl": true, "kernLatn": true, "tnum": true
+  },
+  "quality": { "cyrQuality": 0.88, "latnQuality": 0.95, "ligatures": true },
+  "coverage": {
+    "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
+    "latin_extended": 0.98, "italic_ru": 1.0, "missing": []
+  },
+  "tags": ["transitional", "text"],
+  "tone": ["strict", "premium"],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&display=swap",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/merriweather@latest/latin-400-normal.css",
+  "sizes": { "cyrillic": { "400": 26000, "700": 26500 }, "latin": { "400": 24000, "700": 24500 } },
+  "dateAdded": "2011-05-11",
+  "popularity": 0.78,
+  "metricsSource": "audited"
+}

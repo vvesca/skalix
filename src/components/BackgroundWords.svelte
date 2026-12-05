@@ -1,35 +1,59 @@
 <script lang="ts">
-  import { localeState } from "../stores/locale.svelte";
+  import { localeState } from "$stores/locale.svelte";
+  import { mulberry32, hashSeed } from "$core/refresh";
 
-  const wordsRu = ["типографика", "дизайн", "система", "шрифт", "текст", "интерфейс", "разработка", "верстка", "модуль", "сетка", "ритм", "акцент", "стиль", "форма", "цвет", "контраст", "макет", "продукт"];
-  const wordsEn = ["typography", "design", "system", "font", "text", "interface", "development", "layout", "module", "grid", "rhythm", "accent", "style", "form", "color", "contrast", "mockup", "product"];
+  const WORDS_RU = [
+    "типографика", "дизайн", "система", "шрифт", "текст", "интерфейс",
+    "разработка", "вёрстка", "модуль", "сетка", "ритм", "акцент",
+    "стиль", "форма", "цвет", "контраст", "макет", "продукт"
+  ];
+  const WORDS_EN = [
+    "typography", "design", "system", "font", "text", "interface",
+    "development", "layout", "module", "grid", "rhythm", "accent",
+    "style", "form", "color", "contrast", "mockup", "product"
+  ];
 
-  let rows = $state<any[]>([]);
+  const ROWS = 55;
+  const WORDS_PER_ROW = 26;
 
-  // Реагируем на смену языка
-  $effect(() => {
-    const baseWords = localeState.current === "ru" ? wordsRu : wordsEn;
-    
-    rows = Array.from({ length: 55 }).map((_, i) => {
-      const isEven = i % 2 === 0;
-      // Делаем очень длинную строку для плавности
-      const randomWords = Array.from({ length: 30 }).map(() => baseWords[Math.floor(Math.random() * baseWords.length)]);
-      const text = randomWords.join(" • ") + " • ";
-      
-      return { 
-        id: i, 
-        text, 
-        direction: isEven ? "left" : "right", 
-        duration: 60 + Math.random() * 40 // Медленная скорость для комфорта
+  interface Row {
+    id: number;
+    text: string;
+    dir: "left" | "right";
+    dur: number;
+    delay: number;
+  }
+
+  // Deterministic per locale: stable across re-renders, no $effect loops.
+  const rows = $derived.by<Row[]>(() => {
+    const locale = localeState.current;
+    const words = locale === "ru" ? WORDS_RU : WORDS_EN;
+    const rnd = mulberry32(hashSeed(`skalix-bg-${locale}`));
+    return Array.from({ length: ROWS }, (_, i) => {
+      const parts = Array.from({ length: WORDS_PER_ROW }, () => words[Math.floor(rnd() * words.length)]);
+      const text = parts.join(" · ") + " · ";
+      return {
+        id: i,
+        text,
+        // Row 1 → right, row 2 → left, row 3 → right …
+        dir: i % 2 === 0 ? "right" : "left",
+        dur: 70 + rnd() * 50,
+        delay: -rnd() * 120
       };
     });
   });
 </script>
 
-<div class="bg-words">
-  {#each rows as row}
-    <div class="row" class:left={row.direction === "left"} class:right={row.direction === "right"} style="animation-duration: {row.duration}s">
-      <span>{row.text}{row.text}</span>
+<div class="bg-words" aria-hidden="true">
+  {#each rows as row (row.id)}
+    <div class="row">
+      <div
+        class="track"
+        class:right={row.dir === "right"}
+        style="--dur: {row.dur}s; --delay: {row.delay}s"
+      >
+        <span>{row.text}</span><span>{row.text}</span>
+      </div>
     </div>
   {/each}
 </div>
@@ -38,43 +62,44 @@
   .bg-words {
     position: fixed;
     inset: 0;
-    z-index: 0; /* Фон над html, но под контентом */
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 10px 0;
+    z-index: 0;
+    display: grid;
+    /* Exactly 55 equal rows on any viewport — no shrink, no overlap. */
+    grid-template-rows: repeat(55, 1fr);
+    align-items: center;
     overflow: hidden;
     pointer-events: none;
     user-select: none;
+    opacity: var(--words-alpha);
+    mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
   }
-
-  :global([data-theme="light"]) .bg-words { opacity: 0.35; }
-  :global([data-theme="dark"]) .bg-words { opacity: 0.15; }
-
-  .row {
+  .row { min-height: 0; }
+  .track {
     display: flex;
-    width: max-content; /* ГЛАВНЫЙ ФИКС: ширина по размеру текста */
+    width: max-content;
+    will-change: transform;
+    animation: bg-scroll var(--dur) linear infinite;
+    animation-delay: var(--delay);
+  }
+  .track.right { animation-direction: reverse; }
+  .track span {
+    flex: none;
     white-space: nowrap;
-    font-family: "Roboto", sans-serif;
+    font-family: var(--font-bg);
     font-weight: 200;
-    font-size: 12px; /* 12px * 55 строк = 660px, влезает на любой экран */
+    font-size: clamp(6px, 1.45vh, 13px);
     line-height: 1;
-    letter-spacing: 6px;
+    letter-spacing: 0.32em;
     text-transform: uppercase;
     color: var(--ink);
-    will-change: transform;
   }
-
-  .left { animation: scroll-left linear infinite; }
-  .right { animation: scroll-right linear infinite; }
-
-  @keyframes scroll-left {
+  /* Two identical spans: -50% shift is exactly one copy → seamless loop. */
+  @keyframes bg-scroll {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
-
-  @keyframes scroll-right {
-    from { transform: translateX(-50%); }
-    to { transform: translateX(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
   }
 </style>

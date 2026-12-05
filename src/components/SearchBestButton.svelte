@@ -1,63 +1,37 @@
 <script lang="ts">
   import { appState, lockFont } from "../stores/app.svelte";
-  import { helpTip } from "../actions/helpTip";
+  import { t } from "$stores/locale.svelte";
+  import Icon from "./Icon.svelte";
 </script>
 
-<div class="cta-row">
-  <button
-    class="cta"
-    disabled={appState.validation !== "valid"}
-    onclick={lockFont}
-    use:helpTip={{
-      title: "Подбор под этот шрифт",
-      body: "Подберём остальные уровни: H1–H2, H3, H4–H6 и body-UI.",
-      delay: 3000
-    }}
-  >
-    Найти лучшие сочетания
-  </button>
-  <button class="cta-secondary" aria-label="Random stack">🎲</button>
-</div>
+<button class="cta" disabled={appState.validation !== "valid"} onclick={lockFont}>
+  <span>{t("search.cta")}</span>
+  <Icon name="arrow-right" size={17} />
+</button>
 
 <style>
-  .cta-row {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    align-items: center;
-    margin-top: 8px;
-  }
   .cta {
-    padding: 16px 32px;
-    border-radius: 16px;
-    border: none;
-    background: linear-gradient(135deg, var(--iris), var(--violet));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    padding: 15px 28px;
+    border-radius: var(--r-md);
+    border: 1px solid color-mix(in srgb, var(--iris) 60%, var(--line));
+    background: var(--iris);
     color: #fff;
-    font: 600 16px/1.2 "Manrope", sans-serif;
+    font: 600 15px/1.2 var(--font-ui);
     cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 4px 16px rgba(110, 86, 207, 0.3);
+    transition: filter 160ms ease, transform 160ms ease, opacity 160ms ease;
   }
-  .cta:hover:not(:disabled) { 
-    filter: brightness(1.1);
-    transform: translateY(-1px);
+  .cta:hover:not(:disabled) { filter: brightness(1.08); }
+  .cta:active:not(:disabled) { transform: scale(0.98); }
+  .cta:disabled {
+    background: var(--field);
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
   }
-  .cta:disabled { 
-    opacity: 0.5; 
-    cursor: not-allowed; 
-    background: var(--muted);
-    box-shadow: none;
-  }
-  .cta-secondary {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: var(--surface);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    cursor: pointer;
-    font-size: 24px;
-    backdrop-filter: blur(16px);
-    transition: transform 0.2s;
-  }
-  .cta-secondary:hover { transform: scale(1.05); }
 </style>

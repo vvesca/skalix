@@ -1,41 +1,43 @@
 import type {
-  ContrastPreset,
   FontCard,
   LangFocus,
   QueryParams,
-  Scenario,
   TierPlan,
   Tone
 } from "./types";
 import {
   CLASS_CONTRAST,
   CONTRAST_PRESETS,
-  SCENARIO_WEIGHTS
+  SCENARIO_WEIGHTS,
+  X_HEIGHT_TEXT_MIN
 } from "./constants";
 
+const CATEGORY_KEY: Record<string, string> = {
+  SERIF: "serif",
+  SANS_SERIF: "sans",
+  DISPLAY: "display",
+  MONOSPACE: "mono",
+  HANDWRITING: "handwriting"
+};
+
 function catKey(a: FontCard, b: FontCard): string {
-  const rank: Record<string, number> = {
-    SERIF: 0,
-    SANS_SERIF: 1,
-    DISPLAY: 2,
-    MONOSPACE: 3,
-    HANDWRITING: 4
-  };
-  const ka = a.category.toLowerCase().replace("_serif", "");
-  const kb = b.category.toLowerCase().replace("_serif", "");
+  const ka = CATEGORY_KEY[a.category] ?? "sans";
+  const kb = CATEGORY_KEY[b.category] ?? "sans";
   const key1 = `${ka}×${kb}`;
   const key2 = `${kb}×${ka}`;
   return CLASS_CONTRAST[key1] !== undefined ? key1 : key2;
 }
 
-function contrastClass(a: FontCard, b: FontCard): number {
-  const key = catKey(a, b);
-  return CLASS_CONTRAST[key] ?? 0.55;
+export function contrastClass(a: FontCard, b: FontCard): number {
+  return CLASS_CONTRAST[catKey(a, b)] ?? 0.55;
 }
 
-function metricContrast(a: FontCard, b: FontCard, focus: LangFocus): number {
-  const xa = focus === "en" ? a.metrics.xhLatn : a.metrics.xhCyrl;
-  const xb = focus === "en" ? b.metrics.xhLatn : b.metrics.xhCyrl;
+/** X-heights are stored in font units — normalise by UPM before comparing. */
+export function metricContrast(a: FontCard, b: FontCard, focus: LangFocus): number {
+  const upmA = a.metrics.upm > 0 ? a.metrics.upm : 1000;
+  const upmB = b.metrics.upm > 0 ? b.metrics.upm : 1000;
+  const xa = (focus === "en" ? a.metrics.xhLatn : a.metrics.xhCyrl) / upmA;
+  const xb = (focus === "en" ? b.metrics.xhLatn : b.metrics.xhCyrl) / upmB;
   const denom = Math.max(xa, xb) || 1;
   const delta = Math.abs(xa - xb) / denom;
   let score: number;
@@ -63,11 +65,7 @@ function harmony(a: FontCard, b: FontCard): number {
   return Math.max(0.4, 1 - (j - 0.5));
 }
 
-function roleSuitability(
-  accent: FontCard,
-  body: FontCard,
-  role: "accent" | "text"
-): number {
+function roleSuitability(accent: FontCard, body: FontCard, role: "accent" | "text"): number {
   let s = 0;
   if (role === "accent") {
     const heavy = accent.weights.some((w) => w >= 600);
@@ -77,7 +75,8 @@ function roleSuitability(
     s = 0.7;
     if (body.weights.includes(400)) s += 0.15;
     if (body.coverage.italic_ru >= 0.99) s += 0.05;
-    if (body.metrics.xhCyrl / body.metrics.upm >= 0.5) s += 0.05;
+    const upm = body.metrics.upm > 0 ? body.metrics.upm : 1000;
+    if (body.metrics.xhCyrl / upm >= X_HEIGHT_TEXT_MIN) s += 0.05;
     if (body.weights.some((w) => w === 500 || w === 600)) s += 0.05;
     s = Math.min(1, s);
   }
@@ -151,6 +150,23 @@ function conflictMultiplier(a: FontCard, b: FontCard): number {
   return m;
 }
 
+/** Honest, data-driven notes for reason strings (shared by UI and CI — I3). */
+export function pairNotes(
+  a: FontCard,
+  b: FontCard,
+  _focus: LangFocus
+): { contrast: boolean; extended: boolean; quality: boolean } {
+  return {
+    contrast: contrastClass(a, b) >= 0.8,
+    extended:
+      a.coverage.extended >= 0.95 &&
+      b.coverage.extended >= 0.95 &&
+      a.coverage.latin_extended >= 0.95 &&
+      b.coverage.latin_extended >= 0.95,
+    quality: Math.min(a.quality.cyrQuality, b.quality.cyrQuality) >= 0.75
+  };
+}
+
 export function score(
   accent: FontCard,
   body: FontCard,
@@ -160,10 +176,8 @@ export function score(
 ): number {
   const sc = SCENARIO_WEIGHTS[query.scenario];
   const cp = CONTRAST_PRESETS[query.contrast];
-
   let C = contrastClass(accent, body) * cp.C;
   C = Math.min(1, C);
-
   const X = metricContrast(accent, body, query.langFocus);
   const H = harmony(accent, body) * cp.H;
   const R = roleSuitability(accent, body, role);
@@ -171,11 +185,8 @@ export function score(
   const V = vCoverage(accent, body, query.langFocus);
   const Q = qMaturity(accent, body);
   const L = ladderQuality(plan);
-
   const base =
-    (0.22 * C + 0.15 * X + 0.13 * H + 0.18 * R + 0.10 * T + 0.12 * V + 0.06 * Q + 0.04 * L) *
-    100;
-
+    (0.22 * C + 0.15 * X + 0.13 * H + 0.18 * R + 0.10 * T + 0.12 * V + 0.06 * Q + 0.04 * L) * 100;
   const scenarioBoost =
     1 +
     (sc.R - 1) * 0.1 +
@@ -183,6 +194,5 @@ export function score(
     (sc.H - 1) * 0.05 +
     (sc.V - 1) * 0.05 +
     (sc.X - 1) * 0.05;
-
   return base * scenarioBoost * conflictMultiplier(accent, body);
 }

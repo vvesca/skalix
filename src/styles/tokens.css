@@ -1,33 +1,72 @@
 :root {
+  color-scheme: light;
+
+  /* Ink & paper — core neutrals */
   --bg: #F5F7FA;
   --ink: #0D1220;
   --muted: #5A6478;
+
+  /* Subject palette: iris dominant + editorial accents */
   --iris: #6E56CF;
+  --violet: #A78BFA;
   --azure: #0EA5E9;
   --cyan: #22D3EE;
-  --violet: #A78BFA;
   --mint: #10B981;
   --amber: #F59E0B;
   --rose: #F43F5E;
+
+  /* Matte surfaces */
   --surface: rgba(255, 255, 255, 0.72);
   --glass: rgba(255, 255, 255, 0.55);
-  --tip-bg: rgba(13, 18, 32, 0.92);
+  --search-glass: rgba(255, 255, 255, 0.6);
+  --ext-panel: #C1C4C8;
+  --ext-ink: #000000;
+  --field: rgba(13, 18, 32, 0.045);
+  --line: rgba(13, 18, 32, 0.10);
+  --line-strong: rgba(13, 18, 32, 0.18);
+  --scrim: rgba(245, 247, 250, 0.7);
+  --tip-bg: rgba(13, 18, 32, 0.94);
   --tip-ink: #F5F7FA;
+  --words-alpha: 0.32;
+  --shadow-ambient: 0 24px 64px -32px rgba(13, 18, 32, 0.28);
+
+  /* Shape & type */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+  --font-ui: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Unbounded", "Manrope", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-bg: "Roboto", system-ui, sans-serif;
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --bg: #090B10;
   --ink: #F0F3FA;
   --muted: #8B96AB;
+
   --iris: #8B7CF6;
+  --violet: #C4B5FD;
   --azure: #38BDF8;
   --cyan: #67E8F9;
-  --violet: #C4B5FD;
   --mint: #34D399;
   --amber: #FBBF24;
   --rose: #FB7185;
+
   --surface: rgba(20, 26, 40, 0.6);
   --glass: rgba(20, 26, 40, 0.5);
+  --search-glass: rgba(20, 26, 40, 0.7);
+  --ext-panel: #16171A;
+  --ext-ink: #FFFFFF;
+  --field: rgba(240, 243, 250, 0.055);
+  --line: rgba(240, 243, 250, 0.10);
+  --line-strong: rgba(240, 243, 250, 0.18);
+  --scrim: rgba(9, 11, 16, 0.72);
   --tip-bg: rgba(240, 243, 250, 0.96);
   --tip-ink: #090B10;
+  --words-alpha: 0.16;
+  --shadow-ambient: 0 24px 64px -32px rgba(0, 0, 0, 0.65);
 }
