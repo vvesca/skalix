@@ -21,13 +21,15 @@
 </script>
 
 {#if appState.toast}
-  <div class="toast glass-strong" role="status" aria-live="polite" key={appState.toast.id}>
-    <Icon name="check" size={14} class="toast-icon" />
-    <span>{appState.toast.message}</span>
-    {#if appState.toast.undo}
-      <button class="undo" onclick={undo}>{t("toast.undo")}</button>
-    {/if}
-  </div>
+  {#key appState.toast.id}
+    <div class="toast glass-strong" role="status" aria-live="polite">
+      <Icon name="check" size={14} class="toast-icon" />
+      <span>{appState.toast.message}</span>
+      {#if appState.toast.undo}
+        <button class="undo" onclick={undo}>{t("toast.undo")}</button>
+      {/if}
+    </div>
+  {/key}
 {/if}
 
 <style>

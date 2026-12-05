@@ -26,7 +26,7 @@
 
 {#if appState.savedOpen}
   <button class="scrim" onclick={closeSaved} aria-label={t("a11y.close")} tabindex="-1"></button>
-  <aside class="drawer glass-strong" role="dialog" aria-modal="true" aria-label={t("saved.title")}>
+  <div class="drawer glass-strong" role="dialog" aria-modal="true" aria-label={t("saved.title")}>
     <header class="drawer__header">
       <h2>{t("saved.title")}</h2>
       <span class="drawer__count">{appState.saved.length}</span>
@@ -80,7 +80,7 @@
         <Icon name="trash" size={14} />{t("saved.clear")}
       </button>
     </footer>
-  </aside>
+  </div>
 {/if}
 
 <style>

@@ -189,7 +189,7 @@
 </script>
 
 {#if open && m && plan}
-  <section class="artboard" role="dialog" aria-modal="true" aria-label="{t('artboard.title')}: {plan.display.font} × {plan.body.font}">
+  <div class="artboard" role="dialog" aria-modal="true" aria-label="{t('artboard.title')}: {plan.display.font} × {plan.body.font}">
     <div class="artboard__top glass-strong">
       <header class="artboard__bar">
         <button
@@ -297,7 +297,7 @@
         {/each}
       </div>
     </div>
-  </section>
+  </div>
 {/if}
 
 <style>
