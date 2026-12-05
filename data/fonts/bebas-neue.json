@@ -1,0 +1,30 @@
+{
+  "slug": "bebas-neue",
+  "name": "Bebas Neue",
+  "category": "DISPLAY",
+  "designer": "Ryoichi Tsunekawa",
+  "license": "OFL-1.1",
+  "weights": [400],
+  "italic": false,
+  "variable": false,
+  "flags": { "singleWeight": true, "capsOnly": true, "condensed": true },
+  "metrics": {
+    "upm": 1000, "xhCyrl": 700, "capCyrl": 700, "xhLatn": 700, "widthClass": 3,
+    "panose": [2, 11, 6, 6, 2, 2, 2, 2, 2, 4], "rhythm": 0.92,
+    "kernCyrl": true, "kernLatn": true, "tnum": false
+  },
+  "quality": { "cyrQuality": 0.85, "latnQuality": 0.9, "ligatures": false },
+  "coverage": {
+    "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
+    "latin_extended": 0.98, "italic_ru": 0.0, "missing": []
+  },
+  "tags": ["condensed", "caps", "display"],
+  "tone": ["strict", "modern"],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@400&display=swap",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/bebas-neue@latest/latin-400-normal.css",
+  "sizes": { "cyrillic": { "400": 14000 }, "latin": { "400": 12000 } },
+  "dateAdded": "2018-08-01",
+  "popularity": 0.8,
+  "metricsSource": "audited"
+}

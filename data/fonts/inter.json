@@ -1,0 +1,30 @@
+{
+  "slug": "inter",
+  "name": "Inter",
+  "category": "SANS_SERIF",
+  "designer": "Rasmus Andersson",
+  "license": "OFL-1.1",
+  "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+  "italic": true,
+  "variable": true,
+  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "metrics": {
+    "upm": 2048, "xhCyrl": 1110, "capCyrl": 1490, "xhLatn": 1118, "widthClass": 5,
+    "panose": [2, 11, 5, 3, 2, 2, 3, 2, 2, 4], "rhythm": 0.97,
+    "kernCyrl": true, "kernLatn": true, "tnum": true
+  },
+  "quality": { "cyrQuality": 0.92, "latnQuality": 0.97, "ligatures": true },
+  "coverage": {
+    "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
+    "latin_extended": 0.99, "italic_ru": 1.0, "missing": []
+  },
+  "tags": ["grotesque", "neutral", "ui"],
+  "tone": ["modern", "technical"],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css",
+  "sizes": { "cyrillic": { "400": 25000, "700": 25500 }, "latin": { "400": 23000, "700": 23500 } },
+  "dateAdded": "2017-06-14",
+  "popularity": 0.95,
+  "metricsSource": "audited"
+}

@@ -1,6 +1,6 @@
 {
-  "engine_version": "3.4.0",
-  "generated_at": "2026-11-29T04:00:00Z",
+  "engine_version": "1.0.5",
+  "generated_at": "2026-12-05T04:00:00Z",
   "tier_format": "H1-H2 / H3 / H4-H6 / body-UI",
   "query": {
     "font": "Playfair Display",
@@ -17,45 +17,45 @@
       "rank": 1,
       "font": "Lato",
       "slug": "lato",
-      "score": 93,
+      "score": 88,
       "tier": "perfect",
       "label_ru": "Идеально",
       "label_en": "Perfect",
       "curated": true,
       "adaptation": false,
       "reasons_ru": [
-        "Контраст didone × гуманистический гротеск",
-        "Оба шрифта: ё, ₽, №",
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
         "RU-фокус: кириллица выверена, kern RU",
         "H3: акцентный semibold или body bold"
       ],
       "reasons_en": [
-        "Didone × humanist sans contrast",
+        "Strong pair contrast (accent × text)",
         "Both cover ё, ₽, №",
         "RU focus: tuned Cyrillic, RU kerning",
         "H3: accent semibold or body bold"
       ],
       "coverage": {
         "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
-        "latin_extended": 0.98, "italic_ru": 1.0, "missing": []
+        "latin_extended": 0.98, "italic_ru": 1.0, "missing": ["U+20B4"]
       },
-      "quality": { "cyrQuality": 0.82, "latnQuality": 0.93 },
+      "quality": { "cyrQuality": 0.82, "latnQuality": 0.93, "ligatures": true },
       "tier_plan": {
         "display": { "font": "Playfair Display", "slug": "playfair-display", "weight": 700, "snaps": [] },
         "bridge": {
           "font": "Playfair Display", "slug": "playfair-display", "weight": 600, "variant": "accent",
           "alt": { "font": "Lato", "slug": "lato", "weight": 700, "variant": "body" },
-          "snaps": [{ "requested": 600, "actual": 600 }]
+          "snaps": []
         },
-        "subhead": { "font": "Lato", "slug": "lato", "weight": 700, "snaps": [{ "requested": 600, "actual": 700 }] },
+        "subhead": { "font": "Lato", "slug": "lato", "weight": 700, "snaps": [] },
         "body": { "font": "Lato", "slug": "lato", "weight": 400 }
       },
       "css": {
         "import": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap",
-        "display": "\"Playfair Display\", Georgia, serif",
-        "bridge": "\"Playfair Display\", Georgia, serif",
-        "subhead": "\"Lato\", system-ui, sans-serif",
-        "body": "\"Lato\", system-ui, sans-serif"
+        "display": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Lato\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Lato\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
       }
     }
   ]
