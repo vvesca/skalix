@@ -1,10 +1,9 @@
 :root {
   color-scheme: dark;
 
-  /* Unified charcoal canvas: the background is always #131313 (design request).
+  /* Unified charcoal canvas: the background is always #131313.
      The theme switch changes the glass mood only:
-     light = brighter matte glass, dark = deeper matte glass.
-     Ink stays light in both moods for readability. */
+     light = brighter matte glass, dark = deeper matte glass. */
   --bg: #131313;
   --ink: #F4F5F7;
   --muted: #A6ABB5;
@@ -18,19 +17,21 @@
   --amber: #FBBF24;
   --rose: #FB7185;
 
-  /* Matte glass surfaces — light mood */
-  --surface: rgba(255, 255, 255, 0.07);
-  --glass: rgba(255, 255, 255, 0.055);
-  --search-glass: rgba(255, 255, 255, 0.06);
-  --ext-panel: rgba(255, 255, 255, 0.04);
+  /* Matte glass surfaces — light mood.
+     Surfaces are deliberately translucent so the running background
+     words stay visible THROUGH every element. */
+  --surface: rgba(255, 255, 255, 0.05);
+  --glass: rgba(255, 255, 255, 0.04);
+  --search-glass: rgba(255, 255, 255, 0.045);
+  --ext-panel: rgba(255, 255, 255, 0.03);
   --ext-ink: #F4F5F7;
-  --field: rgba(255, 255, 255, 0.06);
+  --field: rgba(255, 255, 255, 0.05);
   --line: rgba(255, 255, 255, 0.11);
   --line-strong: rgba(255, 255, 255, 0.18);
   --scrim: rgba(19, 19, 19, 0.62);
-  --tip-bg: rgba(30, 30, 32, 0.9);
+  --tip-bg: rgba(30, 30, 32, 0.88);
   --tip-ink: #F4F5F7;
-  --words-alpha: 0.18;
+  --words-alpha: 0.3;
   /* Ultra-soft separation only — no volume, no gloss */
   --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.55);
 
@@ -60,17 +61,17 @@
   /* Deep glass mood on the same #131313 canvas */
   --ink: #EDEFF3;
   --muted: #8F95A0;
-  --surface: rgba(26, 26, 28, 0.55);
-  --glass: rgba(26, 26, 28, 0.45);
-  --search-glass: rgba(26, 26, 28, 0.5);
-  --ext-panel: rgba(255, 255, 255, 0.03);
+  --surface: rgba(19, 19, 19, 0.35);
+  --glass: rgba(19, 19, 19, 0.3);
+  --search-glass: rgba(19, 19, 19, 0.32);
+  --ext-panel: rgba(255, 255, 255, 0.025);
   --ext-ink: #EDEFF3;
-  --field: rgba(255, 255, 255, 0.05);
+  --field: rgba(255, 255, 255, 0.045);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.15);
   --scrim: rgba(10, 10, 10, 0.66);
-  --tip-bg: rgba(36, 36, 38, 0.92);
+  --tip-bg: rgba(36, 36, 38, 0.9);
   --tip-ink: #EDEFF3;
-  --words-alpha: 0.13;
+  --words-alpha: 0.22;
   --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.65);
 }

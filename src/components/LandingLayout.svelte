@@ -1,6 +1,5 @@
 <script lang="ts">
   import SearchBox from "./SearchBox.svelte";
-  import SearchBestButton from "./SearchBestButton.svelte";
   import Icon from "./Icon.svelte";
   import { appState, commitQuery, loadCatalog } from "../stores/app.svelte";
   import { t } from "../stores/locale.svelte";
@@ -19,11 +18,7 @@
     <SearchBox />
   </div>
 
-  <div class="rise" style="animation-delay: 300ms; width: 100%; display: flex; justify-content: center;">
-    <SearchBestButton />
-  </div>
-
-  <div class="landing__examples rise" style="animation-delay: 380ms">
+  <div class="landing__examples rise" style="animation-delay: 300ms">
     <span class="examples-label">{t("landing.examples")}</span>
     {#each EXAMPLES as name (name)}
       <button
@@ -34,7 +29,7 @@
     {/each}
   </div>
 
-  <div class="landing__meta rise" style="animation-delay: 440ms">
+  <div class="landing__meta rise" style="animation-delay: 360ms">
     {#if appState.catalogStatus === "loading"}
       <Icon name="loader" size={13} />
       <span>{t("landing.loading")}</span>
@@ -64,7 +59,6 @@
   }
   .landing__heading {
     font-family: var(--font-display);
-    /* Roboto Light 300, single colour — no accent on the em. */
     font-size: clamp(28px, 5vw, 46px);
     font-weight: 300;
     letter-spacing: -0.005em;
@@ -93,8 +87,8 @@
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
     background: var(--glass);
-    backdrop-filter: blur(14px) saturate(1.1);
-    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.15);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
     font: 500 12px/1 var(--font-ui);
     color: var(--ink);
     cursor: pointer;

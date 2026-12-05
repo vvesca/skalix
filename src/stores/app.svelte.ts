@@ -7,6 +7,7 @@ import {
   score,
   reasons,
   pairNotes,
+  contrastClass,
   findCurated,
   hydrateCuratedPlan,
   buildCssImport,
@@ -209,6 +210,7 @@ export async function loadCatalog() {
     const catRes = await fetch(`${base}data/catalog.json`);
     if (!catRes.ok) throw new Error("Catalog not found");
     const cat = await catRes.json();
+
     const fullFonts = await Promise.all(
       (cat.fonts ?? []).map(async (f: any) => {
         try {
@@ -226,7 +228,6 @@ export async function loadCatalog() {
     ]);
     appState.aliases = aliasesRes.status === "fulfilled" ? aliasesRes.value : {};
     appState.curated = curatedRes.status === "fulfilled" && Array.isArray(curatedRes.value) ? curatedRes.value : [];
-
     appState.catalogStatus = "ready";
     applyShareFromHash();
   } catch (e) {
@@ -273,10 +274,15 @@ export function setQuery(value: string) {
 
 export function lockFont() {
   if (!appState.locked) return;
+  const wasLanding = appState.layout === "landing";
   appState.layout = "results";
   appState.windowStart = 0;
   appState.visible = 6;
   loadResults();
+  // Browser Back returns to the landing screen (filters and query are kept).
+  if (wasLanding) {
+    history.pushState({ skalix: "results" }, "");
+  }
 }
 
 /** Set a query and immediately run the search (suggestions, examples, random). */
@@ -307,20 +313,25 @@ export function randomize() {
 
 export function toLanding() {
   // Filters, query and locked font are kept (I7 / help-tip promise).
-  appState.layout = "landing";
+  if (appState.layout !== "results") return;
+  const st = history.state as { skalix?: string } | null;
+  if (st?.skalix === "results") {
+    // popstate listener in main.ts flips the layout — history stays consistent.
+    history.back();
+  } else {
+    appState.layout = "landing";
+  }
 }
 
 export function loadResults() {
   const locked = appState.locked;
   if (!locked) return;
   const focus = appState.langFocus;
-
   if (!passesFocusGates(locked, focus)) {
     appState.pool = [];
     appState.matches = [];
     return;
   }
-
   const others = appState.catalog.filter((f) => f.slug !== locked.slug);
   const pairs = others
     .map((cand): Match | null => {
@@ -329,9 +340,19 @@ export function loadResults() {
         if (!passesFocusGates(accent, focus) || !passesFocusGates(body, focus)) return null;
         if (!passesTextItalicGate(body, focus, appState.scenario)) return null;
 
+        // Visible filter gates — active only for non-default filters,
+        // so the default view still matches the static API exactly (I3).
+        const cc = contrastClass(accent, body);
+        if (appState.contrast === "contrasty" && cc < 0.8) return null;
+        if (appState.contrast === "calm" && cc > 0.9) return null;
+        if (
+          appState.tone !== "any" &&
+          !accent.tone.includes(appState.tone) &&
+          !body.tone.includes(appState.tone)
+        ) return null;
+
         let plan = buildTierPlan(accent, body, appState.scenario);
         if (!plan) return null;
-
         let curated = false;
         let adaptation = false;
         const entry = findCurated(appState.curated, accent.slug, body.slug);
@@ -343,7 +364,6 @@ export function loadResults() {
             adaptation = hyd.adapted;
           }
         }
-
         let s = score(
           accent, body, plan,
           { scenario: appState.scenario, tone: appState.tone, contrast: appState.contrast, langFocus: focus, fullCoverage: appState.fullCoverage },
@@ -352,7 +372,6 @@ export function loadResults() {
         if (curated) s = Math.max(s, CURATED_OVERRIDE_SCORE);
         s = Math.round(s);
         if (s < FAIR_MIN) return null;
-
         const notes = pairNotes(accent, body, focus);
         return {
           rank: 0,
@@ -409,14 +428,17 @@ export function setRole(role: "accent" | "text") {
   appState.role = role;
   if (appState.locked) loadResults();
 }
+
 export function setScenario(scenario: Scenario) {
   appState.scenario = scenario;
   if (appState.locked) loadResults();
 }
+
 export function setTone(tone: Tone) {
   appState.tone = tone;
   if (appState.locked) loadResults();
 }
+
 export function setContrast(contrast: ContrastPreset) {
   appState.contrast = contrast;
   if (appState.locked) loadResults();
@@ -438,6 +460,7 @@ export function openArtboard(match: Match) {
   appState.artboard = { open: true, match };
   appState.savedOpen = false;
 }
+
 export function closeArtboard() {
   appState.artboard.open = false;
 }
@@ -447,6 +470,7 @@ export function closeArtboard() {
 export function pairKey(m: Match): string {
   return `${m.tier_plan.display.slug}__${m.tier_plan.body.slug}`;
 }
+
 export function isSaved(m: Match): boolean {
   const key = pairKey(m);
   return appState.saved.some((s) => pairKey(s) === key);
@@ -489,6 +513,7 @@ export function clearSaved() {
 export function toggleSavedDrawer() {
   appState.savedOpen = !appState.savedOpen;
 }
+
 export function closeSaved() {
   appState.savedOpen = false;
 }

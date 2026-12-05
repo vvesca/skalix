@@ -65,15 +65,15 @@
     inset: 0;
     z-index: 0;
     display: grid;
-    /* Exactly 55 equal rows on any viewport — no shrink, no overlap. */
+    /* Exactly 55 equal rows + 3px breathing room between them. */
     grid-template-rows: repeat(55, 1fr);
+    row-gap: 3px;
     align-items: center;
     overflow: hidden;
     pointer-events: none;
     user-select: none;
     opacity: var(--words-alpha);
-    mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    /* No top/bottom fade — the field runs edge to edge. */
   }
   .row { min-height: 0; }
   .track {

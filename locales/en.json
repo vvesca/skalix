@@ -21,7 +21,7 @@
   "a11y": {
     "theme": "Toggle theme",
     "lang": "Interface language",
-    "saved": "Saved systems",
+    "saved": "Saved pairs",
     "wordmark": "Skalix — back to search",
     "close": "Close",
     "refresh": "Refresh matches",
@@ -97,15 +97,15 @@
     "loading": "Loading fonts…"
   },
   "saved": {
-    "title": "Saved systems",
+    "title": "Saved pairs",
     "empty": "Nothing here yet",
-    "empty_hint": "Tap the bookmark on a system card.",
+    "empty_hint": "Tap the bookmark on a pair card.",
     "download": "Download .md",
     "clear": "Clear"
   },
   "tips": {
     "theme": { "title": "Theme", "body": "Light or dark. Defaults to your system preference." },
-    "saved": { "title": "Saved", "body": "Your systems live in the browser and export to Markdown." },
+    "saved": { "title": "Saved", "body": "Your pairs live in the browser and export to Markdown." },
     "refresh": { "title": "Refresh matches", "body": "Changes suggested fonts. Your locked font and settings stay." },
     "export": { "title": "Export", "body": "CSS, link, PNG, checklist, Markdown." },
     "wordmark": { "title": "Home", "body": "Return to font search. Filters and texts are kept." },

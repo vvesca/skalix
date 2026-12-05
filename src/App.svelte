@@ -6,12 +6,26 @@
   import ArtboardLadder from "./components/ArtboardLadder.svelte";
   import SavedDrawer from "./components/SavedDrawer.svelte";
   import Toast from "./components/Toast.svelte";
-  import { appState } from "./stores/app.svelte";
+  import { appState, toLanding } from "./stores/app.svelte";
 
   // Single owner of the body scroll lock (artboard + drawer never conflict).
   $effect(() => {
     const lock = appState.artboard.open || appState.savedOpen;
     document.body.style.overflow = lock ? "hidden" : "";
+  });
+
+  // Esc on the results screen returns to the landing page.
+  // Overlays (artboard, drawer, export menu, autocomplete) own Esc first.
+  $effect(() => {
+    if (appState.layout !== "results") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (appState.artboard.open || appState.savedOpen) return;
+      if (document.querySelector(".copy-menu__list")) return;
+      toLanding();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   });
 </script>
 

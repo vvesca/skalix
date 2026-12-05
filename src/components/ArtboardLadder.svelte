@@ -491,6 +491,8 @@
   .font-note.warn { color: var(--amber); }
   .specimen {
     margin: 0 auto;
+    max-width: 100%;
+    min-width: 0;
     padding: clamp(22px, 4vw, 48px);
     border-radius: var(--r-lg);
     border: 1px solid var(--line-strong);
@@ -507,12 +509,15 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
   }
-  .ladder__row { display: grid; gap: 8px; }
-  .ladder__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; opacity: 0.9; }
+  .ladder__row { display: grid; gap: 8px; min-width: 0; }
+  .ladder__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; opacity: 0.9; min-width: 0; }
   .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
-  .ladder__row p { margin: 0; overflow-wrap: break-word; }
+  /* anywhere (not break-word) also shrinks the min-content width,
+     so long words wrap INSIDE the phone frame instead of overflowing it. */
+  .ladder__row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   @media (max-width: 640px) {
     .artboard__bar { flex-wrap: wrap; }
     .range input { width: 110px; }
+    .artboard__scroll { padding: 20px 14px 80px; }
   }
 </style>

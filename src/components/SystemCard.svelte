@@ -129,16 +129,25 @@
 
 <style>
   .card {
+    position: relative;
     min-width: 0;
     max-width: 100%;
     padding: 18px;
     border-radius: var(--r-lg);
     background: var(--surface);
-    backdrop-filter: blur(22px) saturate(1.15);
-    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid var(--line);
     transition: border-color var(--t-med) var(--ease-out);
     animation: card-in 600ms var(--ease-out) both;
+  }
+  /* backdrop-filter creates a stacking context per card: lift the whole card
+     while its export menu is open, so the menu is never covered by the next card. */
+  .card:has(:global(.copy-menu__list)) { z-index: 45; }
+  /* Last card: open the export menu upwards so it never runs off-screen. */
+  .card:last-child :global(.copy-menu__list) {
+    top: auto;
+    bottom: calc(100% + 6px);
   }
   @keyframes card-in {
     from { opacity: 0; transform: translateY(10px); }

@@ -65,7 +65,7 @@
       aria-label={t("a11y.refresh")}
       use:helpTip={{ title: t("tips.refresh.title"), body: t("tips.refresh.body"), delay: 1500 }}
     >
-      <Icon name="refresh" size={16} />
+      <Icon name="refresh" size={17} />
     </button>
   </div>
 
@@ -167,28 +167,26 @@
     pointer-events: none;
     color: var(--muted);
   }
+  /* Icon-only refresh: no frame, no background — just the arrow, perfectly centred. */
   .refresh-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 34px;
     height: 34px;
+    padding: 0;
     margin-left: auto;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--line);
+    border: none;
+    border-radius: var(--r-pill);
     background: transparent;
-    color: var(--ink);
+    color: var(--muted);
     cursor: pointer;
-    transition:
-      border-color var(--t-fast) var(--ease-out),
-      color var(--t-fast) var(--ease-out),
-      transform 500ms var(--ease-out);
+    transition: color var(--t-fast) var(--ease-out);
   }
-  .refresh-btn:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--iris) 50%, var(--line));
-    color: var(--iris);
-    transform: rotate(90deg);
-  }
+  .refresh-btn :global(.icon) { transition: transform 500ms var(--ease-out); }
+  .refresh-btn:hover:not(:disabled) { color: var(--iris); }
+  .refresh-btn:hover:not(:disabled) :global(.icon) { transform: rotate(90deg); }
+  .refresh-btn:active:not(:disabled) :global(.icon) { transform: rotate(180deg); }
   .refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .results__meta {
     font: 400 11px/1 var(--font-mono);
@@ -203,8 +201,8 @@
     margin: 8px auto 0;
     padding: 12px 26px;
     background: var(--glass);
-    backdrop-filter: blur(18px) saturate(1.1);
-    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid var(--line);
     color: var(--ink);
     border-radius: var(--r-md);

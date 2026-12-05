@@ -3,7 +3,7 @@ import "./styles/base.css";
 import "./styles/glass.css";
 import App from "./App.svelte";
 import { mount } from "svelte";
-import { loadCatalog } from "./stores/app.svelte";
+import { loadCatalog, appState } from "./stores/app.svelte";
 import { localeState } from "./stores/locale.svelte";
 
 // Theme must be applied BEFORE mount to avoid a flash of the wrong theme.
@@ -29,6 +29,15 @@ media.addEventListener("change", (e) => {
 document.documentElement.lang = localeState.current;
 
 mount(App, { target: document.getElementById("app")! });
+
+// Browser Back / Forward mirrors the layout: landing ⇄ results.
+// Overlays never survive a history navigation.
+window.addEventListener("popstate", () => {
+  const view = (history.state as { skalix?: string } | null)?.skalix;
+  appState.artboard.open = false;
+  appState.savedOpen = false;
+  appState.layout = view === "results" && appState.locked ? "results" : "landing";
+});
 
 // Font catalogue loads in the background; UI is interactive instantly.
 loadCatalog();

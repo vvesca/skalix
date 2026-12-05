@@ -96,18 +96,18 @@
     animation: fade-in 260ms ease both;
   }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  /* Floating panel: rounded on all corners, never touches the screen edges. */
   .drawer {
     position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
     z-index: 65;
-    width: min(420px, 100vw);
+    width: min(420px, calc(100vw - 32px));
     display: flex;
     flex-direction: column;
-    border-top: none;
-    border-bottom: none;
-    border-right: none;
+    border-radius: var(--r-lg);
+    overflow: hidden;
     box-shadow: var(--shadow-ambient);
     animation: drawer-in 460ms var(--ease-out) both;
   }
@@ -218,4 +218,7 @@
   .footer-btn:active:not(:disabled) { transform: scale(0.98); }
   .footer-btn.danger:hover:not(:disabled) { border-color: color-mix(in srgb, var(--rose) 55%, var(--line)); color: var(--rose); }
   .footer-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  @media (max-width: 480px) {
+    .drawer { top: 12px; right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+  }
 </style>

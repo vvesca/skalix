@@ -61,7 +61,11 @@
       else if (appState.validation === "valid") lockFont();
       showDropdown = false;
     } else if (e.key === "Escape") {
-      showDropdown = false;
+      if (showDropdown) {
+        // Esc closes the autocomplete first — it must not navigate back.
+        showDropdown = false;
+        e.stopPropagation();
+      }
     }
   }
 
@@ -99,7 +103,7 @@
     />
     {#if appState.validation === "valid"}
       <button class="search-submit" onclick={lockFont} aria-label={t("search.submit")}>
-        <Icon name="arrow-right" size={16} />
+        <Icon name="arrow-right" size={17} />
       </button>
     {:else if appState.validation === "typing"}
       <span class="search-state"><Icon name="loader" size={16} /></span>
@@ -158,8 +162,8 @@
     width: 100%;
     height: 64px;
     background: var(--search-glass);
-    backdrop-filter: blur(22px) saturate(1.15);
-    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid var(--line);
     border-bottom: none;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
@@ -183,8 +187,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: var(--r-pill);
     background: var(--iris);
     color: #fff;
@@ -215,8 +219,8 @@
     padding: 0 12px 0 18px;
     border-radius: 0 0 var(--r-lg) var(--r-lg);
     background: var(--ext-panel);
-    backdrop-filter: blur(18px) saturate(1.1);
-    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.15);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
     color: var(--ext-ink);
     border: 1px solid var(--line);
     border-top: none;
