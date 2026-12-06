@@ -2,29 +2,77 @@
   "slug": "pt-sans",
   "name": "PT Sans",
   "category": "SANS_SERIF",
-  "designer": "ParaType",
-  "license": "OFL-1.1",
-  "weights": [400, 700],
-  "italic": true,
+  "weights": [
+    400,
+    700
+  ],
+  "italic": false,
   "variable": false,
-  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "flags": {
+    "singleWeight": false,
+    "capsOnly": false,
+    "condensed": false
+  },
   "metrics": {
-    "upm": 1000, "xhCyrl": 500, "capCyrl": 700, "xhLatn": 495, "widthClass": 5,
-    "panose": [2, 11, 5, 3, 2, 2, 3, 2, 2, 4], "rhythm": 0.95,
-    "kernCyrl": true, "kernLatn": true, "tnum": true
+    "upm": 1000,
+    "xhCyrl": 500,
+    "capCyrl": 700,
+    "xhLatn": 495,
+    "widthClass": 5,
+    "panose": [
+      2,
+      11,
+      5,
+      3,
+      2,
+      2,
+      3,
+      2,
+      2,
+      4
+    ],
+    "rhythm": 0.95,
+    "kernCyrl": true,
+    "kernLatn": true,
+    "tnum": true
   },
-  "quality": { "cyrQuality": 0.95, "latnQuality": 0.9, "ligatures": true },
+  "quality": {
+    "cyrQuality": 0.95,
+    "latnQuality": 0.9,
+    "ligatures": true
+  },
   "coverage": {
-    "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
-    "latin_extended": 0.98, "italic_ru": 1.0, "missing": []
+    "ru_core": 1,
+    "latin_core": 1,
+    "extended": 0.96,
+    "latin_extended": 0.98,
+    "italic_ru": 1,
+    "missing": []
   },
-  "tags": ["humanist", "neutral"],
-  "tone": ["modern", "strict"],
+  "tags": [
+    "humanist",
+    "neutral"
+  ],
+  "tone": [
+    "modern",
+    "strict"
+  ],
   "unicodeRanges": {},
   "cssUrl": "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
-  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/pt-sans@latest/latin-400-normal.css",
-  "sizes": { "cyrillic": { "400": 22000, "700": 22500 }, "latin": { "400": 20000, "700": 20500 } },
-  "dateAdded": "2010-09-21",
   "popularity": 0.72,
-  "metricsSource": "audited"
+  "metricsSource": "audited",
+  "designer": "ParaType",
+  "license": "OFL-1.1",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/pt-sans@latest/latin-400-normal.css",
+  "sizes": {
+    "cyrillic": {
+      "400": 22000,
+      "700": 22500
+    },
+    "latin": {
+      "400": 20000,
+      "700": 20500
+    }
+  },
+  "dateAdded": "2010-09-21"
 }

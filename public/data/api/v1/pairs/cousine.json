@@ -1,0 +1,774 @@
+{
+  "engine_version": "1.0.5",
+  "generated_at": "2026-12-06T17:13:16.943Z",
+  "tier_format": "H1-H2 / H3 / H4-H6 / body-UI",
+  "query": {
+    "font": "Cousine",
+    "slug": "cousine",
+    "role": "accent",
+    "scenario": "landing",
+    "tone": "any",
+    "contrast": "balanced",
+    "lang_focus": "both"
+  },
+  "count": 10,
+  "matches": [
+    {
+      "font": "Inter",
+      "slug": "inter",
+      "score": 85,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.99,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.92,
+        "latnQuality": 0.97,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "inter",
+            "font": "Inter",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Inter:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 1
+    },
+    {
+      "font": "Merriweather",
+      "slug": "merriweather",
+      "score": 85,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.88,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "merriweather",
+            "font": "Merriweather",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Merriweather:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Merriweather\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Merriweather\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 2
+    },
+    {
+      "font": "Open Sans",
+      "slug": "open-sans",
+      "score": 85,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.9,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "open-sans",
+            "font": "Open Sans",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Open+Sans:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 3
+    },
+    {
+      "font": "Montserrat",
+      "slug": "montserrat",
+      "score": 79,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.86,
+        "latnQuality": 0.94,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "montserrat",
+            "font": "Montserrat",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Montserrat:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 4
+    },
+    {
+      "font": "Playfair Display",
+      "slug": "playfair-display",
+      "score": 79,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "playfair-display",
+            "font": "Playfair Display",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Playfair+Display:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Playfair Display\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 5
+    },
+    {
+      "font": "Roboto",
+      "slug": "roboto",
+      "score": 79,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.95,
+        "latin_extended": 0.99,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.9,
+        "latnQuality": 0.96,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "roboto",
+            "font": "Roboto",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Roboto:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 6
+    },
+    {
+      "font": "PT Serif",
+      "slug": "pt-serif",
+      "score": 78,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.95,
+        "latnQuality": 0.9,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "pt-serif",
+            "font": "PT Serif",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=PT+Serif:wght@400;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"PT Serif\", Georgia, \"Times New Roman\", serif",
+        "body": "\"PT Serif\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 7
+    },
+    {
+      "font": "Advent Pro",
+      "slug": "advent-pro",
+      "score": 76,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "advent-pro",
+            "font": "Advent Pro",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Advent+Pro:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 8
+    },
+    {
+      "font": "Akt",
+      "slug": "akt",
+      "score": 76,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "akt",
+            "font": "Akt",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Akt:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 9
+    },
+    {
+      "font": "Alegreya",
+      "slug": "alegreya",
+      "score": 76,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "cousine",
+          "font": "Cousine",
+          "weight": 700,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alegreya",
+            "font": "Alegreya",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alegreya",
+          "font": "Alegreya",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "alegreya",
+          "font": "Alegreya",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Cousine:wght@700&family=Alegreya:wght@400;600;700&display=swap",
+        "display": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "bridge": "\"Cousine\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "subhead": "\"Alegreya\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Alegreya\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 10
+    }
+  ]
+}

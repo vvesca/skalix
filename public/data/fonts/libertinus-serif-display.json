@@ -1,0 +1,61 @@
+{
+  "slug": "libertinus-serif-display",
+  "name": "Libertinus Serif Display",
+  "category": "DISPLAY",
+  "weights": [
+    400
+  ],
+  "italic": false,
+  "variable": false,
+  "flags": {
+    "singleWeight": true,
+    "capsOnly": false,
+    "condensed": false
+  },
+  "metrics": {
+    "upm": 1000,
+    "xhCyrl": 500,
+    "capCyrl": 700,
+    "xhLatn": 500,
+    "widthClass": 5,
+    "panose": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rhythm": 0.9,
+    "kernCyrl": true,
+    "kernLatn": true,
+    "tnum": true
+  },
+  "quality": {
+    "cyrQuality": 0.85,
+    "latnQuality": 0.85,
+    "ligatures": true
+  },
+  "coverage": {
+    "ru_core": 1,
+    "latin_core": 1,
+    "extended": 0.96,
+    "latin_extended": 0.98,
+    "italic_ru": 0,
+    "missing": []
+  },
+  "tags": [
+    "display"
+  ],
+  "tone": [
+    "modern"
+  ],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Libertinus+Serif+Display:wght@400&display=swap",
+  "popularity": 0.61,
+  "metricsSource": "estimated"
+}

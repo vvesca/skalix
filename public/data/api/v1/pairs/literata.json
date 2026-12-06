@@ -1,0 +1,781 @@
+{
+  "engine_version": "1.0.5",
+  "generated_at": "2026-12-06T17:13:17.011Z",
+  "tier_format": "H1-H2 / H3 / H4-H6 / body-UI",
+  "query": {
+    "font": "Literata",
+    "slug": "literata",
+    "role": "accent",
+    "scenario": "landing",
+    "tone": "any",
+    "contrast": "balanced",
+    "lang_focus": "both"
+  },
+  "count": 10,
+  "matches": [
+    {
+      "font": "Inter",
+      "slug": "inter",
+      "score": 90,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.99,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.92,
+        "latnQuality": 0.97,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "inter",
+            "font": "Inter",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Inter:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 1
+    },
+    {
+      "font": "Open Sans",
+      "slug": "open-sans",
+      "score": 90,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.9,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "open-sans",
+            "font": "Open Sans",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 2
+    },
+    {
+      "font": "Montserrat",
+      "slug": "montserrat",
+      "score": 84,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.86,
+        "latnQuality": 0.94,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "montserrat",
+            "font": "Montserrat",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Montserrat:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 3
+    },
+    {
+      "font": "Roboto",
+      "slug": "roboto",
+      "score": 84,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.95,
+        "latin_extended": 0.99,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.9,
+        "latnQuality": 0.96,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "roboto",
+            "font": "Roboto",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Roboto:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 4
+    },
+    {
+      "font": "Advent Pro",
+      "slug": "advent-pro",
+      "score": 80,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "advent-pro",
+            "font": "Advent Pro",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Advent+Pro:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 5
+    },
+    {
+      "font": "Akt",
+      "slug": "akt",
+      "score": 80,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "akt",
+            "font": "Akt",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Akt:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 6
+    },
+    {
+      "font": "Alegreya Sans",
+      "slug": "alegreya-sans",
+      "score": 80,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alegreya-sans",
+            "font": "Alegreya Sans",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alegreya-sans",
+          "font": "Alegreya Sans",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "alegreya-sans",
+          "font": "Alegreya Sans",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Alegreya+Sans:wght@400;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Alegreya Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Alegreya Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 7
+    },
+    {
+      "font": "Alegreya Sans SC",
+      "slug": "alegreya-sans-sc",
+      "score": 80,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alegreya-sans-sc",
+            "font": "Alegreya Sans SC",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alegreya-sans-sc",
+          "font": "Alegreya Sans SC",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "alegreya-sans-sc",
+          "font": "Alegreya Sans SC",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Alegreya+Sans+SC:wght@400;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Alegreya Sans SC\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Alegreya Sans SC\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 8
+    },
+    {
+      "font": "Alumni Sans",
+      "slug": "alumni-sans",
+      "score": 80,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alumni-sans",
+            "font": "Alumni Sans",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alumni-sans",
+          "font": "Alumni Sans",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "alumni-sans",
+          "font": "Alumni Sans",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Alumni+Sans:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Alumni Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Alumni Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 9
+    },
+    {
+      "font": "Alumni Sans SC",
+      "slug": "alumni-sans-sc",
+      "score": 80,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "Сбалансированная кириллица и латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "Balanced Cyrillic & Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "literata",
+          "font": "Literata",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alumni-sans-sc",
+            "font": "Alumni Sans SC",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alumni-sans-sc",
+          "font": "Alumni Sans SC",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "alumni-sans-sc",
+          "font": "Alumni Sans SC",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Alumni+Sans+SC:wght@400;600;700&display=swap",
+        "display": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "bridge": "\"Literata\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Alumni Sans SC\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Alumni Sans SC\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 10
+    }
+  ]
+}
