@@ -35,7 +35,8 @@
     "open": "Open",
     "remove": "Remove",
     "search_more": "More actions",
-    "api": "API settings"
+    "api": "API settings",
+    "compare": "Compare saved pairs"
   },
   "roles": { "accent": "Accent", "text": "Text" },
   "toolbar": {
@@ -107,7 +108,15 @@
     "empty": "Nothing here yet",
     "empty_hint": "Tap the bookmark on a pair card.",
     "download": "Download .md",
-    "clear": "Clear"
+    "clear": "Clear",
+    "compare": "Compare"
+  },
+  "compare": {
+    "title": "Pair comparison",
+    "criterion": "Criterion",
+    "hint": "Scores are derived from font tags and metrics; the line-width diff is measured in your browser on real RU and EN phrases.",
+    "need_two": "Save at least two pairs",
+    "open": "Open pair preview"
   },
   "api": {
     "title": "API · AI agent",
@@ -136,6 +145,7 @@
     "open": { "title": "Open", "body": "Full ladder preview." },
     "remove": { "title": "Remove", "body": "You can undo right after removing." },
     "search_more": { "title": "Actions", "body": "Random pair and matching for the typed font." },
-    "api": { "title": "API settings", "body": "Connect an AI agent to the static Skalix API." }
+    "api": { "title": "API settings", "body": "Connect an AI agent to the static Skalix API." },
+    "compare": { "title": "Compare", "body": "Compares saved pairs by skeleton, era, weights, width and OpenType." }
   }
 }

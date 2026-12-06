@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    appState, closeSaved, openArtboard, removeSaved, clearSaved, pairKey, showToast
+    appState, closeSaved, openArtboard, openCompare, removeSaved, clearSaved, pairKey, showToast
   } from "../stores/app.svelte";
   import { t, localeState } from "../stores/locale.svelte";
   import { systemsToMarkdown } from "../lib/save-markdown";
@@ -11,7 +11,8 @@
   $effect(() => {
     if (!appState.savedOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeSaved();
+      // The compare window owns Esc first — the drawer stays open beneath it.
+      if (e.key === "Escape" && !appState.compareOpen) closeSaved();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -37,7 +38,6 @@
         use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 1500 }}
       ><Icon name="x" size={16} /></button>
     </header>
-
     <div class="drawer__list">
       {#if appState.saved.length === 0}
         <div class="drawer__empty">
@@ -71,8 +71,17 @@
         {/each}
       {/if}
     </div>
-
     <footer class="drawer__footer">
+      <button
+        class="footer-btn accent"
+        onclick={openCompare}
+        disabled={appState.saved.length < 2}
+        title={appState.saved.length < 2 ? t("compare.need_two") : undefined}
+        aria-label={t("a11y.compare")}
+        use:helpTip={{ title: t("tips.compare.title"), body: t("tips.compare.body"), delay: 1500 }}
+      >
+        <Icon name="columns" size={14} />{t("saved.compare")}
+      </button>
       <button class="footer-btn" onclick={downloadAll} disabled={!appState.saved.length}>
         <Icon name="download" size={14} />{t("saved.download")}
       </button>
@@ -192,12 +201,14 @@
   .icon-btn.danger:hover { border-color: color-mix(in srgb, var(--rose) 55%, var(--line)); color: var(--rose); }
   .drawer__footer {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 14px 18px;
     border-top: 1px solid var(--line);
   }
   .footer-btn {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 96px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -212,10 +223,16 @@
     transition:
       border-color var(--t-fast) var(--ease-out),
       color var(--t-fast) var(--ease-out),
+      background var(--t-fast) var(--ease-out),
       transform var(--t-fast) var(--ease-out);
   }
   .footer-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
   .footer-btn:active:not(:disabled) { transform: scale(0.98); }
+  .footer-btn.accent {
+    border-color: color-mix(in srgb, var(--iris) 45%, var(--line));
+    color: var(--iris);
+  }
+  .footer-btn.accent:hover:not(:disabled) { background: color-mix(in srgb, var(--iris) 10%, transparent); }
   .footer-btn.danger:hover:not(:disabled) { border-color: color-mix(in srgb, var(--rose) 55%, var(--line)); color: var(--rose); }
   .footer-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   @media (max-width: 480px) {

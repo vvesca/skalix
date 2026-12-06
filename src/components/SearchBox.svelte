@@ -1,8 +1,8 @@
 <script lang="ts">
   import fuzzysort from "fuzzysort";
-  import type { FontCard } from "$core/types";
+  import type { FontCard, LangFocus } from "$core/types";
   import {
-    appState, setQuery, lockFont, commitQuery, aliasLookup, getFont, randomize
+    appState, setQuery, lockFont, commitQuery, aliasLookup, getFont, randomize, setLangFocus
   } from "../stores/app.svelte";
   import { t } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
@@ -15,6 +15,12 @@
   let suggestions = $state<FontCard[]>([]);
   let active = $state(-1);
   let blurTimer: number | undefined;
+
+  const FOCUS: { value: LangFocus; label: string }[] = [
+    { value: "ru", label: "RU" },
+    { value: "en", label: "EN" },
+    { value: "both", label: "RU+EN" }
+  ];
 
   $effect(() => {
     if (
@@ -115,7 +121,11 @@
 </script>
 
 <div class="search-wrapper" bind:this={rootRef}>
-  <div class="search-main">
+  <div
+    class="search-main"
+    class:valid={appState.validation === "valid"}
+    class:invalid={appState.validation === "invalid"}
+  >
     <button
       class="plus-btn"
       class:open={plusOpen}
@@ -141,14 +151,20 @@
       aria-controls="font-listbox"
       aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
       aria-label={t("search.placeholder")}
+      aria-invalid={appState.validation === "invalid"}
     />
     {#if appState.validation === "typing"}
       <span class="search-state"><Icon name="loader" size={16} /></span>
-    {:else if appState.validation === "invalid"}
-      <span class="search-state invalid" title={t("search.invalid")}><Icon name="x" size={16} /></span>
-    {:else if appState.validation === "valid"}
-      <span class="search-state valid" aria-hidden="true"><Icon name="check" size={16} /></span>
     {/if}
+    <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
+      {#each FOCUS as f (f.value)}
+        <button
+          class:active={appState.langFocus === f.value}
+          onclick={() => setLangFocus(f.value)}
+          aria-pressed={appState.langFocus === f.value}
+        >{f.label}</button>
+      {/each}
+    </div>
   </div>
 
   {#if plusOpen}
@@ -192,7 +208,8 @@
     width: min(820px, 100%);
     margin: 0 auto;
   }
-  /* ONE unified panel: fully rounded, no extension row, no focus highlight. */
+  /* ONE unified panel. Validation is shown by the BORDER COLOUR only:
+     found → #063930, not found → #5E1C20. No check / cross icons. */
   .search-main {
     position: relative;
     z-index: 10;
@@ -205,9 +222,14 @@
     -webkit-backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    padding: 0 16px 0 10px;
-    gap: 10px;
+    padding: 0 10px 0 10px;
+    gap: 8px;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out);
   }
+  .search-main.valid { border-color: #063930; box-shadow: 0 0 0 1px #063930; }
+  .search-main.invalid { border-color: #5E1C20; box-shadow: 0 0 0 1px #5E1C20; }
   .plus-btn {
     display: flex;
     align-items: center;
@@ -251,8 +273,26 @@
     color: var(--muted);
     flex-shrink: 0;
   }
-  .search-state.invalid { color: var(--rose); }
-  .search-state.valid { color: var(--mint); }
+  /* Matching-language focus: INSIDE the bar, right edge, vertically centred. */
+  .focus-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .focus-group button {
+    padding: 6px 9px;
+    border: none;
+    border-radius: var(--r-pill);
+    background: transparent;
+    font: 700 10px/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .focus-group button:hover { color: var(--ink); }
+  .focus-group button.active { background: var(--ink); color: var(--bg); }
   .search-plus__list {
     position: absolute;
     top: calc(100% + 8px);
@@ -332,8 +372,9 @@
     flex-shrink: 0;
   }
   @media (max-width: 600px) {
-    .search-main { height: 58px; padding: 0 12px 0 8px; }
+    .search-main { height: 58px; padding: 0 8px; gap: 6px; }
     .search-main input { font-size: 17px; }
     .plus-btn { width: 34px; height: 34px; }
+    .focus-group button { padding: 5px 7px; font-size: 9px; }
   }
 </style>

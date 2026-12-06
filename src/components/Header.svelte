@@ -1,6 +1,5 @@
 <script lang="ts">
   import Wordmark from "./Wordmark.svelte";
-  import LangSwitch from "./LangSwitch.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
   import Icon from "./Icon.svelte";
   import { appState, toggleSavedDrawer } from "../stores/app.svelte";
@@ -14,15 +13,11 @@
       <ThemeToggle />
     </div>
   </div>
-
   <div class="floating-top__center">
     <Wordmark />
   </div>
-
   <div class="floating-top__right">
     <div class="pill glass">
-      <LangSwitch />
-      <span class="sep" aria-hidden="true"></span>
       <button
         class="saved-btn"
         onclick={toggleSavedDrawer}
@@ -54,6 +49,7 @@
     from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: none; }
   }
+  /* Both pills: 4px padding + 36px button = 44px tall, top 16px. */
   .pill {
     display: flex;
     align-items: center;
@@ -63,10 +59,19 @@
     pointer-events: auto;
   }
   .floating-top__left { position: absolute; left: 20px; top: 16px; }
-  /* Wordmark horizontally centred on the viewport (I14) — no pill, no border. */
-  .floating-top__center { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); }
+  /* Wordmark: same 44px band as the pills → its centre line matches the
+     theme / saved icon centres EXACTLY, on desktop and on phones. */
+  .floating-top__center {
+    position: absolute;
+    left: 50%;
+    top: 16px;
+    transform: translateX(-50%);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+  }
   .floating-top__right { position: absolute; right: 20px; top: 16px; }
-  .sep { width: 1px; height: 18px; background: var(--line-strong); margin: 0 4px; }
   .saved-btn {
     position: relative;
     display: flex;
@@ -98,9 +103,5 @@
   @media (max-width: 767px) {
     .floating-top__left { left: 12px; }
     .floating-top__right { right: 12px; }
-  }
-  @media (max-width: 420px) {
-    .sep { margin: 0 2px; }
-    .saved-btn { width: 32px; height: 32px; }
   }
 </style>

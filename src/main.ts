@@ -33,6 +33,7 @@ window.addEventListener("popstate", () => {
   const view = (history.state as { skalix?: string } | null)?.skalix;
   appState.artboard.open = false;
   appState.savedOpen = false;
+  appState.compareOpen = false;
   appState.apiOpen = false;
   appState.layout = view === "results" && appState.locked ? "results" : "landing";
 });

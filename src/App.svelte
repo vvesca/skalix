@@ -5,24 +5,26 @@
   import ResultsLayout from "./components/ResultsLayout.svelte";
   import ArtboardLadder from "./components/ArtboardLadder.svelte";
   import SavedDrawer from "./components/SavedDrawer.svelte";
+  import CompareWindow from "./components/CompareWindow.svelte";
   import LangDock from "./components/LangDock.svelte";
   import ApiSettings from "./components/ApiSettings.svelte";
   import Toast from "./components/Toast.svelte";
   import { appState, toLanding } from "./stores/app.svelte";
 
-  // Single owner of the body scroll lock (artboard + drawer + API modal never conflict).
+  // Single owner of the body scroll lock (artboard + drawer + compare + API never conflict).
   $effect(() => {
-    const lock = appState.artboard.open || appState.savedOpen || appState.apiOpen;
+    const lock = appState.artboard.open || appState.savedOpen || appState.compareOpen || appState.apiOpen;
     document.body.style.overflow = lock ? "hidden" : "";
   });
 
   // Esc on the results screen returns to the landing page.
-  // Overlays (artboard, drawer, export menu, "+" menu, API panel, autocomplete) own Esc first.
+  // Overlays (artboard, drawer, compare, export menu, "+" menu, API panel,
+  // autocomplete) own Esc first.
   $effect(() => {
     if (appState.layout !== "results") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (appState.artboard.open || appState.savedOpen || appState.apiOpen) return;
+      if (appState.artboard.open || appState.savedOpen || appState.compareOpen || appState.apiOpen) return;
       if (document.querySelector(".copy-menu__list")) return;
       if (document.querySelector(".search-plus__list")) return;
       toLanding();
@@ -45,6 +47,7 @@
   <LangDock />
   <ArtboardLadder />
   <SavedDrawer />
+  <CompareWindow />
   <ApiSettings />
   <Toast />
 </div>

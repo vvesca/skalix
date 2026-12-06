@@ -60,6 +60,7 @@ interface AppState {
   aliases: Record<string, string>;
   saved: SavedSystem[];
   savedOpen: boolean;
+  compareOpen: boolean;
   apiOpen: boolean;
   artboard: { open: boolean; match: Match | null };
   toast: ToastState | null;
@@ -154,6 +155,7 @@ export const appState = $state<AppState>({
   aliases: {},
   saved: loadSaved(),
   savedOpen: false,
+  compareOpen: false,
   apiOpen: false,
   artboard: { open: false, match: null },
   toast: null
@@ -456,6 +458,7 @@ export function resetFilters() {
 export function openArtboard(match: Match) {
   appState.artboard = { open: true, match };
   appState.savedOpen = false;
+  appState.compareOpen = false;
   appState.apiOpen = false;
 }
 
@@ -489,6 +492,7 @@ export function removeSaved(key: string) {
   if (idx < 0) return;
   const [removed] = appState.saved.splice(idx, 1);
   persistSaved();
+  if (appState.saved.length < 2) appState.compareOpen = false;
   showToast(t("toast.removed"), () => {
     appState.saved.splice(Math.min(idx, appState.saved.length), 0, removed);
     persistSaved();
@@ -500,6 +504,7 @@ export function clearSaved() {
   if (!appState.saved.length) return;
   const backup = [...appState.saved];
   appState.saved = [];
+  appState.compareOpen = false;
   persistSaved();
   showToast(t("toast.cleared"), () => {
     appState.saved = backup;
@@ -510,11 +515,26 @@ export function clearSaved() {
 
 export function toggleSavedDrawer() {
   appState.savedOpen = !appState.savedOpen;
-  if (appState.savedOpen) appState.apiOpen = false;
+  if (appState.savedOpen) {
+    appState.apiOpen = false;
+  } else {
+    appState.compareOpen = false;
+  }
 }
 
 export function closeSaved() {
   appState.savedOpen = false;
+  appState.compareOpen = false;
+}
+
+/* ---------- Compare window (saved pairs) ---------- */
+
+export function openCompare() {
+  if (appState.saved.length >= 2) appState.compareOpen = true;
+}
+
+export function closeCompare() {
+  appState.compareOpen = false;
 }
 
 /* ---------- API settings (bottom-left dock) ---------- */
