@@ -4,7 +4,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
-  # push из refresh-data (GITHUB_TOKEN) не триггерит push-воркфлоу — деплоим после него явно
+  # Pushes made with GITHUB_TOKEN (skalix-bot) do not fire push-triggers,
+  # so the bot's data commit is deployed explicitly via workflow_run.
   workflow_run:
     workflows: ["Refresh data"]
     types: [completed]
@@ -14,14 +15,24 @@ permissions:
   pages: write
   id-token: write
 
+# KEY FIX — never cancel an IN-PROGRESS Pages deployment.
+# cancel-in-progress: true is exactly what produced the red cascade:
+#   "Canceling since a higher priority waiting request for pages exists"
+#   "HttpError: Unable to cancel deployment ... as it's finished"
+# Pages cannot abort a deployment that is already finishing server-side.
+# With false:
+#   - the live deploy always finishes cleanly (no cancellation errors);
+#   - a newer run waits; GitHub keeps only the LATEST PENDING run per group,
+#     so an outdated queued run is replaced silently (it never reaches the
+#     deploy step → no Pages annotations at all).
 concurrency:
-  group: pages
-  # true: зависший/очередной деплой отменяется новым — несколько участников
-  # actions/deploy-pages#418 подтвердили, что это снимает "Deployment failed, try again later".
-  cancel-in-progress: true
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
+    # After a data refresh deploy only on success; cancelled/failed refresh
+    # runs must not spawn stray deploys.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,11 +42,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          # workflow_run (bot refresh): take the LATEST branch head so the
+          # bot's data commit is included. push / dispatch: the pushed ref.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
 
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: npm install
@@ -43,18 +58,32 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+      # actions/configure-pages is intentionally NOT used: it is optional for
+      # artifact deployments (Pages source is already "GitHub Actions") and
+      # its v5 action still targets Node 20 — one of the deprecation warnings.
 
-      # Upload — РОВНО ОДИН раз. Повторный upload в том же run создаёт второй
-      # артефакт "github-pages" и ломает деплой навсегда ("Multiple artifacts").
+      # Pack the site exactly like upload-pages-artifact does, but upload with
+      # upload-artifact@v5 (Node 24) — removes the second Node 20 warning.
+      # Upload happens РОВНО ОДИН раз per run; retries below touch only deploy.
+      - name: Pack site
+        run: |
+          tar --dereference --hard-dereference \
+            --directory dist \
+            --exclude=.git --exclude=.github \
+            -cvf "$RUNNER_TEMP/artifact.tar" .
+
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          path: ./dist
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          include-hidden-files: true
 
-      # "Deployment failed, try again later" — временный сбой сервиса Pages
-      # (actions/deploy-pages#418). Ретраим ТОЛЬКО шаг деплоя, не upload.
+      # "Deployment failed, try again later" is a transient Pages service
+      # failure (actions/deploy-pages#418). Retry ONLY the deploy step.
       - name: Deploy to GitHub Pages (attempt 1)
         id: deploy1
         uses: actions/deploy-pages@v5
@@ -74,8 +103,8 @@ jobs:
         if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         run: sleep 60
 
-      # Последняя попытка без continue-on-error: если и она упала — джоб красный,
-      # это уже реальный инцидент Pages, а не разовый сбой.
+      # Final attempt without continue-on-error: if it fails too, the job is
+      # red — a real Pages incident, not a one-off blip.
       - name: Deploy to GitHub Pages (attempt 3, final)
         id: deploy3
         if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'

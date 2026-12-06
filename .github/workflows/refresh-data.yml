@@ -1,12 +1,10 @@
 name: Refresh data
 
 on:
-  # Run on every push as well: the repo may contain a small demo catalogue,
-  # and the FULL bilingual Google Fonts database must reach the deploy.
-  # Commits made with GITHUB_TOKEN do not re-trigger push workflows (no loop);
-  # the deploy happens via workflow_run in deploy.yml.
-  push:
-    branches: [main, master]
+  # NO push trigger: a human push must not spawn a bot commit right behind it
+  # (that race produced two competing deploys per push). Data refresh runs on
+  # schedule and manually; the bot's GITHUB_TOKEN push never re-triggers push
+  # workflows, and deploy.yml picks it up via workflow_run.
   schedule:
     - cron: "0 4 * * 1"
   workflow_dispatch:
@@ -14,14 +12,22 @@ on:
 permissions:
   contents: write
 
+# Data builds are safe to cancel (no Pages involved): a newer manual/scheduled
+# run supersedes an older one. A cancelled refresh does NOT deploy anything
+# (deploy.yml only deploys on workflow_run conclusion == success).
+concurrency:
+  group: "refresh-data"
+  cancel-in-progress: true
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
       - run: npx tsx scripts/fetch-catalog.mjs
       - run: npx tsx scripts/audit-glyphs.mjs
