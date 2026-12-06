@@ -1,0 +1,721 @@
+{
+  "engine_version": "1.0.5",
+  "generated_at": "2026-12-06T17:13:17.259Z",
+  "tier_format": "H1-H2 / H3 / H4-H6 / body-UI",
+  "query": {
+    "font": "Poiret One",
+    "slug": "poiret-one",
+    "role": "accent",
+    "scenario": "landing",
+    "tone": "any",
+    "contrast": "balanced",
+    "lang_focus": "ru"
+  },
+  "count": 10,
+  "matches": [
+    {
+      "font": "Inter",
+      "slug": "inter",
+      "score": 79,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.99,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.92,
+        "latnQuality": 0.97,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "inter",
+          "font": "Inter",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Inter:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 1
+    },
+    {
+      "font": "Open Sans",
+      "slug": "open-sans",
+      "score": 78,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.9,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "open-sans",
+          "font": "Open Sans",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Open+Sans:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 2
+    },
+    {
+      "font": "Merriweather",
+      "slug": "merriweather",
+      "score": 77,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.88,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Merriweather:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Merriweather\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Merriweather\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Merriweather\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 3
+    },
+    {
+      "font": "Roboto",
+      "slug": "roboto",
+      "score": 73,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.95,
+        "latin_extended": 0.99,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.9,
+        "latnQuality": 0.96,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "roboto",
+          "font": "Roboto",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Roboto:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Roboto\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 4
+    },
+    {
+      "font": "Montserrat",
+      "slug": "montserrat",
+      "score": 72,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.86,
+        "latnQuality": 0.94,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "montserrat",
+          "font": "Montserrat",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Montserrat:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Montserrat\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 5
+    },
+    {
+      "font": "Playfair Display",
+      "slug": "playfair-display",
+      "score": 71,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Playfair+Display:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Playfair Display\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 6
+    },
+    {
+      "font": "PT Serif",
+      "slug": "pt-serif",
+      "score": 70,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.95,
+        "latnQuality": 0.9,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=PT+Serif:wght@400;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"PT Serif\", Georgia, \"Times New Roman\", serif",
+        "subhead": "\"PT Serif\", Georgia, \"Times New Roman\", serif",
+        "body": "\"PT Serif\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 7
+    },
+    {
+      "font": "Advent Pro",
+      "slug": "advent-pro",
+      "score": 69,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "advent-pro",
+          "font": "Advent Pro",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Advent+Pro:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Advent Pro\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 8
+    },
+    {
+      "font": "Akt",
+      "slug": "akt",
+      "score": 69,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "akt",
+          "font": "Akt",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Akt:wght@400;600;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Akt\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 9
+    },
+    {
+      "font": "Alegreya Sans",
+      "slug": "alegreya-sans",
+      "score": 69,
+      "tier": "fair",
+      "label_ru": "Средне",
+      "label_en": "Fair",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "RU-фокус: кириллица выверена, kern RU",
+        "H3 набран body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "RU focus: tuned Cyrillic, RU kerning",
+        "H3 set in body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "poiret-one",
+          "font": "Poiret One",
+          "weight": 400,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "alegreya-sans",
+          "font": "Alegreya Sans",
+          "weight": 700,
+          "variant": "body",
+          "snaps": []
+        },
+        "subhead": {
+          "slug": "alegreya-sans",
+          "font": "Alegreya Sans",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "alegreya-sans",
+          "font": "Alegreya Sans",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Poiret+One:wght@400&family=Alegreya+Sans:wght@400;700&display=swap",
+        "display": "\"Poiret One\", system-ui, \"Segoe UI\", sans-serif",
+        "bridge": "\"Alegreya Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Alegreya Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "body": "\"Alegreya Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      },
+      "rank": 10
+    }
+  ]
+}

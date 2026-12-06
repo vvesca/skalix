@@ -1,16 +1,6612 @@
 {
-  "generated_at": "2026-12-05T04:00:00Z",
+  "generated_at": "2026-12-06T17:13:16.008Z",
   "engine_version": "1.0.5",
   "fonts": [
-    { "slug": "playfair-display", "name": "Playfair Display", "category": "SERIF", "weights": [400, 500, 600, 700, 800, 900], "italic": true, "variable": true, "tags": ["didone", "high-contrast", "editorial"], "tone": ["premium", "strict"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.85 },
-    { "slug": "lato", "name": "Lato", "category": "SANS_SERIF", "weights": [100, 300, 400, 700, 900], "italic": true, "variable": false, "tags": ["humanist", "neutral"], "tone": ["modern", "friendly"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.8 },
-    { "slug": "roboto", "name": "Roboto", "category": "SANS_SERIF", "weights": [100, 300, 400, 500, 700, 900], "italic": true, "variable": true, "tags": ["grotesque", "neutral"], "tone": ["modern", "technical", "friendly"], "extended": 0.95, "latin_extended": 0.99, "popularity": 0.9 },
-    { "slug": "montserrat", "name": "Montserrat", "category": "SANS_SERIF", "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900], "italic": true, "variable": true, "tags": ["geometric"], "tone": ["modern", "friendly"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.88 },
-    { "slug": "merriweather", "name": "Merriweather", "category": "SERIF", "weights": [300, 400, 700, 900], "italic": true, "variable": false, "tags": ["transitional", "text"], "tone": ["strict", "premium"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.78 },
-    { "slug": "pt-sans", "name": "PT Sans", "category": "SANS_SERIF", "weights": [400, 700], "italic": true, "variable": false, "tags": ["humanist", "neutral"], "tone": ["modern", "strict"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.72 },
-    { "slug": "pt-serif", "name": "PT Serif", "category": "SERIF", "weights": [400, 700], "italic": true, "variable": false, "tags": ["transitional", "text"], "tone": ["strict", "premium"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.7 },
-    { "slug": "inter", "name": "Inter", "category": "SANS_SERIF", "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900], "italic": true, "variable": true, "tags": ["grotesque", "neutral", "ui"], "tone": ["modern", "technical"], "extended": 0.96, "latin_extended": 0.99, "popularity": 0.95 },
-    { "slug": "bebas-neue", "name": "Bebas Neue", "category": "DISPLAY", "weights": [400], "italic": false, "variable": false, "tags": ["condensed", "caps", "display"], "tone": ["strict", "modern"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.8 },
-    { "slug": "open-sans", "name": "Open Sans", "category": "SANS_SERIF", "weights": [300, 400, 500, 600, 700, 800], "italic": true, "variable": true, "tags": ["humanist", "neutral"], "tone": ["modern", "friendly"], "extended": 0.96, "latin_extended": 0.98, "popularity": 0.82 }
+    {
+      "slug": "advent-pro",
+      "name": "Advent Pro",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 1
+    },
+    {
+      "slug": "akt",
+      "name": "Akt",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 1
+    },
+    {
+      "slug": "alegreya",
+      "name": "Alegreya",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.99
+    },
+    {
+      "slug": "alegreya-sc",
+      "name": "Alegreya SC",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.99
+    },
+    {
+      "slug": "alegreya-sans",
+      "name": "Alegreya Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        300,
+        400,
+        500,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.99
+    },
+    {
+      "slug": "alegreya-sans-sc",
+      "name": "Alegreya Sans SC",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        300,
+        400,
+        500,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.98
+    },
+    {
+      "slug": "alice",
+      "name": "Alice",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.98
+    },
+    {
+      "slug": "alumni-sans",
+      "name": "Alumni Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.98
+    },
+    {
+      "slug": "alumni-sans-collegiate-one",
+      "name": "Alumni Sans Collegiate One",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.97
+    },
+    {
+      "slug": "alumni-sans-pinstripe",
+      "name": "Alumni Sans Pinstripe",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.97
+    },
+    {
+      "slug": "alumni-sans-sc",
+      "name": "Alumni Sans SC",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.97
+    },
+    {
+      "slug": "amatic-sc",
+      "name": "Amatic SC",
+      "category": "HANDWRITING",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.96
+    },
+    {
+      "slug": "andika",
+      "name": "Andika",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.96
+    },
+    {
+      "slug": "anonymous-pro",
+      "name": "Anonymous Pro",
+      "category": "MONOSPACE",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.96
+    },
+    {
+      "slug": "arimo",
+      "name": "Arimo",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.95
+    },
+    {
+      "slug": "arsenal",
+      "name": "Arsenal",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.95
+    },
+    {
+      "slug": "arsenal-sc",
+      "name": "Arsenal SC",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.95
+    },
+    {
+      "slug": "biz-udgothic",
+      "name": "BIZ UDGothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.94
+    },
+    {
+      "slug": "biz-udmincho",
+      "name": "BIZ UDMincho",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.94
+    },
+    {
+      "slug": "biz-udpgothic",
+      "name": "BIZ UDPGothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.94
+    },
+    {
+      "slug": "biz-udpmincho",
+      "name": "BIZ UDPMincho",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.93
+    },
+    {
+      "slug": "bad-script",
+      "name": "Bad Script",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.93
+    },
+    {
+      "slug": "balsamiq-sans",
+      "name": "Balsamiq Sans",
+      "category": "DISPLAY",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.93
+    },
+    {
+      "slug": "bellota",
+      "name": "Bellota",
+      "category": "DISPLAY",
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.92
+    },
+    {
+      "slug": "bellota-text",
+      "name": "Bellota Text",
+      "category": "DISPLAY",
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.92
+    },
+    {
+      "slug": "bitter",
+      "name": "Bitter",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.92
+    },
+    {
+      "slug": "bona-nova",
+      "name": "Bona Nova",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.91
+    },
+    {
+      "slug": "bona-nova-sc",
+      "name": "Bona Nova SC",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.91
+    },
+    {
+      "slug": "brygada-1918",
+      "name": "Brygada 1918",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.91
+    },
+    {
+      "slug": "cactus-classical-serif",
+      "name": "Cactus Classical Serif",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.9
+    },
+    {
+      "slug": "carlito",
+      "name": "Carlito",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.9
+    },
+    {
+      "slug": "cascadia-code",
+      "name": "Cascadia Code",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.9
+    },
+    {
+      "slug": "cascadia-mono",
+      "name": "Cascadia Mono",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.89
+    },
+    {
+      "slug": "caveat",
+      "name": "Caveat",
+      "category": "HANDWRITING",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.89
+    },
+    {
+      "slug": "charis-sil",
+      "name": "Charis SIL",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.89
+    },
+    {
+      "slug": "chiron-goround-tc",
+      "name": "Chiron GoRound TC",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.88
+    },
+    {
+      "slug": "chiron-hei-hk",
+      "name": "Chiron Hei HK",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.88
+    },
+    {
+      "slug": "chiron-sung-hk",
+      "name": "Chiron Sung HK",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.88
+    },
+    {
+      "slug": "chocolate-classical-sans",
+      "name": "Chocolate Classical Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.87
+    },
+    {
+      "slug": "climate-crisis",
+      "name": "Climate Crisis",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.87
+    },
+    {
+      "slug": "comfortaa",
+      "name": "Comfortaa",
+      "category": "DISPLAY",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.86
+    },
+    {
+      "slug": "comforter",
+      "name": "Comforter",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.86
+    },
+    {
+      "slug": "comforter-brush",
+      "name": "Comforter Brush",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.86
+    },
+    {
+      "slug": "comic-relief",
+      "name": "Comic Relief",
+      "category": "DISPLAY",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.85
+    },
+    {
+      "slug": "commissioner",
+      "name": "Commissioner",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.85
+    },
+    {
+      "slug": "cormorant",
+      "name": "Cormorant",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.85
+    },
+    {
+      "slug": "cormorant-garamond",
+      "name": "Cormorant Garamond",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.84
+    },
+    {
+      "slug": "cormorant-infant",
+      "name": "Cormorant Infant",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.84
+    },
+    {
+      "slug": "cormorant-sc",
+      "name": "Cormorant SC",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.84
+    },
+    {
+      "slug": "cormorant-unicase",
+      "name": "Cormorant Unicase",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.83
+    },
+    {
+      "slug": "cousine",
+      "name": "Cousine",
+      "category": "MONOSPACE",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.83
+    },
+    {
+      "slug": "cuprum",
+      "name": "Cuprum",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.83
+    },
+    {
+      "slug": "days-one",
+      "name": "Days One",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.82
+    },
+    {
+      "slug": "dela-gothic-one",
+      "name": "Dela Gothic One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.82
+    },
+    {
+      "slug": "didact-gothic",
+      "name": "Didact Gothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.82
+    },
+    {
+      "slug": "dotgothic16",
+      "name": "DotGothic16",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.81
+    },
+    {
+      "slug": "eb-garamond",
+      "name": "EB Garamond",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.81
+    },
+    {
+      "slug": "el-messiri",
+      "name": "El Messiri",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.81
+    },
+    {
+      "slug": "exo-2",
+      "name": "Exo 2",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.8
+    },
+    {
+      "slug": "finlandica-headline",
+      "name": "Finlandica Headline",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.8
+    },
+    {
+      "slug": "finlandica-text",
+      "name": "Finlandica Text",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.8
+    },
+    {
+      "slug": "fira-code",
+      "name": "Fira Code",
+      "category": "MONOSPACE",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.79
+    },
+    {
+      "slug": "fira-mono",
+      "name": "Fira Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.79
+    },
+    {
+      "slug": "fira-sans",
+      "name": "Fira Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.79
+    },
+    {
+      "slug": "fira-sans-condensed",
+      "name": "Fira Sans Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.78
+    },
+    {
+      "slug": "fira-sans-extra-condensed",
+      "name": "Fira Sans Extra Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.78
+    },
+    {
+      "slug": "flow-block",
+      "name": "Flow Block",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.78
+    },
+    {
+      "slug": "flow-circular",
+      "name": "Flow Circular",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.77
+    },
+    {
+      "slug": "flow-rounded",
+      "name": "Flow Rounded",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.77
+    },
+    {
+      "slug": "forum",
+      "name": "Forum",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.77
+    },
+    {
+      "slug": "gabriela",
+      "name": "Gabriela",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.76
+    },
+    {
+      "slug": "geist",
+      "name": "Geist",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.76
+    },
+    {
+      "slug": "geist-mono",
+      "name": "Geist Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.76
+    },
+    {
+      "slug": "gentium-book-plus",
+      "name": "Gentium Book Plus",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.75
+    },
+    {
+      "slug": "gentium-plus",
+      "name": "Gentium Plus",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.75
+    },
+    {
+      "slug": "geologica",
+      "name": "Geologica",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.75
+    },
+    {
+      "slug": "gidole",
+      "name": "Gidole",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.74
+    },
+    {
+      "slug": "golos-text",
+      "name": "Golos Text",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.74
+    },
+    {
+      "slug": "google-sans",
+      "name": "Google Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.74
+    },
+    {
+      "slug": "gothic-a1",
+      "name": "Gothic A1",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.73
+    },
+    {
+      "slug": "great-vibes",
+      "name": "Great Vibes",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.73
+    },
+    {
+      "slug": "hachi-maru-pop",
+      "name": "Hachi Maru Pop",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.73
+    },
+    {
+      "slug": "handjet",
+      "name": "Handjet",
+      "category": "DISPLAY",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.72
+    },
+    {
+      "slug": "hina-mincho",
+      "name": "Hina Mincho",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.72
+    },
+    {
+      "slug": "huninn",
+      "name": "Huninn",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.72
+    },
+    {
+      "slug": "ibm-plex-mono",
+      "name": "IBM Plex Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.71
+    },
+    {
+      "slug": "ibm-plex-sans",
+      "name": "IBM Plex Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.71
+    },
+    {
+      "slug": "ibm-plex-sans-jp",
+      "name": "IBM Plex Sans JP",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.71
+    },
+    {
+      "slug": "ibm-plex-serif",
+      "name": "IBM Plex Serif",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.7
+    },
+    {
+      "slug": "inter",
+      "name": "Inter",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "grotesque",
+        "neutral",
+        "ui"
+      ],
+      "tone": [
+        "modern",
+        "technical"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.99,
+      "popularity": 0.95
+    },
+    {
+      "slug": "inter-tight",
+      "name": "Inter Tight",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.7
+    },
+    {
+      "slug": "iosevka-charon",
+      "name": "Iosevka Charon",
+      "category": "MONOSPACE",
+      "weights": [
+        300,
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.69
+    },
+    {
+      "slug": "iosevka-charon-mono",
+      "name": "Iosevka Charon Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        300,
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.69
+    },
+    {
+      "slug": "istok-web",
+      "name": "Istok Web",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.69
+    },
+    {
+      "slug": "jetbrains-mono",
+      "name": "JetBrains Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.68
+    },
+    {
+      "slug": "jost",
+      "name": "Jost",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.68
+    },
+    {
+      "slug": "jura",
+      "name": "Jura",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.68
+    },
+    {
+      "slug": "kablammo",
+      "name": "Kablammo",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.67
+    },
+    {
+      "slug": "kaisei-decol",
+      "name": "Kaisei Decol",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.67
+    },
+    {
+      "slug": "kaisei-harunoumi",
+      "name": "Kaisei HarunoUmi",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.67
+    },
+    {
+      "slug": "kaisei-opti",
+      "name": "Kaisei Opti",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.66
+    },
+    {
+      "slug": "kaisei-tokumin",
+      "name": "Kaisei Tokumin",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.66
+    },
+    {
+      "slug": "kelly-slab",
+      "name": "Kelly Slab",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.66
+    },
+    {
+      "slug": "kiwi-maru",
+      "name": "Kiwi Maru",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.65
+    },
+    {
+      "slug": "klee-one",
+      "name": "Klee One",
+      "category": "HANDWRITING",
+      "weights": [
+        400,
+        600
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.65
+    },
+    {
+      "slug": "kosugi",
+      "name": "Kosugi",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.65
+    },
+    {
+      "slug": "kosugi-maru",
+      "name": "Kosugi Maru",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.64
+    },
+    {
+      "slug": "kurale",
+      "name": "Kurale",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.64
+    },
+    {
+      "slug": "line-seed-jp",
+      "name": "LINE Seed JP",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        400,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.64
+    },
+    {
+      "slug": "lxgw-marker-gothic",
+      "name": "LXGW Marker Gothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.63
+    },
+    {
+      "slug": "lxgw-wenkai-mono-tc",
+      "name": "LXGW WenKai Mono TC",
+      "category": "MONOSPACE",
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.63
+    },
+    {
+      "slug": "lxgw-wenkai-tc",
+      "name": "LXGW WenKai TC",
+      "category": "HANDWRITING",
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.63
+    },
+    {
+      "slug": "ledger",
+      "name": "Ledger",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.62
+    },
+    {
+      "slug": "libertinus-sans",
+      "name": "Libertinus Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.62
+    },
+    {
+      "slug": "libertinus-serif",
+      "name": "Libertinus Serif",
+      "category": "SERIF",
+      "weights": [
+        400,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.61
+    },
+    {
+      "slug": "libertinus-serif-display",
+      "name": "Libertinus Serif Display",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.61
+    },
+    {
+      "slug": "libre-franklin",
+      "name": "Libre Franklin",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.61
+    },
+    {
+      "slug": "lilex",
+      "name": "Lilex",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.6
+    },
+    {
+      "slug": "liter",
+      "name": "Liter",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.6
+    },
+    {
+      "slug": "literata",
+      "name": "Literata",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.6
+    },
+    {
+      "slug": "lobster",
+      "name": "Lobster",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.59
+    },
+    {
+      "slug": "lora",
+      "name": "Lora",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.59
+    },
+    {
+      "slug": "lunasima",
+      "name": "Lunasima",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.59
+    },
+    {
+      "slug": "m-plus-1p",
+      "name": "M PLUS 1p",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        300,
+        400,
+        500,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.58
+    },
+    {
+      "slug": "m-plus-rounded-1c",
+      "name": "M PLUS Rounded 1c",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        300,
+        400,
+        500,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.58
+    },
+    {
+      "slug": "manrope",
+      "name": "Manrope",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.58
+    },
+    {
+      "slug": "marck-script",
+      "name": "Marck Script",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.57
+    },
+    {
+      "slug": "marmelad",
+      "name": "Marmelad",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.57
+    },
+    {
+      "slug": "martian-mono",
+      "name": "Martian Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.57
+    },
+    {
+      "slug": "merriweather",
+      "name": "Merriweather",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "transitional",
+        "text"
+      ],
+      "tone": [
+        "strict",
+        "premium"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.78
+    },
+    {
+      "slug": "moderustic",
+      "name": "Moderustic",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.56
+    },
+    {
+      "slug": "monomakh",
+      "name": "Monomakh",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.56
+    },
+    {
+      "slug": "montserrat",
+      "name": "Montserrat",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "geometric"
+      ],
+      "tone": [
+        "modern",
+        "friendly"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.88
+    },
+    {
+      "slug": "montserrat-alternates",
+      "name": "Montserrat Alternates",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.55
+    },
+    {
+      "slug": "montserrat-underline",
+      "name": "Montserrat Underline",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.55
+    },
+    {
+      "slug": "mulish",
+      "name": "Mulish",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.54
+    },
+    {
+      "slug": "murecho",
+      "name": "Murecho",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.54
+    },
+    {
+      "slug": "nata-sans",
+      "name": "Nata Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.54
+    },
+    {
+      "slug": "neucha",
+      "name": "Neucha",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.53
+    },
+    {
+      "slug": "news-cycle",
+      "name": "News Cycle",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.53
+    },
+    {
+      "slug": "nobile",
+      "name": "Nobile",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.53
+    },
+    {
+      "slug": "noto-sans",
+      "name": "Noto Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.52
+    },
+    {
+      "slug": "noto-sans-display",
+      "name": "Noto Sans Display",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.52
+    },
+    {
+      "slug": "noto-sans-hk",
+      "name": "Noto Sans HK",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.52
+    },
+    {
+      "slug": "noto-sans-jp",
+      "name": "Noto Sans JP",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.51
+    },
+    {
+      "slug": "noto-sans-kr",
+      "name": "Noto Sans KR",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.51
+    },
+    {
+      "slug": "noto-sans-mono",
+      "name": "Noto Sans Mono",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.51
+    },
+    {
+      "slug": "noto-sans-sc",
+      "name": "Noto Sans SC",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.5
+    },
+    {
+      "slug": "noto-sans-tc",
+      "name": "Noto Sans TC",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.5
+    },
+    {
+      "slug": "noto-serif",
+      "name": "Noto Serif",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.5
+    },
+    {
+      "slug": "noto-serif-display",
+      "name": "Noto Serif Display",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.49
+    },
+    {
+      "slug": "noto-serif-hk",
+      "name": "Noto Serif HK",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.49
+    },
+    {
+      "slug": "noto-serif-jp",
+      "name": "Noto Serif JP",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.49
+    },
+    {
+      "slug": "noto-serif-kr",
+      "name": "Noto Serif KR",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.48
+    },
+    {
+      "slug": "noto-serif-sc",
+      "name": "Noto Serif SC",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.48
+    },
+    {
+      "slug": "noto-serif-tc",
+      "name": "Noto Serif TC",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.48
+    },
+    {
+      "slug": "nunito",
+      "name": "Nunito",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.47
+    },
+    {
+      "slug": "nunito-sans",
+      "name": "Nunito Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.47
+    },
+    {
+      "slug": "oi",
+      "name": "Oi",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.47
+    },
+    {
+      "slug": "old-standard-tt",
+      "name": "Old Standard TT",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.46
+    },
+    {
+      "slug": "onest",
+      "name": "Onest",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.46
+    },
+    {
+      "slug": "open-sans",
+      "name": "Open Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "humanist",
+        "neutral"
+      ],
+      "tone": [
+        "modern",
+        "friendly"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.82
+    },
+    {
+      "slug": "oranienbaum",
+      "name": "Oranienbaum",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.45
+    },
+    {
+      "slug": "orelega-one",
+      "name": "Orelega One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.45
+    },
+    {
+      "slug": "oswald",
+      "name": "Oswald",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.45
+    },
+    {
+      "slug": "overpass",
+      "name": "Overpass",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.44
+    },
+    {
+      "slug": "overpass-mono",
+      "name": "Overpass Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.44
+    },
+    {
+      "slug": "pt-mono",
+      "name": "PT Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.44
+    },
+    {
+      "slug": "pt-sans",
+      "name": "PT Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "humanist",
+        "neutral"
+      ],
+      "tone": [
+        "modern",
+        "strict"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.72
+    },
+    {
+      "slug": "pt-sans-caption",
+      "name": "PT Sans Caption",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.43
+    },
+    {
+      "slug": "pt-sans-narrow",
+      "name": "PT Sans Narrow",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.43
+    },
+    {
+      "slug": "pt-serif",
+      "name": "PT Serif",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "transitional",
+        "text"
+      ],
+      "tone": [
+        "strict",
+        "premium"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.7
+    },
+    {
+      "slug": "pt-serif-caption",
+      "name": "PT Serif Caption",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.42
+    },
+    {
+      "slug": "pacifico",
+      "name": "Pacifico",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.42
+    },
+    {
+      "slug": "pangolin",
+      "name": "Pangolin",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.41
+    },
+    {
+      "slug": "pattaya",
+      "name": "Pattaya",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.41
+    },
+    {
+      "slug": "philosopher",
+      "name": "Philosopher",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.41
+    },
+    {
+      "slug": "piazzolla",
+      "name": "Piazzolla",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.4
+    },
+    {
+      "slug": "pixelify-sans",
+      "name": "Pixelify Sans",
+      "category": "DISPLAY",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.4
+    },
+    {
+      "slug": "play",
+      "name": "Play",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.4
+    },
+    {
+      "slug": "playfair",
+      "name": "Playfair",
+      "category": "SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.39
+    },
+    {
+      "slug": "playfair-display",
+      "name": "Playfair Display",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "didone",
+        "high-contrast",
+        "editorial"
+      ],
+      "tone": [
+        "premium",
+        "strict"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.85
+    },
+    {
+      "slug": "playfair-display-sc",
+      "name": "Playfair Display SC",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.39
+    },
+    {
+      "slug": "playpen-sans",
+      "name": "Playpen Sans",
+      "category": "HANDWRITING",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.38
+    },
+    {
+      "slug": "pliant",
+      "name": "Pliant",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.38
+    },
+    {
+      "slug": "pochaevsk",
+      "name": "Pochaevsk",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.38
+    },
+    {
+      "slug": "podkova",
+      "name": "Podkova",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.37
+    },
+    {
+      "slug": "poiret-one",
+      "name": "Poiret One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.37
+    },
+    {
+      "slug": "ponomar",
+      "name": "Ponomar",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.36
+    },
+    {
+      "slug": "prata",
+      "name": "Prata",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.36
+    },
+    {
+      "slug": "press-start-2p",
+      "name": "Press Start 2P",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.36
+    },
+    {
+      "slug": "prosto-one",
+      "name": "Prosto One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.35
+    },
+    {
+      "slug": "raleway",
+      "name": "Raleway",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.35
+    },
+    {
+      "slug": "rampart-one",
+      "name": "Rampart One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.35
+    },
+    {
+      "slug": "reggae-one",
+      "name": "Reggae One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.34
+    },
+    {
+      "slug": "roboto",
+      "name": "Roboto",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "grotesque",
+        "neutral"
+      ],
+      "tone": [
+        "modern",
+        "technical",
+        "friendly"
+      ],
+      "extended": 0.95,
+      "latin_extended": 0.99,
+      "popularity": 0.9
+    },
+    {
+      "slug": "roboto-condensed",
+      "name": "Roboto Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.34
+    },
+    {
+      "slug": "roboto-flex",
+      "name": "Roboto Flex",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.33
+    },
+    {
+      "slug": "roboto-mono",
+      "name": "Roboto Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.33
+    },
+    {
+      "slug": "roboto-serif",
+      "name": "Roboto Serif",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.33
+    },
+    {
+      "slug": "roboto-slab",
+      "name": "Roboto Slab",
+      "category": "SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.32
+    },
+    {
+      "slug": "rubik",
+      "name": "Rubik",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.32
+    },
+    {
+      "slug": "rubik-80s-fade",
+      "name": "Rubik 80s Fade",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.32
+    },
+    {
+      "slug": "rubik-beastly",
+      "name": "Rubik Beastly",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.31
+    },
+    {
+      "slug": "rubik-broken-fax",
+      "name": "Rubik Broken Fax",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.31
+    },
+    {
+      "slug": "rubik-bubbles",
+      "name": "Rubik Bubbles",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.31
+    },
+    {
+      "slug": "rubik-burned",
+      "name": "Rubik Burned",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-dirt",
+      "name": "Rubik Dirt",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-distressed",
+      "name": "Rubik Distressed",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-doodle-shadow",
+      "name": "Rubik Doodle Shadow",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-doodle-triangles",
+      "name": "Rubik Doodle Triangles",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-gemstones",
+      "name": "Rubik Gemstones",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-glitch",
+      "name": "Rubik Glitch",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-glitch-pop",
+      "name": "Rubik Glitch Pop",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-iso",
+      "name": "Rubik Iso",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-lines",
+      "name": "Rubik Lines",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-maps",
+      "name": "Rubik Maps",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-marker-hatch",
+      "name": "Rubik Marker Hatch",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-maze",
+      "name": "Rubik Maze",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-microbe",
+      "name": "Rubik Microbe",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-mono-one",
+      "name": "Rubik Mono One",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-moonrocks",
+      "name": "Rubik Moonrocks",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-pixels",
+      "name": "Rubik Pixels",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-puddles",
+      "name": "Rubik Puddles",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-scribble",
+      "name": "Rubik Scribble",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-spray-paint",
+      "name": "Rubik Spray Paint",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-storm",
+      "name": "Rubik Storm",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-vinyl",
+      "name": "Rubik Vinyl",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "rubik-wet-paint",
+      "name": "Rubik Wet Paint",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ruda",
+      "name": "Ruda",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ruslan-display",
+      "name": "Ruslan Display",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "russo-one",
+      "name": "Russo One",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sn-pro",
+      "name": "SN Pro",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "stix-two-text",
+      "name": "STIX Two Text",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sansation",
+      "name": "Sansation",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sawarabi-gothic",
+      "name": "Sawarabi Gothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "scada",
+      "name": "Scada",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "science-gothic",
+      "name": "Science Gothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "seymour-one",
+      "name": "Seymour One",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "shafarik",
+      "name": "Shafarik",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "shantell-sans",
+      "name": "Shantell Sans",
+      "category": "DISPLAY",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sofia-sans",
+      "name": "Sofia Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sofia-sans-condensed",
+      "name": "Sofia Sans Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sofia-sans-extra-condensed",
+      "name": "Sofia Sans Extra Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "sofia-sans-semi-condensed",
+      "name": "Sofia Sans Semi Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "source-code-pro",
+      "name": "Source Code Pro",
+      "category": "MONOSPACE",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "source-sans-3",
+      "name": "Source Sans 3",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "source-serif-4",
+      "name": "Source Serif 4",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "spectral",
+      "name": "Spectral",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "spectral-sc",
+      "name": "Spectral SC",
+      "category": "SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "stalinist-one",
+      "name": "Stalinist One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "stick",
+      "name": "Stick",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tektur",
+      "name": "Tektur",
+      "category": "DISPLAY",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tenor-sans",
+      "name": "Tenor Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tiktok-sans",
+      "name": "TikTok Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tinos",
+      "name": "Tinos",
+      "category": "SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tiny5",
+      "name": "Tiny5",
+      "category": "DISPLAY",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tiny5-duo",
+      "name": "Tiny5 Duo",
+      "category": "DISPLAY",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "train-one",
+      "name": "Train One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "triodion",
+      "name": "Triodion",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "tuffy",
+      "name": "Tuffy",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ubuntu",
+      "name": "Ubuntu",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ubuntu-condensed",
+      "name": "Ubuntu Condensed",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ubuntu-mono",
+      "name": "Ubuntu Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ubuntu-sans",
+      "name": "Ubuntu Sans",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ubuntu-sans-mono",
+      "name": "Ubuntu Sans Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "unbounded",
+      "name": "Unbounded",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "underdog",
+      "name": "Underdog",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "uoqmunthenkhung",
+      "name": "UoqMunThenKhung",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "viaoda-libre",
+      "name": "Viaoda Libre",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "victor-mono",
+      "name": "Victor Mono",
+      "category": "MONOSPACE",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "mono"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "vollkorn",
+      "name": "Vollkorn",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "vollkorn-sc",
+      "name": "Vollkorn SC",
+      "category": "SERIF",
+      "weights": [
+        400,
+        600,
+        700,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "wdxl-lubrifont-jp-n",
+      "name": "WDXL Lubrifont JP N",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "wdxl-lubrifont-sc",
+      "name": "WDXL Lubrifont SC",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "wdxl-lubrifont-tc",
+      "name": "WDXL Lubrifont TC",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "wix-madefor-display",
+      "name": "Wix Madefor Display",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "wix-madefor-text",
+      "name": "Wix Madefor Text",
+      "category": "SANS_SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "xmind",
+      "name": "Xmind",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "yanone-kaffeesatz",
+      "name": "Yanone Kaffeesatz",
+      "category": "SANS_SERIF",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "yeseva-one",
+      "name": "Yeseva One",
+      "category": "DISPLAY",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "display"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "yomogi",
+      "name": "Yomogi",
+      "category": "HANDWRITING",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "handwriting"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ysabeau",
+      "name": "Ysabeau",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ysabeau-infant",
+      "name": "Ysabeau Infant",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ysabeau-office",
+      "name": "Ysabeau Office",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "ysabeau-sc",
+      "name": "Ysabeau SC",
+      "category": "SANS_SERIF",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "variable": true,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "yuji-boku",
+      "name": "Yuji Boku",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "yuji-mai",
+      "name": "Yuji Mai",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "yuji-syuku",
+      "name": "Yuji Syuku",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-antique",
+      "name": "Zen Antique",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-antique-soft",
+      "name": "Zen Antique Soft",
+      "category": "SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-kaku-gothic-antique",
+      "name": "Zen Kaku Gothic Antique",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        700,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-kaku-gothic-new",
+      "name": "Zen Kaku Gothic New",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        700,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-kurenaido",
+      "name": "Zen Kurenaido",
+      "category": "SANS_SERIF",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-maru-gothic",
+      "name": "Zen Maru Gothic",
+      "category": "SANS_SERIF",
+      "weights": [
+        300,
+        400,
+        500,
+        700,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "sans"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    },
+    {
+      "slug": "zen-old-mincho",
+      "name": "Zen Old Mincho",
+      "category": "SERIF",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        900
+      ],
+      "italic": false,
+      "variable": false,
+      "tags": [
+        "serif"
+      ],
+      "tone": [
+        "modern"
+      ],
+      "extended": 0.96,
+      "latin_extended": 0.98,
+      "popularity": 0.3
+    }
   ]
 }

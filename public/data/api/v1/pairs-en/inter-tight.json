@@ -1,0 +1,781 @@
+{
+  "engine_version": "1.0.5",
+  "generated_at": "2026-12-06T17:13:17.349Z",
+  "tier_format": "H1-H2 / H3 / H4-H6 / body-UI",
+  "query": {
+    "font": "Inter Tight",
+    "slug": "inter-tight",
+    "role": "accent",
+    "scenario": "landing",
+    "tone": "any",
+    "contrast": "balanced",
+    "lang_focus": "en"
+  },
+  "count": 10,
+  "matches": [
+    {
+      "font": "Merriweather",
+      "slug": "merriweather",
+      "score": 90,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.88,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "merriweather",
+            "font": "Merriweather",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "merriweather",
+          "font": "Merriweather",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Merriweather:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Merriweather\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Merriweather\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 1
+    },
+    {
+      "font": "Playfair Display",
+      "slug": "playfair-display",
+      "score": 90,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.95,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "playfair-display",
+            "font": "Playfair Display",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "playfair-display",
+          "font": "Playfair Display",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Playfair+Display:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Playfair Display\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 2
+    },
+    {
+      "font": "PT Serif",
+      "slug": "pt-serif",
+      "score": 83,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 1,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.95,
+        "latnQuality": 0.9,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "pt-serif",
+            "font": "PT Serif",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "pt-serif",
+          "font": "PT Serif",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=PT+Serif:wght@400;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"PT Serif\", Georgia, \"Times New Roman\", serif",
+        "body": "\"PT Serif\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 3
+    },
+    {
+      "font": "Alegreya",
+      "slug": "alegreya",
+      "score": 82,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alegreya",
+            "font": "Alegreya",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alegreya",
+          "font": "Alegreya",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "alegreya",
+          "font": "Alegreya",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Alegreya:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Alegreya\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Alegreya\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 4
+    },
+    {
+      "font": "Alegreya SC",
+      "slug": "alegreya-sc",
+      "score": 81,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold",
+        "Subhead: 600 → 700 (ближайший вес)"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold",
+        "Subhead: 600 → 700 (nearest weight)"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "alegreya-sc",
+            "font": "Alegreya SC",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "alegreya-sc",
+          "font": "Alegreya SC",
+          "weight": 700,
+          "snaps": [
+            {
+              "requested": 600,
+              "actual": 700
+            }
+          ]
+        },
+        "body": {
+          "slug": "alegreya-sc",
+          "font": "Alegreya SC",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Alegreya+SC:wght@400;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Alegreya SC\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Alegreya SC\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 5
+    },
+    {
+      "font": "Bitter",
+      "slug": "bitter",
+      "score": 81,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "bitter",
+            "font": "Bitter",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "bitter",
+          "font": "Bitter",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "bitter",
+          "font": "Bitter",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Bitter:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Bitter\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Bitter\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 6
+    },
+    {
+      "font": "Brygada 1918",
+      "slug": "brygada-1918",
+      "score": 81,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "brygada-1918",
+            "font": "Brygada 1918",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "brygada-1918",
+          "font": "Brygada 1918",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "brygada-1918",
+          "font": "Brygada 1918",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Brygada+1918:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Brygada 1918\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Brygada 1918\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 7
+    },
+    {
+      "font": "Chiron Sung HK",
+      "slug": "chiron-sung-hk",
+      "score": 81,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "chiron-sung-hk",
+            "font": "Chiron Sung HK",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "chiron-sung-hk",
+          "font": "Chiron Sung HK",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "chiron-sung-hk",
+          "font": "Chiron Sung HK",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Chiron+Sung+HK:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Chiron Sung HK\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Chiron Sung HK\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 8
+    },
+    {
+      "font": "Cormorant",
+      "slug": "cormorant",
+      "score": 81,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "cormorant",
+            "font": "Cormorant",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "cormorant",
+          "font": "Cormorant",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "cormorant",
+          "font": "Cormorant",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Cormorant:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Cormorant\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Cormorant\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 9
+    },
+    {
+      "font": "Cormorant Garamond",
+      "slug": "cormorant-garamond",
+      "score": 81,
+      "tier": "perfect",
+      "label_ru": "Идеально",
+      "label_en": "Perfect",
+      "curated": false,
+      "adaptation": false,
+      "reasons_ru": [
+        "Сильный контраст пары (акцент × текст)",
+        "Оба шрифта покрывают ё, ₽, №",
+        "EN-фокус: расширенная латиница",
+        "H3: акцентный semibold или body bold"
+      ],
+      "reasons_en": [
+        "Strong pair contrast (accent × text)",
+        "Both cover ё, ₽, №",
+        "EN focus: extended Latin",
+        "H3: accent semibold or body bold"
+      ],
+      "coverage": {
+        "ru_core": 1,
+        "latin_core": 1,
+        "extended": 0.96,
+        "latin_extended": 0.98,
+        "italic_ru": 0,
+        "missing": []
+      },
+      "quality": {
+        "cyrQuality": 0.85,
+        "latnQuality": 0.85,
+        "ligatures": true
+      },
+      "tier_plan": {
+        "display": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 700,
+          "snaps": []
+        },
+        "bridge": {
+          "slug": "inter-tight",
+          "font": "Inter Tight",
+          "weight": 600,
+          "variant": "accent",
+          "snaps": [],
+          "alt": {
+            "slug": "cormorant-garamond",
+            "font": "Cormorant Garamond",
+            "weight": 700,
+            "variant": "body"
+          }
+        },
+        "subhead": {
+          "slug": "cormorant-garamond",
+          "font": "Cormorant Garamond",
+          "weight": 600,
+          "snaps": []
+        },
+        "body": {
+          "slug": "cormorant-garamond",
+          "font": "Cormorant Garamond",
+          "weight": 400
+        }
+      },
+      "css": {
+        "import": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Cormorant+Garamond:wght@400;600;700&display=swap",
+        "display": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "bridge": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "subhead": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif",
+        "body": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif"
+      },
+      "rank": 10
+    }
+  ]
+}

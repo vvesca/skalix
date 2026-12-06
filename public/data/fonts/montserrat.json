@@ -2,29 +2,83 @@
   "slug": "montserrat",
   "name": "Montserrat",
   "category": "SANS_SERIF",
-  "designer": "Julieta Ulanovsky",
-  "license": "OFL-1.1",
-  "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
-  "italic": true,
+  "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+  ],
+  "italic": false,
   "variable": true,
-  "flags": { "singleWeight": false, "capsOnly": false, "condensed": false },
+  "flags": {
+    "singleWeight": false,
+    "capsOnly": false,
+    "condensed": false
+  },
   "metrics": {
-    "upm": 1000, "xhCyrl": 520, "capCyrl": 700, "xhLatn": 512, "widthClass": 5,
-    "panose": [2, 11, 5, 3, 2, 2, 2, 2, 2, 4], "rhythm": 0.95,
-    "kernCyrl": true, "kernLatn": true, "tnum": true
+    "upm": 1000,
+    "xhCyrl": 520,
+    "capCyrl": 700,
+    "xhLatn": 512,
+    "widthClass": 5,
+    "panose": [
+      2,
+      11,
+      5,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      4
+    ],
+    "rhythm": 0.95,
+    "kernCyrl": true,
+    "kernLatn": true,
+    "tnum": true
   },
-  "quality": { "cyrQuality": 0.86, "latnQuality": 0.94, "ligatures": true },
+  "quality": {
+    "cyrQuality": 0.86,
+    "latnQuality": 0.94,
+    "ligatures": true
+  },
   "coverage": {
-    "ru_core": 1.0, "latin_core": 1.0, "extended": 0.96,
-    "latin_extended": 0.98, "italic_ru": 1.0, "missing": []
+    "ru_core": 1,
+    "latin_core": 1,
+    "extended": 0.96,
+    "latin_extended": 0.98,
+    "italic_ru": 1,
+    "missing": []
   },
-  "tags": ["geometric"],
-  "tone": ["modern", "friendly"],
+  "tags": [
+    "geometric"
+  ],
+  "tone": [
+    "modern",
+    "friendly"
+  ],
   "unicodeRanges": {},
   "cssUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap",
-  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-400-normal.css",
-  "sizes": { "cyrillic": { "400": 23000, "700": 23500 }, "latin": { "400": 21000, "700": 21500 } },
-  "dateAdded": "2011-12-13",
   "popularity": 0.88,
-  "metricsSource": "audited"
+  "metricsSource": "audited",
+  "designer": "Julieta Ulanovsky",
+  "license": "OFL-1.1",
+  "fallbackCssUrl": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-400-normal.css",
+  "sizes": {
+    "cyrillic": {
+      "400": 23000,
+      "700": 23500
+    },
+    "latin": {
+      "400": 21000,
+      "700": 21500
+    }
+  },
+  "dateAdded": "2011-12-13"
 }

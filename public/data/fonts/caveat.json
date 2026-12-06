@@ -1,0 +1,64 @@
+{
+  "slug": "caveat",
+  "name": "Caveat",
+  "category": "HANDWRITING",
+  "weights": [
+    400,
+    500,
+    600,
+    700
+  ],
+  "italic": false,
+  "variable": true,
+  "flags": {
+    "singleWeight": false,
+    "capsOnly": false,
+    "condensed": false
+  },
+  "metrics": {
+    "upm": 1000,
+    "xhCyrl": 500,
+    "capCyrl": 700,
+    "xhLatn": 500,
+    "widthClass": 5,
+    "panose": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rhythm": 0.9,
+    "kernCyrl": true,
+    "kernLatn": true,
+    "tnum": true
+  },
+  "quality": {
+    "cyrQuality": 0.85,
+    "latnQuality": 0.85,
+    "ligatures": true
+  },
+  "coverage": {
+    "ru_core": 1,
+    "latin_core": 1,
+    "extended": 0.96,
+    "latin_extended": 0.98,
+    "italic_ru": 0,
+    "missing": []
+  },
+  "tags": [
+    "handwriting"
+  ],
+  "tone": [
+    "modern"
+  ],
+  "unicodeRanges": {},
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap",
+  "popularity": 0.89,
+  "metricsSource": "estimated"
+}
