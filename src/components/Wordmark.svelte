@@ -14,8 +14,8 @@
 </button>
 
 <style>
-  /* Same size on EVERY screen (18px). Vertical centring is owned by the
-     header's 44px centre band, so the wordmark aligns with the icon pills. */
+  /* Desktop: 18px. Phones: visually on par with the 36px icon buttons —
+     the header's 44px centre band keeps it aligned with the icon centres. */
   .wordmark {
     background: transparent;
     border: none;
@@ -31,4 +31,10 @@
     transition: color var(--t-fast) var(--ease-out);
   }
   .wordmark:hover { color: var(--iris); }
+  @media (max-width: 767px) {
+    .wordmark { font-size: 26px; letter-spacing: 0.12em; }
+  }
+  @media (max-width: 360px) {
+    .wordmark { font-size: 22px; letter-spacing: 0.1em; padding: 6px 6px; }
+  }
 </style>

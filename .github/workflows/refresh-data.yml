@@ -1,6 +1,12 @@
 name: Refresh data
 
 on:
+  # Run on every push as well: the repo may contain a small demo catalogue,
+  # and the FULL bilingual Google Fonts database must reach the deploy.
+  # Commits made with GITHUB_TOKEN do not re-trigger push workflows (no loop);
+  # the deploy happens via workflow_run in deploy.yml.
+  push:
+    branches: [main, master]
   schedule:
     - cron: "0 4 * * 1"
   workflow_dispatch:

@@ -2,12 +2,13 @@
   import type { Match } from "$core/types";
   import { appState, closeCompare, getFont, openArtboard } from "../stores/app.svelte";
   import { t, localeState } from "../stores/locale.svelte";
-  import { buildComparison, type CompareInput } from "../lib/compare";
+  import { buildComparison, type CompareInput, type XHeightResult } from "../lib/compare";
   import { ensureFontsForPlan } from "../lib/fallback-guard";
   import Icon from "./Icon.svelte";
 
   let closeRef = $state<HTMLButtonElement | null>(null);
   let widthDiffs = $state<(number | null)[]>([]);
+  let xHeights = $state<(XHeightResult | null)[]>([]);
   let measureToken = 0;
 
   const systems = $derived(appState.saved);
@@ -17,7 +18,8 @@
       match: m,
       accent: getFont(m.tier_plan.display.slug),
       body: getFont(m.tier_plan.body.slug),
-      widthDiff: widthDiffs[i] ?? null
+      widthDiff: widthDiffs[i] ?? null,
+      xHeight: xHeights[i] ?? null
     }));
     return buildComparison(inputs, localeState.current);
   });
@@ -32,13 +34,15 @@
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Real-word quantitative test: measure line widths of real RU / EN phrases
-  // in both fonts of each pair (after loading them) and compute divergence.
+  // Browser measurements per pair (after the fonts load):
+  //  1) real-word line-width divergence on RU / EN phrases;
+  //  2) Δx-height — actualBoundingBoxAscent of "x" at 100px (metric spec).
   $effect(() => {
     if (!appState.compareOpen) return;
     const list = systems;
     const token = ++measureToken;
     widthDiffs = list.map(() => null);
+    xHeights = list.map(() => null);
     (async () => {
       for (let i = 0; i < list.length; i++) {
         const m = list[i];
@@ -50,8 +54,10 @@
           await document.fonts.ready;
         } catch { /* measure with whatever is available */ }
         const d = measureDiff(m);
+        const xh = measureXHeight(m);
         if (token !== measureToken) return;
         widthDiffs[i] = d;
+        xHeights[i] = xh;
       }
     })();
   });
@@ -71,6 +77,19 @@
     }
     if (!diffs.length) return null;
     return diffs.reduce((x, y) => x + y, 0) / diffs.length;
+  }
+
+  function measureXHeight(m: Match): XHeightResult | null {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return null;
+    // Weights from the tier plan are already loaded by ensureFontsForPlan.
+    ctx.font = `${m.tier_plan.display.weight} 100px ${m.css.display}`;
+    const a = ctx.measureText("x").actualBoundingBoxAscent;
+    ctx.font = `400 100px ${m.css.body}`;
+    const b = ctx.measureText("x").actualBoundingBoxAscent;
+    if (!(a > 0) || !(b > 0)) return null;
+    const diff = (Math.abs(a - b) / Math.max(a, b)) * 100;
+    return { a, b, diff };
   }
 </script>
 
@@ -220,11 +239,8 @@
     background: var(--glass-strong-solid);
     border-bottom: 1px solid var(--line-strong);
   }
+  /* NO sticky first column: ALL columns scroll horizontally together. */
   .crit-col, .crit {
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    background: var(--glass-strong-solid);
     min-width: 200px;
     max-width: 240px;
     font: 500 11px/1.4 var(--font-ui);
@@ -232,7 +248,6 @@
     border-right: 1px solid var(--line);
   }
   .compare__table thead .crit-col {
-    z-index: 4;
     font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -273,8 +288,6 @@
     border-bottom: 1px solid var(--line);
   }
   .group-label {
-    position: sticky;
-    left: 12px;
     display: inline-block;
     font: 500 10px/1 var(--font-mono);
     letter-spacing: 0.08em;

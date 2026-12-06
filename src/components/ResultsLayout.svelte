@@ -18,7 +18,6 @@
   <div class="results__search rise" style="animation-delay: 40ms">
     <SearchBox />
   </div>
-
   <div class="toolbar glass rise" style="animation-delay: 100ms">
     <div class="field">
       <span class="field__label">{t("toolbar.role")}</span>
@@ -27,7 +26,6 @@
         <button class:active={appState.role === "text"} onclick={() => setRole("text")} aria-pressed={appState.role === "text"}>{t("roles.text")}</button>
       </div>
     </div>
-
     <label class="field">
       <span class="field__label">{t("toolbar.scenario")}</span>
       <span class="select-wrap">
@@ -37,7 +35,6 @@
         <Icon name="chevron-down" size={13} class="select-chevron" />
       </span>
     </label>
-
     <label class="field">
       <span class="field__label">{t("toolbar.tone")}</span>
       <span class="select-wrap">
@@ -47,7 +44,6 @@
         <Icon name="chevron-down" size={13} class="select-chevron" />
       </span>
     </label>
-
     <label class="field">
       <span class="field__label">{t("toolbar.contrast")}</span>
       <span class="select-wrap">
@@ -57,7 +53,6 @@
         <Icon name="chevron-down" size={13} class="select-chevron" />
       </span>
     </label>
-
     <button
       class="refresh-btn"
       onclick={refresh}
@@ -73,13 +68,11 @@
     <div class="results__meta">
       {t("toolbar.shown").replace("{shown}", String(appState.matches.length)).replace("{total}", String(appState.pool.length))}
     </div>
-
     <div class="results__grid">
       {#each appState.matches as m, i (m.slug)}
         <SystemCard match={m} index={i} />
       {/each}
     </div>
-
     {#if appState.matches.length < appState.pool.length}
       <button class="more" onclick={showMore}>{t("search.showMore")}</button>
     {/if}
@@ -108,7 +101,15 @@
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
-  .results__search { display: flex; justify-content: center; min-width: 0; }
+  /* Lift the search above the toolbar: the fill-both .rise animation keeps a
+     stacking context, so the "+" menu / autocomplete must own a higher one. */
+  .results__search {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    position: relative;
+    z-index: 30;
+  }
   .toolbar {
     display: flex;
     flex-wrap: wrap;

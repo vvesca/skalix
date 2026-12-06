@@ -2,7 +2,8 @@
   import fuzzysort from "fuzzysort";
   import type { FontCard, LangFocus } from "$core/types";
   import {
-    appState, setQuery, lockFont, commitQuery, aliasLookup, getFont, randomize, setLangFocus
+    appState, setQuery, lockFont, commitQuery, submitAttempt,
+    aliasLookup, getFont, randomize, setLangFocus
   } from "../stores/app.svelte";
   import { t } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
@@ -65,26 +66,36 @@
       showDropdown = false;
       return;
     }
-    const res = fuzzysort.go(q, appState.catalog, { key: "name", limit: 6 }).map((r) => r.obj);
+    // WHOLE database: every matching font, no 6-item cap.
+    // The dropdown keeps its look and simply scrolls when the list is long.
+    const res = fuzzysort.go(q, appState.catalog, { key: "name" }).map((r) => r.obj);
     const aliasSlug = aliasLookup(q);
     if (aliasSlug) {
       const f = getFont(aliasSlug);
       if (f && !res.some((x) => x.slug === f.slug)) res.unshift(f);
     }
-    suggestions = res.slice(0, 6);
+    suggestions = res;
     showDropdown = suggestions.length > 0;
+  }
+
+  function scrollActiveIntoView() {
+    queueMicrotask(() => {
+      document.getElementById(`font-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   function onKeydown(e: KeyboardEvent) {
     if (e.key === "ArrowDown" && showDropdown) {
       e.preventDefault();
       active = (active + 1) % suggestions.length;
+      scrollActiveIntoView();
     } else if (e.key === "ArrowUp" && showDropdown) {
       e.preventDefault();
       active = (active - 1 + suggestions.length) % suggestions.length;
+      scrollActiveIntoView();
     } else if (e.key === "Enter") {
       if (showDropdown && active >= 0) commitQuery(suggestions[active].name);
-      else if (appState.validation === "valid") lockFont();
+      else submitAttempt(); // failed Enter → red border immediately
       showDropdown = false;
       plusOpen = false;
     } else if (e.key === "Escape") {
@@ -209,7 +220,7 @@
     margin: 0 auto;
   }
   /* ONE unified panel. Validation is shown by the BORDER COLOUR only:
-     found → #063930, not found → #5E1C20. No check / cross icons. */
+     found → #063930; not found → #5E1C20 (after 2.5 s idle or failed Enter). */
   .search-main {
     position: relative;
     z-index: 10;
@@ -328,11 +339,15 @@
   }
   .search-plus__list button:hover:not(:disabled) { background: color-mix(in srgb, var(--iris) 12%, transparent); }
   .search-plus__list button:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* Same look as before — now scrollable when the full-DB list is long. */
   .autocomplete {
     position: absolute;
     top: calc(100% + 10px);
     left: 0;
     width: 100%;
+    max-height: min(340px, 52vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: var(--r-md);
     padding: 6px;
     list-style: none;
@@ -364,6 +379,7 @@
   .autocomplete button:hover, .autocomplete button.active {
     background: color-mix(in srgb, var(--iris) 12%, transparent);
   }
+  .font-name { min-width: 0; overflow-wrap: anywhere; }
   .font-category {
     font: 500 10px/1 var(--font-mono);
     letter-spacing: 0.06em;

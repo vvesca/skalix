@@ -114,7 +114,7 @@
   "compare": {
     "title": "Pair comparison",
     "criterion": "Criterion",
-    "hint": "Scores are derived from font tags and metrics; the line-width diff is measured in your browser on real RU and EN phrases.",
+    "hint": "Scores are derived from font tags and metrics; the line-width diff (real RU/EN phrases) and Δx-height are measured in your browser after the fonts load.",
     "need_two": "Save at least two pairs",
     "open": "Open pair preview"
   },

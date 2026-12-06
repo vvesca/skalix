@@ -69,6 +69,17 @@ interface AppState {
 const FOCUS_KEY = "skalix.langFocus";
 const SAVE_KEY = "skalix.save";
 
+/** Red border only after 2.5 s of inactivity (or a failed Enter submit). */
+const INVALID_IDLE_MS = 2500;
+let invalidTimer: number | null = null;
+
+function clearInvalidTimer() {
+  if (invalidTimer !== null) {
+    clearTimeout(invalidTimer);
+    invalidTimer = null;
+  }
+}
+
 const savedSchema = z
   .object({
     slug: z.string(),
@@ -207,34 +218,71 @@ function normalizeCard(raw: any): FontCard | null {
   } as FontCard;
 }
 
+/**
+ * Full Google Fonts catalogue (all bilingual RU+EN families, built by CI).
+ * Two-phase load so the WHOLE database is searchable immediately:
+ *  1) catalogue stubs → catalogStatus "ready" at once;
+ *  2) full audited cards upgrade the stubs in the background, in a bounded
+ *     request pool (no thousand-fetch storm), then results are re-scored.
+ */
+let catalogUpgradeToken = 0;
+
 export async function loadCatalog() {
   appState.catalogStatus = "loading";
+  const token = ++catalogUpgradeToken;
   try {
     const base = import.meta.env.BASE_URL;
     const catRes = await fetch(`${base}data/catalog.json`);
     if (!catRes.ok) throw new Error("Catalog not found");
     const cat = await catRes.json();
-    const fullFonts = await Promise.all(
-      (cat.fonts ?? []).map(async (f: any) => {
-        try {
-          const res = await fetch(`${base}data/fonts/${f.slug}.json`);
-          if (res.ok) return normalizeCard(await res.json());
-        } catch { /* fall back to the catalogue stub */ }
-        return normalizeCard(f);
-      })
-    );
-    appState.catalog = fullFonts.filter((f): f is FontCard => f !== null);
+    const entries: any[] = cat.fonts ?? [];
+    const stubs = entries
+      .map((f) => normalizeCard(f))
+      .filter((f): f is FontCard => f !== null);
+    if (!stubs.length) throw new Error("Empty catalogue");
     const [aliasesRes, curatedRes] = await Promise.allSettled([
       fetch(`${base}data/aliases.json`).then((r) => (r.ok ? r.json() : {})),
       fetch(`${base}data/curated.json`).then((r) => (r.ok ? r.json() : []))
     ]);
     appState.aliases = aliasesRes.status === "fulfilled" ? aliasesRes.value : {};
     appState.curated = curatedRes.status === "fulfilled" && Array.isArray(curatedRes.value) ? curatedRes.value : [];
+    if (token !== catalogUpgradeToken) return;
+    appState.catalog = stubs;
     appState.catalogStatus = "ready";
     applyShareFromHash();
+    void upgradeCatalog(entries, base, token);
   } catch (e) {
     console.error("Failed to load catalog", e);
-    appState.catalogStatus = "error";
+    if (token === catalogUpgradeToken) appState.catalogStatus = "error";
+  }
+}
+
+async function upgradeCatalog(entries: any[], base: string, token: number) {
+  const CONCURRENCY = 24;
+  let idx = 0;
+  const upgraded = new Map<string, FontCard>();
+  async function worker() {
+    while (idx < entries.length) {
+      if (token !== catalogUpgradeToken) return;
+      const entry = entries[idx++];
+      try {
+        const res = await fetch(`${base}data/fonts/${entry.slug}.json`);
+        if (res.ok) {
+          const card = normalizeCard(await res.json());
+          if (card) upgraded.set(card.slug, card);
+        }
+      } catch { /* keep the stub for this font */ }
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker())
+  );
+  if (token !== catalogUpgradeToken || !upgraded.size) return;
+  appState.catalog = appState.catalog.map((f) => upgraded.get(f.slug) ?? f);
+  if (appState.locked) {
+    const refreshed = appState.catalog.find((f) => f.slug === appState.locked!.slug);
+    if (refreshed) appState.locked = refreshed;
+    if (appState.layout === "results") loadResults();
   }
 }
 
@@ -258,20 +306,45 @@ export function findFontByName(name: string): FontCard | null {
   );
 }
 
+/**
+ * Validation colours:
+ *  - found → "valid" (green #063930) immediately;
+ *  - not found → stay neutral "typing" while the user is active;
+ *    turn "invalid" (red #5E1C20) ONLY after 2.5 s of silence
+ *    or an explicit failed Enter submit (submitAttempt).
+ */
 export function setQuery(value: string) {
   appState.query = value;
+  clearInvalidTimer();
   if (!value.trim()) {
     appState.validation = "idle";
     appState.locked = null;
     return;
   }
-  appState.validation = "typing";
   const found = findFontByName(value);
-  queueMicrotask(() => {
-    if (appState.query !== value) return;
-    appState.validation = found ? "valid" : "invalid";
-    appState.locked = found;
-  });
+  appState.locked = found;
+  if (found) {
+    appState.validation = "valid";
+    return;
+  }
+  appState.validation = "typing";
+  invalidTimer = window.setTimeout(() => {
+    invalidTimer = null;
+    if (appState.query !== value || appState.locked) return;
+    if (appState.catalogStatus !== "ready") return;
+    appState.validation = "invalid";
+  }, INVALID_IDLE_MS);
+}
+
+/** Enter pressed: submit if found, otherwise light the red border NOW. */
+export function submitAttempt() {
+  if (appState.locked) {
+    lockFont();
+    return;
+  }
+  if (!appState.query.trim()) return;
+  clearInvalidTimer();
+  if (appState.catalogStatus === "ready") appState.validation = "invalid";
 }
 
 export function lockFont() {
@@ -289,6 +362,7 @@ export function lockFont() {
 
 /** Set a query and immediately run the search (suggestions, examples, random). */
 export function commitQuery(name: string) {
+  clearInvalidTimer();
   const f = findFontByName(name);
   if (!f) {
     appState.query = name;

@@ -19,12 +19,22 @@ export interface CompareGroup {
   rows: CompareRow[];
 }
 
+export interface XHeightResult {
+  /** Real rendered x-height in px at 100px font size (Canvas measureText). */
+  a: number;
+  b: number;
+  /** Divergence in percent: |a − b| / max(a, b) × 100. */
+  diff: number;
+}
+
 export interface CompareInput {
   match: Match;
   accent: FontCard | null;
   body: FontCard | null;
   /** Measured in-browser line-width divergence on real words (0..1), null while pending. */
   widthDiff: number | null;
+  /** Measured in-browser x-height comparison, null while pending. */
+  xHeight: XHeightResult | null;
 }
 
 type L = "ru" | "en";
@@ -155,6 +165,17 @@ export function buildComparison(inputs: CompareInput[], l: L): CompareGroup[] {
     return { status: "warn", value: `${value} · ${pick(l, "сильное расхождение", "strong mismatch")}` };
   });
 
+  // Δx-height: measured in the browser via Canvas (actualBoundingBoxAscent of "x"
+  // at 100px). Green < 5%, yellow 5–10%, red > 10% — per the metric spec.
+  const xHeight: CompareCell[] = inputs.map((inp) => {
+    const xh = inp.xHeight;
+    if (!xh) return { status: "na", value: pick(l, "Измеряем…", "Measuring…") };
+    const value = `Δ ${xh.diff.toFixed(1)}% (${Math.round(xh.a)}px / ${Math.round(xh.b)}px)`;
+    if (xh.diff < 5) return { status: "ok", value };
+    if (xh.diff <= 10) return { status: "mid", value };
+    return { status: "warn", value };
+  });
+
   const roleClarity = cell(({ match, accent, body }) => {
     const b = body!;
     const a = accent!;
@@ -237,7 +258,8 @@ export function buildComparison(inputs: CompareInput[], l: L): CompareGroup[] {
       title: pick(l, "3 · Вес и ширина в выбранных ролях", "3 · Weight & width per role"),
       rows: [
         { id: "stroke", label: pick(l, "Вес в роли (H1 / body)", "Stroke weight per role (H1 / body)"), cells: strokeWeight },
-        { id: "width", label: pick(l, "Совместимость по ширине", "Width compatibility"), cells: width }
+        { id: "width", label: pick(l, "Совместимость по ширине", "Width compatibility"), cells: width },
+        { id: "xheight", label: pick(l, "Разница x-height (Δx)", "X-height difference (Δx)"), cells: xHeight }
       ]
     },
     {

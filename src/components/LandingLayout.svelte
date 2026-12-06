@@ -11,13 +11,10 @@
   <h1 class="landing__heading rise" style="animation-delay: 60ms">
     {t("landing.title_pre")} <em>{t("landing.title_accent")}</em>
   </h1>
-
   <p class="landing__hint rise" style="animation-delay: 140ms">{t("landing.hint")}</p>
-
-  <div class="rise" style="animation-delay: 220ms; width: 100%; display: flex; justify-content: center;">
+  <div class="rise search-rise" style="animation-delay: 220ms; width: 100%; display: flex; justify-content: center;">
     <SearchBox />
   </div>
-
   <div class="landing__examples rise" style="animation-delay: 300ms">
     <span class="examples-label">{t("landing.examples")}</span>
     {#each EXAMPLES as name (name)}
@@ -28,7 +25,6 @@
       >{name}</button>
     {/each}
   </div>
-
   <div class="landing__meta rise" style="animation-delay: 360ms">
     {#if appState.catalogStatus === "loading"}
       <Icon name="loader" size={13} />
@@ -57,6 +53,10 @@
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
+  /* The .rise animation (fill: both) keeps a stacking context on every block.
+     Without an explicit z-index here, the LATER "Try:" block paints above the
+     search block and covers the "+" menu / autocomplete. Lift the search. */
+  .search-rise { position: relative; z-index: 30; }
   .landing__heading {
     font-family: var(--font-display);
     font-size: clamp(28px, 5vw, 46px);
