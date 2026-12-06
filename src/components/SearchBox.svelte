@@ -1,15 +1,17 @@
 <script lang="ts">
   import fuzzysort from "fuzzysort";
-  import type { FontCard, LangFocus } from "$core/types";
+  import type { FontCard } from "$core/types";
   import {
-    appState, setQuery, lockFont, commitQuery, aliasLookup, getFont, setLangFocus
+    appState, setQuery, lockFont, commitQuery, aliasLookup, getFont, randomize
   } from "../stores/app.svelte";
   import { t } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
-  import RandomButton from "./RandomButton.svelte";
+  import { helpTip } from "../actions/helpTip";
 
   let inputRef = $state<HTMLInputElement | null>(null);
+  let rootRef = $state<HTMLDivElement | null>(null);
   let showDropdown = $state(false);
+  let plusOpen = $state(false);
   let suggestions = $state<FontCard[]>([]);
   let active = $state(-1);
   let blurTimer: number | undefined;
@@ -24,12 +26,30 @@
     }
   });
 
+  // "+" mini menu: close on outside click / Esc (Esc is owned here first).
+  $effect(() => {
+    if (!plusOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef && !rootRef.contains(e.target as Node)) plusOpen = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") plusOpen = false;
+    };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  });
+
   const CAT_KEY: Record<string, string> = {
     SERIF: "serif", SANS_SERIF: "sans", DISPLAY: "display",
     MONOSPACE: "mono", HANDWRITING: "handwriting"
   };
 
   function onInput(e: Event) {
+    plusOpen = false;
     const value = (e.target as HTMLInputElement).value;
     setQuery(value);
     active = -1;
@@ -60,8 +80,12 @@
       if (showDropdown && active >= 0) commitQuery(suggestions[active].name);
       else if (appState.validation === "valid") lockFont();
       showDropdown = false;
+      plusOpen = false;
     } else if (e.key === "Escape") {
-      if (showDropdown) {
+      if (plusOpen) {
+        plusOpen = false;
+        e.stopPropagation();
+      } else if (showDropdown) {
         // Esc closes the autocomplete first — it must not navigate back.
         showDropdown = false;
         e.stopPropagation();
@@ -74,16 +98,33 @@
     showDropdown = false;
   }
 
-  const FOCUS: { value: LangFocus; label: string }[] = [
-    { value: "ru", label: "RU" },
-    { value: "en", label: "EN" },
-    { value: "both", label: "RU+EN" }
-  ];
+  function togglePlus() {
+    plusOpen = !plusOpen;
+    if (plusOpen) showDropdown = false;
+  }
+
+  function runRandom() {
+    plusOpen = false;
+    randomize();
+  }
+
+  function runSubmit() {
+    plusOpen = false;
+    lockFont();
+  }
 </script>
 
-<div class="search-wrapper">
+<div class="search-wrapper" bind:this={rootRef}>
   <div class="search-main">
-    <Icon name="search" size={20} class="search-icon" />
+    <button
+      class="plus-btn"
+      class:open={plusOpen}
+      onclick={togglePlus}
+      aria-haspopup="menu"
+      aria-expanded={plusOpen}
+      aria-label={t("a11y.search_more")}
+      use:helpTip={{ title: t("tips.search_more.title"), body: t("tips.search_more.body"), delay: 1500 }}
+    ><Icon name="plus" size={20} /></button>
     <input
       bind:this={inputRef}
       type="text"
@@ -101,29 +142,29 @@
       aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
       aria-label={t("search.placeholder")}
     />
-    {#if appState.validation === "valid"}
-      <button class="search-submit" onclick={lockFont} aria-label={t("search.submit")}>
-        <Icon name="arrow-right" size={17} />
-      </button>
-    {:else if appState.validation === "typing"}
+    {#if appState.validation === "typing"}
       <span class="search-state"><Icon name="loader" size={16} /></span>
     {:else if appState.validation === "invalid"}
       <span class="search-state invalid" title={t("search.invalid")}><Icon name="x" size={16} /></span>
+    {:else if appState.validation === "valid"}
+      <span class="search-state valid" aria-hidden="true"><Icon name="check" size={16} /></span>
     {/if}
   </div>
 
-  <div class="search-extensions">
-    <RandomButton />
-    <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
-      {#each FOCUS as f (f.value)}
-        <button
-          class:active={appState.langFocus === f.value}
-          onclick={() => setLangFocus(f.value)}
-          aria-pressed={appState.langFocus === f.value}
-        >{f.label}</button>
-      {/each}
-    </div>
-  </div>
+  {#if plusOpen}
+    <ul class="search-plus__list glass-strong" role="menu" aria-label={t("a11y.search_more")}>
+      <li role="none">
+        <button role="menuitem" onclick={runRandom} disabled={appState.catalogStatus !== "ready"}>
+          <Icon name="dice" size={15} />{t("search.random")}
+        </button>
+      </li>
+      <li role="none">
+        <button role="menuitem" onclick={runSubmit} disabled={appState.validation !== "valid"}>
+          <Icon name="arrow-right" size={15} />{t("search.submit")}
+        </button>
+      </li>
+    </ul>
+  {/if}
 
   {#if showDropdown}
     <ul class="autocomplete glass-strong" id="font-listbox" role="listbox">
@@ -150,10 +191,8 @@
     position: relative;
     width: min(820px, 100%);
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
   }
+  /* ONE unified panel: fully rounded, no extension row, no focus highlight. */
   .search-main {
     position: relative;
     z-index: 10;
@@ -165,14 +204,32 @@
     backdrop-filter: blur(12px) saturate(1.15);
     -webkit-backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid var(--line);
-    border-bottom: none;
-    border-radius: var(--r-lg) var(--r-lg) 0 0;
-    padding: 0 18px;
-    gap: 12px;
-    transition: border-color var(--t-fast) var(--ease-out);
+    border-radius: var(--r-lg);
+    padding: 0 16px 0 10px;
+    gap: 10px;
   }
-  .search-main:focus-within { border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); }
-  :global(.search-icon) { color: var(--muted); }
+  .plus-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--r-pill);
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .plus-btn:hover { background: var(--field); color: var(--iris); }
+  .plus-btn:active { transform: scale(0.94); }
+  .plus-btn.open { background: var(--field); color: var(--iris); }
+  .plus-btn :global(.icon) { transition: transform var(--t-fast) var(--ease-out); }
+  .plus-btn.open :global(.icon) { transform: rotate(45deg); }
   .search-main input {
     flex: 1;
     min-width: 0;
@@ -182,23 +239,10 @@
     color: var(--ink);
     outline: none;
   }
+  /* No purple outline on focus — the panel stays visually quiet. */
+  .search-main input:focus,
+  .search-main input:focus-visible { outline: none; }
   .search-main input::placeholder { color: var(--muted); font-weight: 300; }
-  .search-submit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--r-pill);
-    background: var(--iris);
-    color: #fff;
-    border: none;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: filter var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
-  }
-  .search-submit:hover { filter: brightness(1.1); }
-  .search-submit:active { transform: scale(0.92); }
   .search-state {
     display: flex;
     align-items: center;
@@ -208,42 +252,42 @@
     flex-shrink: 0;
   }
   .search-state.invalid { color: var(--rose); }
-  .search-extensions {
-    position: relative;
-    z-index: 5;
-    height: 39px;
-    width: 100%;
+  .search-state.valid { color: var(--mint); }
+  .search-plus__list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 35;
+    min-width: 250px;
+    max-width: 100%;
+    padding: 5px;
+    margin: 0;
+    list-style: none;
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-ambient);
+    animation: plus-in 220ms var(--ease-out) both;
+  }
+  @keyframes plus-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .search-plus__list button {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 0 12px 0 18px;
-    border-radius: 0 0 var(--r-lg) var(--r-lg);
-    background: var(--ext-panel);
-    backdrop-filter: blur(10px) saturate(1.15);
-    -webkit-backdrop-filter: blur(10px) saturate(1.15);
-    color: var(--ext-ink);
-    border: 1px solid var(--line);
-    border-top: none;
-  }
-  .focus-group { display: flex; gap: 2px; }
-  .focus-group button {
-    padding: 5px 9px;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 9px;
     border: none;
-    border-radius: 8px;
     background: transparent;
-    color: inherit;
-    opacity: 0.65;
-    font: 500 11px/1 var(--font-ui);
-    letter-spacing: 0.03em;
+    color: var(--ink);
+    font: 400 13px/1.3 var(--font-ui);
     cursor: pointer;
-    transition: background var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
+    transition: background var(--t-fast) var(--ease-out);
   }
-  .focus-group button:hover { opacity: 1; }
-  .focus-group button.active {
-    background: var(--ink);
-    color: var(--bg);
-    opacity: 1;
-  }
+  .search-plus__list button:hover:not(:disabled) { background: color-mix(in srgb, var(--iris) 12%, transparent); }
+  .search-plus__list button:disabled { opacity: 0.45; cursor: not-allowed; }
   .autocomplete {
     position: absolute;
     top: calc(100% + 10px);
@@ -288,7 +332,8 @@
     flex-shrink: 0;
   }
   @media (max-width: 600px) {
-    .search-main { height: 58px; }
+    .search-main { height: 58px; padding: 0 12px 0 8px; }
     .search-main input { font-size: 17px; }
+    .plus-btn { width: 34px; height: 34px; }
   }
 </style>

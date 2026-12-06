@@ -13,9 +13,9 @@
   "search": {
     "placeholder": "Type a font name…",
     "cta": "Find best combinations",
-    "random": "Random font",
+    "random": "Random pair",
     "showMore": "Show more",
-    "submit": "Find the system",
+    "submit": "Find matches",
     "invalid": "Font not found in the catalogue"
   },
   "a11y": {
@@ -26,14 +26,16 @@
     "close": "Close",
     "refresh": "Refresh matches",
     "export": "Export system",
-    "random": "Random font",
+    "random": "Random pair",
     "focus": "Matching language",
     "preview": "Open preview",
     "save": "Save system",
     "link": "Copy share link",
     "reset_colors": "Reset colours",
     "open": "Open",
-    "remove": "Remove"
+    "remove": "Remove",
+    "search_more": "More actions",
+    "api": "API settings"
   },
   "roles": { "accent": "Accent", "text": "Text" },
   "toolbar": {
@@ -76,7 +78,11 @@
     "cleared": "List cleared",
     "refreshed": "Matches refreshed",
     "reset": "Filters reset",
-    "undo": "Undo"
+    "undo": "Undo",
+    "copied_base": "API URL copied",
+    "copied_token": "Token copied",
+    "copied_config": "Agent config copied",
+    "token_new": "Token regenerated"
   },
   "artboard": {
     "title": "System preview",
@@ -103,17 +109,33 @@
     "download": "Download .md",
     "clear": "Clear"
   },
+  "api": {
+    "title": "API · AI agent",
+    "enable": "AI agent access",
+    "readonly": "The API is static and read-only.",
+    "enabled_hint": "Pass the config to your agent — it can read the catalogue and ready-made pairs via the static Skalix API on its own.",
+    "disabled_hint": "Enable access to get the API URL, a token and the agent config.",
+    "base": "API URL",
+    "endpoints": "Endpoints",
+    "token": "Agent token",
+    "token_hint": "A local agent identifier. Stored only in your browser.",
+    "copy": "Copy",
+    "regenerate": "Regenerate",
+    "copy_config": "Copy agent config"
+  },
   "tips": {
     "theme": { "title": "Theme", "body": "Light or dark. Defaults to your system preference." },
     "saved": { "title": "Saved", "body": "Your pairs live in the browser and export to Markdown." },
     "refresh": { "title": "Refresh matches", "body": "Changes suggested fonts. Your locked font and settings stay." },
     "export": { "title": "Export", "body": "CSS, link, PNG, checklist, Markdown." },
     "wordmark": { "title": "Home", "body": "Return to font search. Filters and texts are kept." },
-    "random": { "title": "Random stack", "body": "Picks a ready-made system without typing a font." },
+    "random": { "title": "Random pair", "body": "Picks a ready-made system without typing a font." },
     "close": { "title": "Close", "body": "Or press Esc." },
     "link": { "title": "Share link", "body": "Font and filters are encoded in the link. Custom texts are never shared." },
     "reset_colors": { "title": "Reset colours", "body": "Restore the current theme colours." },
     "open": { "title": "Open", "body": "Full ladder preview." },
-    "remove": { "title": "Remove", "body": "You can undo right after removing." }
+    "remove": { "title": "Remove", "body": "You can undo right after removing." },
+    "search_more": { "title": "Actions", "body": "Random pair and matching for the typed font." },
+    "api": { "title": "API settings", "body": "Connect an AI agent to the static Skalix API." }
   }
 }

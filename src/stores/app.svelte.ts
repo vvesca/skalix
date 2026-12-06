@@ -60,6 +60,7 @@ interface AppState {
   aliases: Record<string, string>;
   saved: SavedSystem[];
   savedOpen: boolean;
+  apiOpen: boolean;
   artboard: { open: boolean; match: Match | null };
   toast: ToastState | null;
 }
@@ -153,6 +154,7 @@ export const appState = $state<AppState>({
   aliases: {},
   saved: loadSaved(),
   savedOpen: false,
+  apiOpen: false,
   artboard: { open: false, match: null },
   toast: null
 });
@@ -210,7 +212,6 @@ export async function loadCatalog() {
     const catRes = await fetch(`${base}data/catalog.json`);
     if (!catRes.ok) throw new Error("Catalog not found");
     const cat = await catRes.json();
-
     const fullFonts = await Promise.all(
       (cat.fonts ?? []).map(async (f: any) => {
         try {
@@ -221,7 +222,6 @@ export async function loadCatalog() {
       })
     );
     appState.catalog = fullFonts.filter((f): f is FontCard => f !== null);
-
     const [aliasesRes, curatedRes] = await Promise.allSettled([
       fetch(`${base}data/aliases.json`).then((r) => (r.ok ? r.json() : {})),
       fetch(`${base}data/curated.json`).then((r) => (r.ok ? r.json() : []))
@@ -339,7 +339,6 @@ export function loadResults() {
         const [accent, body] = appState.role === "accent" ? [locked, cand] : [cand, locked];
         if (!passesFocusGates(accent, focus) || !passesFocusGates(body, focus)) return null;
         if (!passesTextItalicGate(body, focus, appState.scenario)) return null;
-
         // Visible filter gates — active only for non-default filters,
         // so the default view still matches the static API exactly (I3).
         const cc = contrastClass(accent, body);
@@ -350,7 +349,6 @@ export function loadResults() {
           !accent.tone.includes(appState.tone) &&
           !body.tone.includes(appState.tone)
         ) return null;
-
         let plan = buildTierPlan(accent, body, appState.scenario);
         if (!plan) return null;
         let curated = false;
@@ -395,7 +393,6 @@ export function loadResults() {
       }
     })
     .filter((p): p is Match => p !== null);
-
   pairs.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
   pairs.forEach((m, i) => (m.rank = i + 1));
   appState.pool = pairs;
@@ -459,6 +456,7 @@ export function resetFilters() {
 export function openArtboard(match: Match) {
   appState.artboard = { open: true, match };
   appState.savedOpen = false;
+  appState.apiOpen = false;
 }
 
 export function closeArtboard() {
@@ -512,10 +510,21 @@ export function clearSaved() {
 
 export function toggleSavedDrawer() {
   appState.savedOpen = !appState.savedOpen;
+  if (appState.savedOpen) appState.apiOpen = false;
 }
 
 export function closeSaved() {
   appState.savedOpen = false;
+}
+
+/* ---------- API settings (bottom-left dock) ---------- */
+
+export function toggleApiSettings() {
+  appState.apiOpen = !appState.apiOpen;
+}
+
+export function closeApiSettings() {
+  appState.apiOpen = false;
 }
 
 /* ---------- Share links ---------- */

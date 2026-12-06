@@ -65,7 +65,14 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border: 0;
 }
 
-/* Floating help tips (1.5s delay, I13) — matte glass, no volume */
+/* Long-press help tips (3 s on touch): suppress the iOS text callout
+   and selection magnifier on tip anchors so the hold gesture is clean. */
+.help-tip-anchor {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* Floating help tips (1.5 s hover / 3 s long-press, I13) — matte glass, no volume */
 .help-tip {
   position: fixed;
   z-index: 80;

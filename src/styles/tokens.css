@@ -28,6 +28,7 @@
   --scrim: rgba(255, 255, 255, 0.66);
   --tip-bg: rgba(16, 16, 20, 0.92);
   --tip-ink: #FFFFFF;
+
   /* Quiet texture: the running words never compete with small UI text. */
   --words-alpha: 0.12;
   --shadow-ambient: 0 16px 44px -30px rgba(16, 16, 20, 0.35);
@@ -84,9 +85,33 @@
   --scrim: rgba(10, 10, 10, 0.66);
   --tip-bg: rgba(36, 36, 38, 0.92);
   --tip-ink: #F4F5F7;
+
   /* Quiet texture on charcoal. */
   --words-alpha: 0.1;
   --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.65);
   --glass-solid: rgba(28, 28, 30, 0.92);
   --glass-strong-solid: rgba(24, 24, 26, 0.95);
+}
+
+/* MOBILE / TOUCH: backdrop-filter is unreliable on phones (GPU quirks,
+   older iOS Safari, nested stacking contexts) — panels were rendering as
+   bare transparent layers. Here every glass token becomes near-opaque,
+   so surfaces are ALWAYS visible regardless of blur support. */
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --surface: rgba(255, 255, 255, 0.93);
+    --glass: rgba(255, 255, 255, 0.9);
+    --search-glass: rgba(255, 255, 255, 0.93);
+    --scrim: rgba(255, 255, 255, 0.9);
+    --glass-solid: rgba(255, 255, 255, 0.96);
+    --glass-strong-solid: rgba(255, 255, 255, 0.97);
+  }
+  :root[data-theme="dark"] {
+    --surface: rgba(26, 26, 28, 0.93);
+    --glass: rgba(26, 26, 28, 0.9);
+    --search-glass: rgba(26, 26, 28, 0.93);
+    --scrim: rgba(10, 10, 10, 0.9);
+    --glass-solid: rgba(28, 28, 30, 0.96);
+    --glass-strong-solid: rgba(24, 24, 26, 0.97);
+  }
 }

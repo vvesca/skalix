@@ -14,7 +14,9 @@
   border: 1px solid var(--line);
 }
 
-@supports not (backdrop-filter: blur(16px)) {
+/* Check BOTH prefixed and unprefixed support: older iOS Safari only has
+   -webkit-backdrop-filter, so the old unprefixed-only test misfired there. */
+@supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
   .glass { background: var(--glass-solid); }
   .glass-strong { background: var(--glass-strong-solid); }
 }
