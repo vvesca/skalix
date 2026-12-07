@@ -18,15 +18,15 @@
   });
 
   // Esc on the results screen returns to the landing page.
-  // Overlays (artboard, drawer, compare, export menu, "+" menu, API panel,
-  // autocomplete) own Esc first.
+  // Overlays (artboard, drawer, compare, export menu, API panel, the open
+  // suggestion list) own Esc first.
   $effect(() => {
     if (appState.layout !== "results") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (appState.artboard.open || appState.savedOpen || appState.compareOpen || appState.apiOpen) return;
       if (document.querySelector(".copy-menu__list")) return;
-      if (document.querySelector(".search-plus__list")) return;
+      if (document.querySelector(".search-suggest.open")) return;
       toLanding();
     };
     window.addEventListener("keydown", onKey);

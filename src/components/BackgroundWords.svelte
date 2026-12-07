@@ -65,9 +65,9 @@
     inset: 0;
     z-index: 0;
     display: grid;
-    /* Exactly 65 equal rows + 3px breathing room between them. */
+    /* Exactly 65 equal rows + 7px breathing room between them. */
     grid-template-rows: repeat(65, 1fr);
-    row-gap: 3px;
+    row-gap: 7px;
     align-items: center;
     overflow: hidden;
     pointer-events: none;

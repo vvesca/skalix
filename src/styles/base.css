@@ -29,6 +29,22 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border-radius: 6px;
 }
 
+/* BLUR SAFETY — read before adding any entrance animation.
+   A finished animation with fill-mode `forwards` / `both` stays "in effect"
+   and behaves like `will-change: opacity`: the element becomes a BACKDROP ROOT,
+   so backdrop-filter on it and on every descendant is silently ignored
+   (Chrome / Chrome Android follow the spec here — crbug 40877283).
+   That is exactly why the glass panels looked like a flat dark film on phones.
+   Every entrance animation in Skalix ends at its natural state
+   (opacity 1 / transform none), so `backwards` keeps the identical visuals,
+   still holds the start state during animation-delay, and releases the
+   backdrop root the moment the animation is over. */
+*,
+*::before,
+*::after {
+  animation-fill-mode: backwards !important;
+}
+
 /* Theme switch crossfade (View Transitions API, graceful fallback: instant) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

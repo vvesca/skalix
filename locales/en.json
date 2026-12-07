@@ -34,7 +34,9 @@
     "reset_colors": "Reset colours",
     "open": "Open",
     "remove": "Remove",
-    "search_more": "More actions",
+    "search_actions": "Search actions",
+    "search_open": "Open font search",
+    "search_collapse": "Collapse the search bar",
     "api": "API settings",
     "compare": "Compare saved pairs"
   },
@@ -144,7 +146,9 @@
     "reset_colors": { "title": "Reset colours", "body": "Restore the current theme colours." },
     "open": { "title": "Open", "body": "Full ladder preview." },
     "remove": { "title": "Remove", "body": "You can undo right after removing." },
-    "search_more": { "title": "Actions", "body": "Random pair and matching for the typed font." },
+    "search_open": { "title": "Font search", "body": "Unfold the search bar and type a font name." },
+    "search_collapse": { "title": "Collapse search", "body": "Brings back the search, random pair and matching buttons." },
+    "search_submit": { "title": "Find matches", "body": "Builds a system around the font you typed." },
     "api": { "title": "API settings", "body": "Connect an AI agent to the static Skalix API." },
     "compare": { "title": "Compare", "body": "Compares saved pairs by skeleton, era, weights, width and OpenType." }
   }

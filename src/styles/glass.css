@@ -14,9 +14,21 @@
   border: 1px solid var(--line);
 }
 
+/* Phones: the tint is lighter, so the blur does the heavy lifting.
+   Stronger radius keeps small UI text perfectly readable over the words. */
+@media (pointer: coarse), (max-width: 767px) {
+  .glass {
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+  .glass-strong {
+    backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  }
+}
+
 /* Check BOTH prefixed and unprefixed support: older iOS Safari only has
    -webkit-backdrop-filter, so the old unprefixed-only test misfired there. */
 @supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
   .glass { background: var(--glass-solid); }
   .glass-strong { background: var(--glass-strong-solid); }
-}

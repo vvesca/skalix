@@ -93,24 +93,26 @@
   --glass-strong-solid: rgba(24, 24, 26, 0.95);
 }
 
-/* MOBILE / TOUCH: backdrop-filter is unreliable on phones (GPU quirks,
-   older iOS Safari, nested stacking contexts) — panels were rendering as
-   bare transparent layers. Here every glass token becomes near-opaque,
-   so surfaces are ALWAYS visible regardless of blur support. */
+/* MOBILE / TOUCH: the panels keep the SAME translucent glass as on desktop —
+   the point of the surface is a real blurred backdrop, not a flat dark film.
+   Readability is guaranteed by a slightly stronger blur (glass.css) and by the
+   solid fallback, which only kicks in when backdrop-filter is truly
+   unsupported. Near-opaque tints are kept ONLY in --glass-solid /
+   --glass-strong-solid for that fallback. */
 @media (pointer: coarse), (max-width: 767px) {
   :root {
-    --surface: rgba(255, 255, 255, 0.93);
-    --glass: rgba(255, 255, 255, 0.9);
-    --search-glass: rgba(255, 255, 255, 0.93);
-    --scrim: rgba(255, 255, 255, 0.9);
+    --surface: rgba(255, 255, 255, 0.6);
+    --glass: rgba(255, 255, 255, 0.52);
+    --search-glass: rgba(255, 255, 255, 0.55);
+    --scrim: rgba(255, 255, 255, 0.62);
     --glass-solid: rgba(255, 255, 255, 0.96);
     --glass-strong-solid: rgba(255, 255, 255, 0.97);
   }
   :root[data-theme="dark"] {
-    --surface: rgba(26, 26, 28, 0.93);
-    --glass: rgba(26, 26, 28, 0.9);
-    --search-glass: rgba(26, 26, 28, 0.93);
-    --scrim: rgba(10, 10, 10, 0.9);
+    --surface: rgba(24, 24, 26, 0.4);
+    --glass: rgba(24, 24, 26, 0.34);
+    --search-glass: rgba(24, 24, 26, 0.38);
+    --scrim: rgba(10, 10, 10, 0.62);
     --glass-solid: rgba(28, 28, 30, 0.96);
     --glass-strong-solid: rgba(24, 24, 26, 0.97);
   }
