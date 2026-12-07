@@ -16,15 +16,11 @@ permissions:
   id-token: write
 
 # KEY FIX — never cancel an IN-PROGRESS Pages deployment.
-# cancel-in-progress: true is exactly what produced the red cascade:
+# cancel-in-progress: true produced the red cascade:
 #   "Canceling since a higher priority waiting request for pages exists"
 #   "HttpError: Unable to cancel deployment ... as it's finished"
-# Pages cannot abort a deployment that is already finishing server-side.
-# With false:
-#   - the live deploy always finishes cleanly (no cancellation errors);
-#   - a newer run waits; GitHub keeps only the LATEST PENDING run per group,
-#     so an outdated queued run is replaced silently (it never reaches the
-#     deploy step → no Pages annotations at all).
+# With false the live deploy always finishes cleanly; a newer run waits,
+# and GitHub keeps only the LATEST PENDING run per group.
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -43,8 +39,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          # workflow_run (bot refresh): take the LATEST branch head so the
-          # bot's data commit is included. push / dispatch: the pushed ref.
+          # workflow_run (bot refresh): take the branch head so the bot's
+          # data commit is included. push / dispatch: the pushed ref.
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
 
       - name: Setup Node
@@ -59,12 +55,11 @@ jobs:
         run: npm run build
 
       # actions/configure-pages is intentionally NOT used: it is optional for
-      # artifact deployments (Pages source is already "GitHub Actions") and
-      # its v5 action still targets Node 20 — one of the deprecation warnings.
+      # artifact deployments and its v5 action still targets Node 20.
 
       # Pack the site exactly like upload-pages-artifact does, but upload with
-      # upload-artifact@v5 (Node 24) — removes the second Node 20 warning.
-      # Upload happens РОВНО ОДИН раз per run; retries below touch only deploy.
+      # upload-artifact@v5 (Node 24). Upload happens РОВНО ОДИН раз per run;
+      # retries below touch only the deploy step.
       - name: Pack site
         run: |
           tar --dereference --hard-dereference \
