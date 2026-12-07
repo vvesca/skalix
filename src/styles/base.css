@@ -34,22 +34,32 @@ input, select, textarea { font-family: inherit; color: inherit; }
    and behaves like `will-change: opacity`: the element becomes a BACKDROP ROOT,
    so backdrop-filter on it and on every descendant is silently ignored
    (Chrome / Chrome Android follow the spec here — crbug 40877283).
-   That is exactly why the glass panels looked like a flat dark film on phones.
    Every entrance animation in Skalix ends at its natural state
-   (opacity 1 / transform none), so `backwards` keeps the identical visuals,
-   still holds the start state during animation-delay, and releases the
-   backdrop root the moment the animation is over. */
+   (opacity 1 / transform none / filter none), so `backwards` keeps the visuals
+   identical, still holds the start state during animation-delay, and releases
+   the backdrop root the moment the animation is over. */
 *,
 *::before,
 *::after {
   animation-fill-mode: backwards !important;
 }
 
-/* Theme switch crossfade (View Transitions API, graceful fallback: instant) */
-::view-transition-old(root),
+/* Theme crossfade is a focus pull too: the old theme defocuses, the new one
+   resolves into focus. View-transition pseudo-elements are not matched by the
+   `*` rule above, so these keep their own fill mode. */
+::view-transition-old(root) {
+  animation: 420ms var(--ease-out) both skalix-vt-out;
+}
 ::view-transition-new(root) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-out);
+  animation: 460ms var(--ease-out) both skalix-vt-in;
+}
+@keyframes skalix-vt-out {
+  from { opacity: 1; filter: blur(0px); }
+  to { opacity: 0; filter: blur(10px); }
+}
+@keyframes skalix-vt-in {
+  from { opacity: 0; filter: blur(12px); }
+  to { opacity: 1; filter: blur(0px); }
 }
 
 /* Scrollbars in the artifact's own palette — adapts to light and dark */
@@ -109,8 +119,8 @@ input, select, textarea { font-family: inherit; color: inherit; }
 .help-tip__hotkey { margin-top: 6px; opacity: 0.65; font-family: var(--font-mono); font-size: 11px; }
 
 @keyframes help-tip-fade {
-  from { opacity: 0; transform: translateY(4px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translateY(4px) scale(0.98); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -123,4 +133,6 @@ input, select, textarea { font-family: inherit; color: inherit; }
   ::view-transition-new(root) {
     animation: none !important;
   }
+  /* No defocus anywhere when the user asked for reduced motion. */
+  .help-tip { animation: none !important; }
 }

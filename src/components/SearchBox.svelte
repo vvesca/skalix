@@ -5,16 +5,18 @@
     appState, setQuery, lockFont, commitQuery, submitAttempt,
     aliasLookup, getFont, randomize, setLangFocus
   } from "../stores/app.svelte";
-  import { t } from "../stores/locale.svelte";
+  import { t, tx } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
+  import { picker, openPicker } from "../lib/criteria.svelte";
 
   let rootRef = $state<HTMLDivElement | null>(null);
+  let actionsRef = $state<HTMLDivElement | null>(null);
   let barRef = $state<HTMLDivElement | null>(null);
   let inputRef = $state<HTMLInputElement | null>(null);
   let panelRef = $state<HTMLUListElement | null>(null);
 
-  /* Collapsed = magnifier + shuffle + submit in ONE row.
+  /* Collapsed = magnifier + shuffle + picker button in ONE row.
      Expanded = the full search bar with the "back" arrow on the left.
      Results screen starts expanded so the locked font stays visible. */
   let expanded = $state(appState.layout === "results");
@@ -105,6 +107,11 @@
     return () => window.removeEventListener("pointerdown", onDown, true);
   });
 
+  // The criteria window owns the screen: no stray autocomplete behind it.
+  $effect(() => {
+    if (picker.open) showDropdown = false;
+  });
+
   function onInput(e: Event) {
     const value = (e.target as HTMLInputElement).value;
     setQuery(value);
@@ -178,33 +185,40 @@
     randomize();
   }
 
-  function runSubmit() {
+  /* The three buttons morph into the criteria window: we hand over the row
+     rectangle so the window grows out of exactly this place. */
+  function openCriteria() {
     showDropdown = false;
-    lockFont();
+    const r = (actionsRef ?? rootRef)?.getBoundingClientRect();
+    openPicker(r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null);
   }
 
   $effect(() => () => { if (blurTimer) clearTimeout(blurTimer); });
 </script>
 
 <div class="search-wrapper" bind:this={rootRef}>
-  <div class="search-shell" class:expanded>
-    <!-- COLLAPSED: magnifier · shuffle · "Find matches" — one row, exactly
-         on the place of the search bar. -->
+  <div class="search-shell" class:expanded class:morphed={picker.open}>
+    <!-- COLLAPSED: magnifier ("Build stack" on desktop/tablet) · shuffle ·
+         criteria picker — one row, exactly on the place of the search bar. -->
     <div
       class="search-actions"
+      bind:this={actionsRef}
       role="group"
       aria-label={t("a11y.search_actions")}
       aria-hidden={expanded}
     >
       <button
-        class="action-icon glass"
+        class="action-icon action-search glass"
         onclick={expand}
         tabindex={expanded ? -1 : 0}
         aria-label={t("a11y.search_open")}
         aria-expanded={expanded}
         aria-controls="skalix-search-bar"
         use:helpTip={{ title: t("tips.search_open.title"), body: t("tips.search_open.body"), delay: 1500 }}
-      ><Icon name="search" size={20} /></button>
+      >
+        <Icon name="search" size={20} />
+        <span class="action-label">{tx("Подобрать стек", "Build stack")}</span>
+      </button>
       <button
         class="action-icon glass"
         onclick={runRandom}
@@ -215,9 +229,9 @@
       ><Icon name="shuffle" size={20} /></button>
       <button
         class="action-submit glass"
-        onclick={runSubmit}
+        onclick={openCriteria}
         tabindex={expanded ? -1 : 0}
-        disabled={appState.validation !== "valid"}
+        disabled={appState.catalogStatus !== "ready"}
         use:helpTip={{ title: t("tips.search_submit.title"), body: t("tips.search_submit.body"), delay: 1500 }}
       >
         <Icon name="arrow-right" size={16} />
@@ -323,6 +337,17 @@
     position: relative;
     width: 100%;
     height: 64px;
+    transition:
+      opacity 320ms var(--ease-out),
+      transform 460ms var(--ease-out),
+      filter 420ms var(--ease-out);
+  }
+  /* The row dissolves into the criteria window. */
+  .search-shell.morphed {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(12px);
+    pointer-events: none;
   }
 
   /* ---------- COLLAPSED: three buttons in one row ---------- */
@@ -334,18 +359,28 @@
     justify-content: center;
     gap: 10px;
     transition:
-      opacity 200ms var(--ease-out),
-      transform 340ms var(--ease-out);
+      opacity 260ms var(--ease-out),
+      transform 420ms var(--ease-out),
+      filter 380ms var(--ease-out),
+      visibility 0s;
   }
   .search-shell.expanded .search-actions {
     opacity: 0;
     transform: scale(0.94);
+    filter: blur(10px);
+    visibility: hidden;
     pointer-events: none;
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 420ms var(--ease-out),
+      filter 380ms var(--ease-out),
+      visibility 0s linear 260ms;
   }
   .action-icon {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 9px;
     width: 48px;
     height: 48px;
     flex-shrink: 0;
@@ -357,6 +392,9 @@
       color var(--t-fast) var(--ease-out),
       transform var(--t-fast) var(--ease-out);
   }
+  /* Desktop / tablet: the magnifier carries a label. Phone: icon only. */
+  .action-search { width: auto; padding: 0 20px; }
+  .action-label { font: 500 13px/1 var(--font-ui); white-space: nowrap; }
   .action-icon:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--iris) 55%, var(--line));
     color: var(--iris);
@@ -386,12 +424,10 @@
   .action-submit:active:not(:disabled) { transform: scale(0.98); }
   .action-submit:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* ---------- EXPANDED: the bar unfolds from the centre ---------- */
+  /* ---------- EXPANDED: the bar resolves out of blur ---------- */
   .search-main {
     position: absolute;
     inset: 0;
-    margin-inline: auto;
-    width: 64px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -403,16 +439,20 @@
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     opacity: 0;
+    transform: scale(0.9);
+    filter: blur(12px);
     pointer-events: none;
     transition:
-      width 420ms var(--ease-out),
-      opacity 240ms var(--ease-out),
+      opacity 280ms var(--ease-out),
+      transform 460ms var(--ease-out),
+      filter 420ms var(--ease-out),
       border-color var(--t-fast) var(--ease-out),
       box-shadow var(--t-fast) var(--ease-out);
   }
   .search-shell.expanded .search-main {
-    width: 100%;
     opacity: 1;
+    transform: none;
+    filter: none;
     pointer-events: auto;
   }
   .search-main.valid { border-color: #063930; box-shadow: 0 0 0 1px #063930; }
@@ -500,19 +540,23 @@
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-6px);
+    filter: blur(8px);
     transition:
-      opacity 200ms var(--ease-out),
-      transform 240ms var(--ease-out),
-      visibility 0s linear 240ms;
+      opacity 220ms var(--ease-out),
+      transform 300ms var(--ease-out),
+      filter 340ms var(--ease-out),
+      visibility 0s linear 300ms;
   }
   .search-suggest.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: none;
+    filter: none;
     transition:
-      opacity 260ms var(--ease-out),
-      transform 260ms var(--ease-out),
+      opacity 280ms var(--ease-out),
+      transform 340ms var(--ease-out),
+      filter 380ms var(--ease-out),
       visibility 0s;
   }
   .search-suggest button {
@@ -559,10 +603,13 @@
   }
   @media (max-width: 767px) {
     .search-shell { height: 58px; }
-    .search-main { width: 58px; padding: 0 8px; gap: 6px; }
+    .search-main { padding: 0 8px; gap: 6px; }
     .search-main input { font-size: 17px; }
     .back-btn { width: 34px; height: 34px; }
     .action-icon { width: 44px; height: 44px; }
+    /* Phone: the magnifier stays a pure icon. */
+    .action-search { width: 44px; padding: 0; }
+    .action-label { display: none; }
     .action-submit { height: 44px; padding: 0 16px; font-size: 12px; }
     .focus-group button { padding: 5px 7px; font-size: 9px; }
   }

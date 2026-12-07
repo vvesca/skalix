@@ -30,3 +30,12 @@ export function t(key: string): string {
   }
   return typeof cur === "string" ? cur : key;
 }
+
+/**
+ * Inline bilingual label. Used by the criteria picker, whose vocabulary is
+ * data (dozens of typographic terms) and lives next to the engine instead of
+ * bloating the shared locale files.
+ */
+export function tx(ruLabel: string, enLabel: string): string {
+  return localeState.current === "ru" ? ruLabel : enLabel;
+}
