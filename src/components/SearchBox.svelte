@@ -16,7 +16,7 @@
   let inputRef = $state<HTMLInputElement | null>(null);
   let panelRef = $state<HTMLUListElement | null>(null);
 
-  /* Collapsed = magnifier + shuffle + picker button in ONE row.
+  /* Collapsed = shuffle · magnifier · picker button in ONE row.
      Expanded = the full search bar with the "back" arrow on the left.
      Results screen starts expanded so the locked font stays visible. */
   let expanded = $state(appState.layout === "results");
@@ -185,7 +185,7 @@
     randomize();
   }
 
-  /* The three buttons morph into the criteria window: we hand over the row
+  /* The three buttons become the criteria window: we hand over the row
      rectangle so the window grows out of exactly this place. */
   function openCriteria() {
     showDropdown = false;
@@ -198,8 +198,8 @@
 
 <div class="search-wrapper" bind:this={rootRef}>
   <div class="search-shell" class:expanded class:morphed={picker.open}>
-    <!-- COLLAPSED: magnifier ("Build stack" on desktop/tablet) · shuffle ·
-         criteria picker — one row, exactly on the place of the search bar. -->
+    <!-- COLLAPSED, in order: shuffle · magnifier ("Build stack" on desktop /
+         tablet, pure icon on phones) · criteria picker. -->
     <div
       class="search-actions"
       bind:this={actionsRef}
@@ -207,6 +207,14 @@
       aria-label={t("a11y.search_actions")}
       aria-hidden={expanded}
     >
+      <button
+        class="action-icon glass"
+        onclick={runRandom}
+        tabindex={expanded ? -1 : 0}
+        disabled={appState.catalogStatus !== "ready"}
+        aria-label={t("a11y.random")}
+        use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
+      ><Icon name="shuffle" size={20} /></button>
       <button
         class="action-icon action-search glass"
         onclick={expand}
@@ -219,14 +227,6 @@
         <Icon name="search" size={20} />
         <span class="action-label">{tx("Подобрать стек", "Build stack")}</span>
       </button>
-      <button
-        class="action-icon glass"
-        onclick={runRandom}
-        tabindex={expanded ? -1 : 0}
-        disabled={appState.catalogStatus !== "ready"}
-        aria-label={t("a11y.random")}
-        use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
-      ><Icon name="shuffle" size={20} /></button>
       <button
         class="action-submit glass"
         onclick={openCriteria}
@@ -332,21 +332,20 @@
     width: min(820px, 100%);
     margin: 0 auto;
   }
-  /* The shell keeps the bar height in BOTH states — nothing jumps around. */
+  /* The shell keeps the bar height in BOTH states — nothing jumps around.
+     Only opacity / transform animate: compositor-only, never a re-layout. */
   .search-shell {
     position: relative;
     width: 100%;
     height: 64px;
     transition:
-      opacity 320ms var(--ease-out),
-      transform 460ms var(--ease-out),
-      filter 420ms var(--ease-out);
+      opacity 260ms var(--ease-out),
+      transform 420ms var(--ease-out);
   }
-  /* The row dissolves into the criteria window. */
+  /* The row settles into the criteria window. */
   .search-shell.morphed {
     opacity: 0;
-    transform: scale(0.96);
-    filter: blur(12px);
+    transform: scale(0.97);
     pointer-events: none;
   }
 
@@ -359,22 +358,19 @@
     justify-content: center;
     gap: 10px;
     transition:
-      opacity 260ms var(--ease-out),
-      transform 420ms var(--ease-out),
-      filter 380ms var(--ease-out),
+      opacity 220ms var(--ease-out),
+      transform 380ms var(--ease-out),
       visibility 0s;
   }
   .search-shell.expanded .search-actions {
     opacity: 0;
-    transform: scale(0.94);
-    filter: blur(10px);
+    transform: scale(0.96);
     visibility: hidden;
     pointer-events: none;
     transition:
-      opacity 240ms var(--ease-out),
-      transform 420ms var(--ease-out),
-      filter 380ms var(--ease-out),
-      visibility 0s linear 260ms;
+      opacity 200ms var(--ease-out),
+      transform 380ms var(--ease-out),
+      visibility 0s linear 220ms;
   }
   .action-icon {
     display: flex;
@@ -424,7 +420,7 @@
   .action-submit:active:not(:disabled) { transform: scale(0.98); }
   .action-submit:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* ---------- EXPANDED: the bar resolves out of blur ---------- */
+  /* ---------- EXPANDED ---------- */
   .search-main {
     position: absolute;
     inset: 0;
@@ -439,20 +435,17 @@
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     opacity: 0;
-    transform: scale(0.9);
-    filter: blur(12px);
+    transform: scale(0.97);
     pointer-events: none;
     transition:
-      opacity 280ms var(--ease-out),
-      transform 460ms var(--ease-out),
-      filter 420ms var(--ease-out),
+      opacity 240ms var(--ease-out),
+      transform 420ms var(--ease-out),
       border-color var(--t-fast) var(--ease-out),
       box-shadow var(--t-fast) var(--ease-out);
   }
   .search-shell.expanded .search-main {
     opacity: 1;
     transform: none;
-    filter: none;
     pointer-events: auto;
   }
   .search-main.valid { border-color: #063930; box-shadow: 0 0 0 1px #063930; }
@@ -512,7 +505,7 @@
     letter-spacing: 0.04em;
     color: var(--muted);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
+    transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
   }
   .focus-group button:hover { color: var(--ink); }
   .focus-group button.active { background: var(--ink); color: var(--bg); }
@@ -540,23 +533,19 @@
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-6px);
-    filter: blur(8px);
     transition:
-      opacity 220ms var(--ease-out),
-      transform 300ms var(--ease-out),
-      filter 340ms var(--ease-out),
-      visibility 0s linear 300ms;
+      opacity 200ms var(--ease-out),
+      transform 280ms var(--ease-out),
+      visibility 0s linear 280ms;
   }
   .search-suggest.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: none;
-    filter: none;
     transition:
-      opacity 280ms var(--ease-out),
-      transform 340ms var(--ease-out),
-      filter 380ms var(--ease-out),
+      opacity 240ms var(--ease-out),
+      transform 320ms var(--ease-out),
       visibility 0s;
   }
   .search-suggest button {

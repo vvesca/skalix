@@ -4,35 +4,33 @@
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
   import { ensureFamily } from "../lib/fallback-guard";
+  import { morphIn, settleIn } from "../lib/motion";
   import {
     CATEGORIES, picker, closePicker, toggleCategory, resetCriteria, runPick,
     chooseCandidate, openStackFor, savePicked, downloadPicked, activeCount
   } from "../lib/criteria.svelte";
 
   let dialog = $state<HTMLDivElement | null>(null);
+  let scrollRef = $state<HTMLDivElement | null>(null);
   let resultRef = $state<HTMLDivElement | null>(null);
   let fontOk = $state(false);
 
   const L = (ru: string, en: string) => (localeState.current === "ru" ? ru : en);
 
-  /* The row of search buttons morphs into this window: it grows out of the
-     row's centre and resolves from blur into focus. */
+  /* After a run the categories step aside — the window becomes the result. */
+  let resultMode = $derived(picker.searched);
+
+  /* The row of search buttons grows into this window. Same curve as every
+     other entrance in the app; opacity + transform only. */
   $effect(() => {
     if (!picker.open || !dialog) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = dialog;
-    const r = el.getBoundingClientRect();
-    const o = picker.origin;
-    const scale = o && r.width ? Math.max(0.45, Math.min(1, o.w / r.width)) : 0.92;
-    const dx = o ? o.x + o.w / 2 - (r.left + r.width / 2) : 0;
-    const dy = o ? o.y + o.h / 2 - (r.top + r.height / 2) : 14;
-    el.animate(
-      [
-        { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scale})`, filter: "blur(14px)", opacity: 0 },
-        { transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)", filter: "blur(0px)", opacity: 1 }
-      ],
-      { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
-    );
+    morphIn(dialog, picker.origin);
+  });
+
+  $effect(() => {
+    const slug = picker.result?.font.slug;
+    if (!slug || !resultRef) return;
+    settleIn(resultRef, { from: 12 });
   });
 
   /* Specimen is only shown as verified when the real family loaded (I4). */
@@ -70,8 +68,18 @@
     picker.running = true;
     window.setTimeout(() => {
       runPick();
-      requestAnimationFrame(() => resultRef?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
-    }, 240);
+      requestAnimationFrame(() => { if (scrollRef) scrollRef.scrollTop = 0; });
+    }, 200);
+  }
+
+  function backToCriteria() {
+    picker.searched = false;
+    requestAnimationFrame(() => { if (scrollRef) scrollRef.scrollTop = 0; });
+  }
+
+  function resetAll() {
+    resetCriteria();
+    requestAnimationFrame(() => { if (scrollRef) scrollRef.scrollTop = 0; });
   }
 
   function setChip(id: string, value: string) {
@@ -85,7 +93,7 @@
 </script>
 
 {#if picker.open}
-  <button class="picker-scrim" data-no-focus-pull onclick={closePicker} tabindex="-1" aria-label={t("a11y.close")}></button>
+  <button class="picker-scrim" onclick={closePicker} tabindex="-1" aria-label={t("a11y.close")}></button>
 
   <div
     class="picker glass-strong"
@@ -103,8 +111,12 @@
       ><Icon name="x" size={18} /></button>
 
       <div class="picker__title">
-        <h2>{tx("Подбор шрифта", "Font picker")}</h2>
-        <span>{tx("Шесть категорий критериев", "Six categories of criteria")}</span>
+        <h2>{resultMode ? tx("Результат подбора", "Match result") : tx("Подбор шрифта", "Font picker")}</h2>
+        <span>
+          {resultMode
+            ? tx("Найдено совпадений: " + picker.total, "Matches found: " + picker.total)
+            : tx("Шесть категорий критериев", "Six categories of criteria")}
+        </span>
       </div>
 
       <button
@@ -122,79 +134,9 @@
       </button>
     </header>
 
-    <div class="picker__scroll">
-      {#each CATEGORIES as cat, i (cat.id)}
-        {@const open = picker.openCat === cat.id}
-        {@const n = activeCount(cat, picker.values)}
-        <section class="cat" class:open>
-          <button class="cat__head" onclick={() => toggleCategory(cat.id)} aria-expanded={open}>
-            <span class="cat__num">{i + 1}</span>
-            <span class="cat__name">{L(cat.ru, cat.en)}</span>
-            {#if n > 0}<span class="cat__count">{n}</span>{/if}
-            <Icon name="chevron-down" size={16} class="cat__chev" />
-          </button>
-          <div class="cat__body" class:open>
-            <div class="cat__inner">
-              {#each cat.items as c (c.id)}
-                <div class="crit">
-                  <div class="crit__head">
-                    <span class="crit__label">{L(c.ru, c.en)}</span>
-                    {#if c.hint}<span class="crit__hint">{L(c.hint[0], c.hint[1])}</span>{/if}
-                  </div>
-
-                  {#if c.kind === "chips"}
-                    <div class="chips" role="group" aria-label={L(c.ru, c.en)}>
-                      {#each c.opts ?? [] as opt (opt.v)}
-                        <button
-                          class="chip"
-                          class:on={picker.values[c.id] === opt.v}
-                          onclick={() => setChip(c.id, opt.v)}
-                          aria-pressed={picker.values[c.id] === opt.v}
-                        >{L(opt.ru, opt.en)}</button>
-                      {/each}
-                    </div>
-                  {:else if c.kind === "multi"}
-                    <div class="chips" role="group" aria-label={L(c.ru, c.en)}>
-                      {#each c.opts ?? [] as opt (opt.v)}
-                        <button
-                          class="chip"
-                          class:on={(picker.values[c.id] as string[]).includes(opt.v)}
-                          onclick={() => toggleMulti(c.id, opt.v)}
-                          aria-pressed={(picker.values[c.id] as string[]).includes(opt.v)}
-                        >{L(opt.ru, opt.en)}</button>
-                      {/each}
-                    </div>
-                  {:else if c.kind === "toggle"}
-                    <button
-                      class="switch"
-                      class:on={picker.values[c.id] === true}
-                      onclick={() => (picker.values[c.id] = !picker.values[c.id])}
-                      aria-pressed={picker.values[c.id] === true}
-                    >
-                      <span class="knob"></span>
-                      <span>{picker.values[c.id] ? tx("Включено", "On") : tx("Выключено", "Off")}</span>
-                    </button>
-                  {:else}
-                    <input
-                      class="text"
-                      type="text"
-                      value={String(picker.values[c.id] ?? "")}
-                      oninput={(e) => (picker.values[c.id] = e.currentTarget.value)}
-                      placeholder={tx("Введите значение…", "Type a value…")}
-                      aria-label={L(c.ru, c.en)}
-                    />
-                  {/if}
-                </div>
-              {/each}
-            </div>
-          </div>
-        </section>
-      {/each}
-
-      <button class="reset" onclick={resetCriteria}>{tx("Сбросить критерии", "Reset criteria")}</button>
-
-      {#if picker.searched}
-        <div class="result" data-no-focus-pull bind:this={resultRef}>
+    <div class="picker__scroll" bind:this={scrollRef}>
+      {#if resultMode}
+        <div class="result" bind:this={resultRef}>
           {#if picker.result}
             {@const res = picker.result}
             <div class="result__head">
@@ -242,7 +184,7 @@
 
             {#if picker.candidates.length > 1}
               <div class="alts">
-                <span class="alts__label">{tx("Другие варианты", "Other candidates")} · {picker.total}</span>
+                <span class="alts__label">{tx("Другие варианты", "Other candidates")}</span>
                 <div class="chips">
                   {#each picker.candidates as cand (cand.font.slug)}
                     <button
@@ -258,12 +200,93 @@
             <div class="result__empty">
               <Icon name="alert" size={24} />
               <p>{tx("Под эти критерии ничего не нашлось.", "Nothing matches these criteria.")}</p>
-              <button class="reset" onclick={resetCriteria}>{tx("Сбросить критерии", "Reset criteria")}</button>
             </div>
           {/if}
         </div>
+      {:else}
+        {#each CATEGORIES as cat, i (cat.id)}
+          {@const open = picker.openCat === cat.id}
+          {@const n = activeCount(cat, picker.values)}
+          <section class="cat" class:open>
+            <button class="cat__head" onclick={() => toggleCategory(cat.id)} aria-expanded={open}>
+              <span class="cat__num">{i + 1}</span>
+              <span class="cat__name">{L(cat.ru, cat.en)}</span>
+              {#if n > 0}<span class="cat__count">{n}</span>{/if}
+              <Icon name="chevron-down" size={16} class="cat__chev" />
+            </button>
+            <div class="cat__body" class:open>
+              <div class="cat__inner">
+                <div class="cat__pad">
+                  {#each cat.items as c (c.id)}
+                    <div class="crit">
+                      <div class="crit__head">
+                        <span class="crit__label">{L(c.ru, c.en)}</span>
+                        {#if c.hint}<span class="crit__hint">{L(c.hint[0], c.hint[1])}</span>{/if}
+                      </div>
+
+                      {#if c.kind === "chips"}
+                        <div class="chips" role="group" aria-label={L(c.ru, c.en)}>
+                          {#each c.opts ?? [] as opt (opt.v)}
+                            <button
+                              class="chip"
+                              class:on={picker.values[c.id] === opt.v}
+                              onclick={() => setChip(c.id, opt.v)}
+                              aria-pressed={picker.values[c.id] === opt.v}
+                            >{L(opt.ru, opt.en)}</button>
+                          {/each}
+                        </div>
+                      {:else if c.kind === "multi"}
+                        <div class="chips" role="group" aria-label={L(c.ru, c.en)}>
+                          {#each c.opts ?? [] as opt (opt.v)}
+                            <button
+                              class="chip"
+                              class:on={(picker.values[c.id] as string[]).includes(opt.v)}
+                              onclick={() => toggleMulti(c.id, opt.v)}
+                              aria-pressed={(picker.values[c.id] as string[]).includes(opt.v)}
+                            >{L(opt.ru, opt.en)}</button>
+                          {/each}
+                        </div>
+                      {:else if c.kind === "toggle"}
+                        <button
+                          class="switch"
+                          class:on={picker.values[c.id] === true}
+                          onclick={() => (picker.values[c.id] = !picker.values[c.id])}
+                          aria-pressed={picker.values[c.id] === true}
+                        >
+                          <span class="knob"></span>
+                          <span>{picker.values[c.id] ? tx("Включено", "On") : tx("Выключено", "Off")}</span>
+                        </button>
+                      {:else}
+                        <input
+                          class="text"
+                          type="text"
+                          value={String(picker.values[c.id] ?? "")}
+                          oninput={(e) => (picker.values[c.id] = e.currentTarget.value)}
+                          placeholder={tx("Введите значение…", "Type a value…")}
+                          aria-label={L(c.ru, c.en)}
+                        />
+                      {/if}
+                    </div>
+                  {/each}
+                </div>
+              </div>
+            </div>
+          </section>
+        {/each}
       {/if}
     </div>
+
+    <footer class="picker__foot">
+      {#if resultMode}
+        <button class="foot-btn ghost" onclick={backToCriteria}>
+          <Icon name="arrow-left" size={15} />
+          <span>{tx("Критерии", "Criteria")}</span>
+        </button>
+      {:else}
+        <span class="foot-spacer"></span>
+      {/if}
+      <button class="foot-btn" onclick={resetAll}>{tx("Сбросить критерии", "Reset criteria")}</button>
+    </footer>
   </div>
 {/if}
 
@@ -278,7 +301,7 @@
     backdrop-filter: blur(10px) saturate(1.1);
     -webkit-backdrop-filter: blur(10px) saturate(1.1);
     cursor: default;
-    animation: picker-fade 320ms var(--ease-out);
+    animation: picker-fade 260ms var(--ease-out);
   }
   @keyframes picker-fade {
     from { opacity: 0; }
@@ -304,9 +327,9 @@
     gap: 12px;
     padding: 14px 16px;
     border-bottom: 1px solid var(--line);
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
-  .picker__title { flex: 1; min-width: 0; text-align: center; }
+  .picker__title { flex: 1 1 auto; min-width: 0; text-align: center; }
   .picker__title h2 { margin: 0; font: 500 16px/1.2 var(--font-ui); color: var(--ink); }
   .picker__title span {
     font: 400 10px/1.4 var(--font-mono);
@@ -320,7 +343,7 @@
     justify-content: center;
     width: 38px;
     height: 38px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
     background: transparent;
@@ -336,7 +359,7 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
     border-radius: var(--r-pill);
     border: 1px solid color-mix(in srgb, var(--iris) 45%, var(--line));
     background: color-mix(in srgb, var(--iris) 14%, transparent);
@@ -350,22 +373,25 @@
   .run-btn.busy .run-icon { animation: run-spin 900ms var(--ease-inout) infinite; }
   @keyframes run-spin { to { transform: rotate(180deg); } }
 
+  /* BLOCK flow, not flex: flex children shrink and clip their own content —
+     that is what cut the criteria in half and pushed the collapsed headers. */
   .picker__scroll {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 14px 16px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    padding: 14px 16px 18px;
+    display: block;
   }
   .cat {
+    display: block;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: var(--field);
     overflow: hidden;
     transition: border-color var(--t-med) var(--ease-out);
   }
+  .cat + .cat { margin-top: 10px; }
   .cat.open { border-color: color-mix(in srgb, var(--iris) 32%, var(--line)); }
   .cat__head {
     display: flex;
@@ -385,36 +411,44 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    flex-shrink: 0;
+    flex: 0 0 22px;
     border-radius: var(--r-pill);
     background: var(--glass);
     font: 700 10px/1 var(--font-mono);
     color: var(--muted);
   }
-  .cat__name { flex: 1; min-width: 0; font: 500 14px/1.3 var(--font-ui); }
+  .cat__name { flex: 1 1 auto; min-width: 0; font: 500 14px/1.3 var(--font-ui); }
   .cat__count {
+    flex: 0 0 auto;
     padding: 3px 8px;
     border-radius: var(--r-pill);
     background: color-mix(in srgb, var(--iris) 15%, transparent);
     color: var(--iris);
     font: 700 10px/1 var(--font-mono);
   }
-  .cat__head :global(.cat__chev) { color: var(--muted); transition: transform var(--t-med) var(--ease-out); }
+  .cat__head :global(.cat__chev) {
+    flex: 0 0 auto;
+    color: var(--muted);
+    transition: transform var(--t-med) var(--ease-out);
+  }
   .cat.open .cat__head :global(.cat__chev) { transform: rotate(180deg); }
-  /* Smooth accordion: 0fr -> 1fr + focus pull, no height guessing. */
+  /* Accordion: 0fr -> 1fr with an overflow-hidden, min-height:0 child.
+     The track sizes to the real content, so nothing is ever cut off. */
   .cat__body {
     display: grid;
     grid-template-rows: 0fr;
-    opacity: 0;
-    filter: blur(6px);
-    transition:
-      grid-template-rows 420ms var(--ease-out),
-      opacity 300ms var(--ease-out),
-      filter 380ms var(--ease-out);
+    transition: grid-template-rows 340ms var(--ease-out);
   }
-  .cat__body.open { grid-template-rows: 1fr; opacity: 1; filter: none; }
-  .cat__inner { overflow: hidden; }
-  .crit { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .cat__body.open { grid-template-rows: 1fr; }
+  .cat__inner { overflow: hidden; min-height: 0; }
+  .cat__pad {
+    padding: 0 14px 6px;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 240ms var(--ease-out), transform 300ms var(--ease-out);
+  }
+  .cat__body.open .cat__pad { opacity: 1; transform: none; }
+  .crit { padding: 12px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
   .crit__head { display: flex; flex-direction: column; gap: 2px; }
   .crit__label { font: 500 12px/1.3 var(--font-ui); color: var(--ink); }
   .crit__hint { font: 300 11px/1.4 var(--font-ui); color: var(--muted); }
@@ -450,6 +484,7 @@
   .switch .knob {
     width: 30px;
     height: 18px;
+    flex: 0 0 auto;
     border-radius: var(--r-pill);
     background: var(--line-strong);
     position: relative;
@@ -481,31 +516,13 @@
     transition: border-color var(--t-fast) var(--ease-out);
   }
   .text:focus { border-color: color-mix(in srgb, var(--iris) 55%, var(--line)); }
-  .reset {
-    align-self: center;
-    margin-top: 2px;
-    padding: 9px 18px;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--muted);
-    font: 500 12px/1 var(--font-ui);
-    cursor: pointer;
-    transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
-  }
-  .reset:hover { color: var(--iris); border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); }
 
+  /* Result */
   .result {
-    margin-top: 6px;
     padding: 18px;
     border-radius: var(--r-md);
     border: 1px solid color-mix(in srgb, var(--iris) 30%, var(--line));
     background: var(--glass);
-    animation: result-in 520ms var(--ease-out);
-  }
-  @keyframes result-in {
-    from { opacity: 0; transform: translateY(10px); filter: blur(10px); }
-    to { opacity: 1; transform: none; filter: none; }
   }
   .result__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .result__tag {
@@ -531,6 +548,7 @@
     font-size: 16px;
     font-weight: 400;
     color: var(--muted);
+    overflow-wrap: anywhere;
     opacity: 0.55;
     transition: opacity var(--t-slow) var(--ease-out);
   }
@@ -564,11 +582,7 @@
   }
   .act:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
   .act:active { transform: scale(0.97); }
-  .act.primary {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
-  }
+  .act.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .act.primary:hover { color: var(--bg); opacity: 0.9; }
   .alts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
   .alts__label {
@@ -577,8 +591,37 @@
     text-transform: uppercase;
     color: var(--muted);
   }
-  .result__empty { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); }
+  .result__empty { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); padding: 24px 0; }
   .result__empty p { margin: 0; font: 300 13px/1.5 var(--font-ui); }
+
+  /* Always the last thing on the screen. */
+  .picker__foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--glass);
+  }
+  .foot-spacer { flex: 0 0 auto; }
+  .foot-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font: 500 12px/1 var(--font-ui);
+    cursor: pointer;
+    transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+  }
+  .foot-btn:hover { color: var(--iris); border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); }
+  .foot-btn:active { transform: scale(0.97); }
+  .foot-btn.ghost { color: var(--ink); }
 
   @media (max-width: 767px) {
     .picker {
@@ -589,15 +632,19 @@
     .picker__top { padding: 10px 12px; gap: 8px; }
     .picker__title h2 { font-size: 14px; }
     .picker__title span { font-size: 9px; }
-    .picker__scroll { padding: 12px 12px 18px; }
+    .picker__scroll { padding: 12px 12px 16px; }
     .icon-btn { width: 34px; height: 34px; }
     .run-btn { width: 40px; height: 40px; }
+    .cat__head { padding: 12px; gap: 8px; }
     .cat__name { font-size: 13px; }
+    .cat__pad { padding: 0 12px 4px; }
     .result { padding: 14px; }
     .act { flex: 1 1 auto; justify-content: center; }
+    .picker__foot { padding: 10px 12px; }
+    .foot-btn { padding: 10px 14px; font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cat__body { transition: none; filter: none; }
-    .result { animation: none; }
+    .cat__body, .cat__pad { transition: none; }
+    .cat__pad { opacity: 1; transform: none; }
   }
 </style>

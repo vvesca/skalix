@@ -29,37 +29,36 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border-radius: 6px;
 }
 
-/* BLUR SAFETY — read before adding any entrance animation.
-   A finished animation with fill-mode `forwards` / `both` stays "in effect"
-   and behaves like `will-change: opacity`: the element becomes a BACKDROP ROOT,
-   so backdrop-filter on it and on every descendant is silently ignored
-   (Chrome / Chrome Android follow the spec here — crbug 40877283).
-   Every entrance animation in Skalix ends at its natural state
-   (opacity 1 / transform none / filter none), so `backwards` keeps the visuals
-   identical, still holds the start state during animation-delay, and releases
-   the backdrop root the moment the animation is over. */
+/* MOTION CONTRACT
+   Every entrance in Skalix is "fade + settle" on opacity/transform only,
+   with --ease-out. No filter, no width/height/top/left animation: those
+   re-rasterise or re-layout every frame and read as stutter on phones.
+   A finished animation with fill `forwards`/`both` keeps acting like
+   `will-change: opacity` and turns the element into a BACKDROP ROOT, which
+   silently disables backdrop-filter for it and its subtree (crbug 40877283).
+   All entrances end at their natural state, so `backwards` is visually
+   identical and releases the backdrop root the moment they finish. */
 *,
 *::before,
 *::after {
   animation-fill-mode: backwards !important;
 }
 
-/* Theme crossfade is a focus pull too: the old theme defocuses, the new one
-   resolves into focus. View-transition pseudo-elements are not matched by the
-   `*` rule above, so these keep their own fill mode. */
+/* Theme crossfade — same language: the old theme settles out, the new one
+   settles in. View-transition pseudo-elements are not matched by `*`. */
 ::view-transition-old(root) {
-  animation: 420ms var(--ease-out) both skalix-vt-out;
+  animation: 320ms var(--ease-out) both skalix-vt-out;
 }
 ::view-transition-new(root) {
-  animation: 460ms var(--ease-out) both skalix-vt-in;
+  animation: 420ms var(--ease-out) both skalix-vt-in;
 }
 @keyframes skalix-vt-out {
-  from { opacity: 1; filter: blur(0px); }
-  to { opacity: 0; filter: blur(10px); }
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(1.012); }
 }
 @keyframes skalix-vt-in {
-  from { opacity: 0; filter: blur(12px); }
-  to { opacity: 1; filter: blur(0px); }
+  from { opacity: 0; transform: scale(0.994); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Scrollbars in the artifact's own palette — adapts to light and dark */
@@ -113,14 +112,14 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border: 1px solid var(--line);
   box-shadow: var(--shadow-ambient);
   pointer-events: none;
-  animation: help-tip-fade 240ms var(--ease-out);
+  animation: help-tip-fade 220ms var(--ease-out);
 }
 .help-tip__title { font-weight: 500; margin-bottom: 4px; font-size: 13px; }
 .help-tip__hotkey { margin-top: 6px; opacity: 0.65; font-family: var(--font-mono); font-size: 11px; }
 
 @keyframes help-tip-fade {
-  from { opacity: 0; transform: translateY(4px) scale(0.98); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -133,6 +132,5 @@ input, select, textarea { font-family: inherit; color: inherit; }
   ::view-transition-new(root) {
     animation: none !important;
   }
-  /* No defocus anywhere when the user asked for reduced motion. */
   .help-tip { animation: none !important; }
 }

@@ -1,77 +1,74 @@
 /**
- * FOCUS PULL — the app-wide motion finish.
+ * ONE motion language for the whole app: fade + settle (opacity / transform).
  *
- * Every CSS entrance animation additionally "pulls focus": the element starts
- * softly blurred and settles perfectly sharp. One capturing `animationstart`
- * listener covers ALL animations (current and future, including teleported
- * nodes), so no component has to repeat the blur keyframes.
+ * Deliberately NO `filter: blur()` anywhere in motion:
+ *  - a filter forces a full re-rasterisation of the subtree every frame, which
+ *    is what made entrances stutter on phones;
+ *  - a filter (even blur(0)) turns the element into a BACKDROP ROOT and kills
+ *    every glass blur inside it;
+ *  - a Web-Animations effect attached from an `animationstart` listener lands
+ *    one frame late, which read as a "flash of blur" after the page appeared.
  *
- * Safety rules (see styles/base.css):
- *  - the Web-Animations effect uses `fill: "backwards"`, so once it finishes
- *    the computed `filter` returns to `none`. A lingering filter would turn the
- *    element into a BACKDROP ROOT and silently kill every glass blur inside it;
- *  - infinite animations (background rows, spinner) are never touched;
- *  - `prefers-reduced-motion` disables the whole module.
+ * Everything here runs on the compositor, starts before the first paint and
+ * uses `fill: "backwards"`, so no side effect survives the finished animation.
  */
 
-const SKIP_SUFFIX = ["bg-scroll", "icon-spin"];
-const FLAG = "data-no-focus-pull";
+export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+export const DUR = { fast: 200, med: 340, slow: 460 } as const;
 
-function prefersReduced(): boolean {
+export interface Origin { x: number; y: number; w: number; h: number }
+
+export function prefersReduced(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Big surfaces get a deeper defocus, small chips a barely-there one. */
-function radiusFor(el: Element): number {
-  const coarse = matchMedia("(pointer: coarse)").matches;
-  const max = coarse ? 9 : 14;
-  const rect = el.getBoundingClientRect();
-  const size = Math.min(rect.width || 0, rect.height || 0);
-  if (!size) return 7;
-  return Math.max(4, Math.min(max, Math.round(size / 12)));
-}
-
-/* "cubic-bezier(.22, 1, .36, 1), ease" -> first complete timing function.
-   A naive split(",") would cut the bezier and throw on el.animate(). */
-function firstEasing(raw: string): string {
-  const m = raw.match(/^\s*(cubic-bezier\([^)]*\)|steps\([^)]*\)|linear|ease-in-out|ease-in|ease-out|ease|step-start|step-end)/);
-  return m ? m[1] : "ease-out";
-}
-
-function onStart(e: Event) {
-  const ev = e as AnimationEvent;
-  if (ev.pseudoElement) return;
-  if (prefersReduced()) return;
-  const el = ev.target as Element | null;
-  if (!el || !(el instanceof Element) || el.hasAttribute(FLAG)) return;
-
-  const name = ev.animationName || "";
-  if (SKIP_SUFFIX.some((s) => name.endsWith(s))) return;
-
-  const list = (el as HTMLElement).getAnimations?.() ?? [];
-  const css = list.find((a) => (a as CSSAnimation).animationName === name) as CSSAnimation | undefined;
-  if (!css || !css.effect) return;
-
-  const timing = css.effect.getComputedTiming();
-  if (!Number.isFinite(timing.iterations as number)) return;   // infinite loop
-  const duration = Number(timing.duration) || 0;
-  if (duration < 120) return;                                  // micro animations
-  const delay = Number(timing.delay) || 0;
-  const easing = firstEasing(getComputedStyle(el).animationTimingFunction);
-  const blur = radiusFor(el);
-
+/** Shared entrance: rises a few pixels and resolves into place. */
+export function settleIn(
+  node: HTMLElement,
+  opts: { from?: number; duration?: number; delay?: number } = {}
+): void {
+  if (!node || prefersReduced()) return;
+  const dy = opts.from ?? 10;
   try {
-    el.animate(
-      [{ filter: `blur(${blur}px)` }, { filter: "blur(0px)" }],
-      { duration, delay, easing, fill: "backwards" }
+    node.animate(
+      [
+        { opacity: 0, transform: `translateY(${dy}px)` },
+        { opacity: 1, transform: "none" }
+      ],
+      {
+        duration: opts.duration ?? DUR.slow,
+        delay: opts.delay ?? 0,
+        easing: EASE,
+        fill: "backwards"
+      }
     );
   } catch {
-    /* unsupported easing / detached node — motion stays, focus pull is skipped */
+    /* node detached mid-flight — motion is decorative, never blocking */
   }
 }
 
-/** Install once (App.svelte). Returns a disposer for HMR / tests. */
-export function initFocusPull(): () => void {
-  document.addEventListener("animationstart", onStart, true);
-  return () => document.removeEventListener("animationstart", onStart, true);
+/**
+ * The row of search buttons becomes the picker window: it grows out of the
+ * row's own centre with the same curve as every other entrance.
+ * The node is centred with translate(-50%, -50%), so the centring is kept
+ * inside both keyframes.
+ */
+export function morphIn(node: HTMLElement, origin: Origin | null): void {
+  if (!node || prefersReduced()) return;
+  const r = node.getBoundingClientRect();
+  if (!r.width) return;
+  const scale = origin ? Math.max(0.5, Math.min(1, origin.w / r.width)) : 0.94;
+  const dx = origin ? origin.x + origin.w / 2 - (r.left + r.width / 2) : 0;
+  const dy = origin ? origin.y + origin.h / 2 - (r.top + r.height / 2) : 12;
+  try {
+    node.animate(
+      [
+        { opacity: 0, transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scale})` },
+        { opacity: 1, transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)" }
+      ],
+      { duration: DUR.slow, easing: EASE, fill: "backwards" }
+    );
+  } catch {
+    /* ignore */
+  }
 }

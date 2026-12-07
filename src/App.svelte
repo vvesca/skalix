@@ -12,10 +12,6 @@
   import Toast from "./components/Toast.svelte";
   import { appState, toLanding } from "./stores/app.svelte";
   import { picker } from "./lib/criteria.svelte";
-  import { initFocusPull } from "./lib/motion";
-
-  // Every entrance animation in the app also pulls focus (blur -> sharp).
-  $effect(() => initFocusPull());
 
   // Single owner of the body scroll lock (no overlay ever conflicts).
   $effect(() => {
