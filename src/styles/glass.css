@@ -32,3 +32,4 @@
 @supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
   .glass { background: var(--glass-solid); }
   .glass-strong { background: var(--glass-strong-solid); }
+}
