@@ -2,28 +2,52 @@
   import SearchBox from "./SearchBox.svelte";
   import Icon from "./Icon.svelte";
   import { appState, commitQuery, loadCatalog } from "../stores/app.svelte";
-  import { t } from "../stores/locale.svelte";
+  import { t, tx } from "../stores/locale.svelte";
 
-  const EXAMPLES = ["Playfair Display", "Inter", "Bebas Neue", "PT Serif"];
+  /* Five chips out of a fixed, always-available pool. Shuffled once per visit
+     to the landing page — the row never reshuffles while you look at it. */
+  const POOL = [
+    "Alegreya", "Vollkorn", "IBM Plex Sans", "Lora", "Spectral",
+    "Roboto", "Montserrat", "Rubik", "Oswald", "PT Sans",
+    "Open Sans", "Merriweather", "Noto Sans"
+  ];
+
+  function pickFive(): string[] {
+    const a = [...POOL];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a.slice(0, 5);
+  }
+
+  const examples = pickFive();
 </script>
 
 <section class="landing">
   <h1 class="landing__heading rise" style="animation-delay: 60ms">
-    {t("landing.title_pre")} <em>{t("landing.title_accent")}</em>
+    {tx("Шрифтовые системы", "Typographic systems")}
   </h1>
-  <p class="landing__hint rise" style="animation-delay: 140ms">{t("landing.hint")}</p>
+  <p class="landing__hint rise" style="animation-delay: 140ms">
+    {tx(
+      "Сервис собирает шрифтовую систему для ru-en макетов, акцент, подзаголовок и основной текст. Комбинацию можно подобрать к заданному шрифту или взять случайную, сузить фильтрами по роли, сценарию, тону и контрасту, сравнить варианты по метрикам и разнице x-height, сохранить и выгрузить в CSS, PNG, чек-лист или Markdown. Есть API для ваших агентов.",
+      "The service builds a type system for RU–EN layouts: accent, subheading and body text. Match a combination to a font you pick or take a random one, narrow it down by role, scenario, tone and contrast, compare candidates by metrics and x-height difference, save them and export to CSS, PNG, checklist or Markdown. There is an API for your agents."
+    )}
+  </p>
   <div class="rise search-rise" style="animation-delay: 220ms; width: 100%; display: flex; justify-content: center;">
     <SearchBox />
   </div>
   <div class="landing__examples rise" style="animation-delay: 300ms">
     <span class="examples-label">{t("landing.examples")}</span>
-    {#each EXAMPLES as name (name)}
-      <button
-        class="example-chip"
-        disabled={appState.catalogStatus !== "ready"}
-        onclick={() => commitQuery(name)}
-      >{name}</button>
-    {/each}
+    <div class="examples-grid">
+      {#each examples as name (name)}
+        <button
+          class="example-chip"
+          disabled={appState.catalogStatus !== "ready"}
+          onclick={() => commitQuery(name)}
+        >{name}</button>
+      {/each}
+    </div>
   </div>
   <div class="landing__meta rise" style="animation-delay: 360ms">
     {#if appState.catalogStatus === "loading"}
@@ -53,35 +77,45 @@
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
-  /* The .rise animation (fill: both) keeps a stacking context on every block.
-     Without an explicit z-index here, the LATER "Try:" block paints above the
-     search block and covers the "+" menu / autocomplete. Lift the search. */
+  /* Keep the search above the "Try:" block so the menus are never covered. */
   .search-rise { position: relative; z-index: 30; }
   .landing__heading {
     font-family: var(--font-display);
     font-size: clamp(28px, 5vw, 46px);
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.005em;
     line-height: 1.2;
     color: var(--ink);
     margin: 0;
     max-width: 720px;
   }
-  .landing__heading em { font-style: normal; color: inherit; font-weight: inherit; }
   .landing__hint {
-    font: 300 15px/1.6 var(--font-ui);
+    font-family: var(--font-ui);
+    font-weight: 300;
+    font-size: clamp(13px, 1.5vw, 15px);
+    line-height: 1.65;
     color: var(--muted);
     margin: 0;
-    max-width: 520px;
+    max-width: 640px;
+    text-wrap: pretty;
   }
   .landing__examples {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
+    width: 100%;
+    max-width: 720px;
   }
-  .examples-label { font: 400 12px/1 var(--font-ui); color: var(--muted); margin-right: 2px; }
+  .examples-label { font: 400 12px/1 var(--font-ui); color: var(--muted); }
+  /* Desktop / tablet: five chips in ONE row. */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 8px;
+    justify-content: center;
+  }
   .example-chip {
     padding: 8px 14px;
     border-radius: var(--r-pill);
@@ -92,6 +126,7 @@
     font: 500 12px/1 var(--font-ui);
     color: var(--ink);
     cursor: pointer;
+    white-space: nowrap;
     transition:
       border-color var(--t-fast) var(--ease-out),
       color var(--t-fast) var(--ease-out),
@@ -120,5 +155,18 @@
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  /* Phone: 3 + 2 = never more than two rows. */
+  @media (max-width: 767px) {
+    .landing { gap: 18px; padding: 96px 16px 10vh; }
+    .landing__examples { flex-direction: column; gap: 8px; }
+    .examples-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+    }
+    .example-chip { padding: 8px 8px; font-size: 11px; }
+  }
+  @media (max-width: 360px) {
+    .example-chip { padding: 7px 6px; font-size: 10px; }
   }
 </style>

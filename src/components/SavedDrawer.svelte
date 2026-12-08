@@ -47,8 +47,8 @@
           <p>{t("saved.empty_hint")}</p>
         </div>
       {:else}
-        {#each appState.saved as s (pairKey(s))}
-          <article class="saved-item">
+        {#each appState.saved as s, i (pairKey(s))}
+          <article class="saved-item" style="animation-delay: {Math.min(i * 45, 270) + 160}ms">
             <div class="saved-item__info">
               <strong>{s.tier_plan.display.font} × {s.tier_plan.body.font}</strong>
               <span class="saved-item__meta">
@@ -111,7 +111,10 @@
     animation: fade-in 260ms ease both;
   }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-  /* Floating panel: rounded on all corners, never touches the screen edges. */
+  /* The panel SLIDES IN from the right edge: it starts fully outside the
+     viewport (100% of its own width + the 16px gutter) and settles in place.
+     base.css deliberately leaves .drawer out of the generic "rise" re-skin,
+     so this transform is never overwritten. */
   .drawer {
     position: fixed;
     top: 16px;
@@ -124,10 +127,10 @@
     border-radius: var(--r-lg);
     overflow: hidden;
     box-shadow: var(--shadow-ambient);
-    animation: drawer-in 460ms var(--ease-out) both;
+    animation: drawer-in 460ms var(--ms-dock-ease);
   }
   @keyframes drawer-in {
-    from { transform: translateX(28px); opacity: 0; }
+    from { transform: translateX(calc(100% + 24px)); opacity: 0; }
     to { transform: none; opacity: 1; }
   }
   .drawer__header {
@@ -245,5 +248,8 @@
     .drawer { top: 12px; right: 12px; bottom: 12px; width: calc(100vw - 24px); }
     .saved-item { gap: 6px; padding: 10px; }
     .icon-btn { width: 30px; height: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer { animation: none; }
   }
 </style>

@@ -18,14 +18,16 @@
   let barRef = $state<HTMLDivElement | null>(null);
   let inputRef = $state<HTMLInputElement | null>(null);
   let panelRef = $state<HTMLUListElement | null>(null);
+  let plusBtnRef = $state<HTMLButtonElement | null>(null);
+  let plusRef = $state<HTMLDivElement | null>(null);
 
   /* Results screen: the bar is always open, the arrow means "back",
-     a shuffle button sits to its right, and validation colours are OFF —
-     green/red belong to the typing stage only. */
+     validation colours are OFF — green/red belong to the typing stage only. */
   let isResults = $derived(appState.layout === "results");
 
   let expanded = $state(appState.layout === "results");
   let showDropdown = $state(false);
+  let plusOpen = $state(false);
   let suggestions = $state<FontCard[]>([]);
   let active = $state(-1);
   let blurTimer: number | undefined;
@@ -34,6 +36,8 @@
   let panelTop = $state(0);
   let panelWidth = $state(0);
   let panelHeight = $state(240);
+  let plusLeft = $state(0);
+  let plusTop = $state(0);
 
   /* Command button: W leads, H lands later, P is the press squash. */
   const W = S(180, SPRING.open[0], SPRING.open[1]);
@@ -43,7 +47,6 @@
   let collapsedH = 48;
   let openW = 820;
   let openH = 64;
-  let sideW = 0;
   let inited = false;
 
   const anim = run([W, H, P], paint);
@@ -57,8 +60,7 @@
       el.style.width = `${W.x}px`;
       el.style.height = `${h}px`;
       el.style.borderRadius = `${(h / 2) * (1 - open) + 20 * open}px`;
-      el.style.left = isResults ? "0px" : "50%";
-      el.style.transform = `translate(${isResults ? "0" : "-50%"}, -50%) scale(${P.x})`;
+      el.style.transform = `translate(-50%, -50%) scale(${P.x})`;
     }
     if (magRef) magRef.style.transform = `scale(${P.x})`;
   }
@@ -67,9 +69,7 @@
     const shell = shellRef;
     if (!shell) return;
     const r = shell.getBoundingClientRect();
-    const coarse = matchMedia("(max-width: 767px)").matches;
-    sideW = isResults ? (coarse ? 54 : 58) : 0;
-    openW = Math.max(160, r.width - sideW);
+    openW = Math.max(160, r.width);
     openH = r.height;
     if (!expanded && magRef) {
       const m = magRef.getBoundingClientRect();
@@ -80,8 +80,6 @@
   $effect(() => {
     if (!shellRef || !barRef || !magRef) return;
     const isOpen = expanded;
-    const results = isResults;
-    void results;
     measure();
     if (!inited) {
       inited = true;
@@ -107,6 +105,7 @@
       W.t = expanded ? openW : collapsedW;
       H.t = expanded ? openH : collapsedH;
       anim.wake();
+      if (plusOpen) measurePlus();
     };
     window.addEventListener("resize", onResize);
     return () => { window.removeEventListener("resize", onResize); anim.stop(); };
@@ -128,6 +127,8 @@
     MONOSPACE: "mono", HANDWRITING: "handwriting"
   };
 
+  /* Both floating layers live in <body>: the bar clips its content, and no
+     ancestor may become a backdrop root and kill the blur. */
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return { destroy() { node.remove(); } };
@@ -153,6 +154,15 @@
     panelHeight = Math.max(96, Math.round(limit - top));
   }
 
+  const PLUS_W = 236;
+  function measurePlus() {
+    const b = plusBtnRef;
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    plusLeft = Math.round(Math.max(12, Math.min(r.right - PLUS_W, window.innerWidth - PLUS_W - 12)));
+    plusTop = Math.round(r.bottom + 8);
+  }
+
   $effect(() => {
     if (!showDropdown) return;
     measurePanel();
@@ -171,12 +181,25 @@
   });
 
   $effect(() => {
-    if (!showDropdown && !expanded) return;
+    if (!plusOpen) return;
+    measurePlus();
+    const update = () => measurePlus();
+    window.addEventListener("scroll", update, true);
+    return () => window.removeEventListener("scroll", update, true);
+  });
+
+  // Outside tap closes the floating layers, then folds an empty field back.
+  $effect(() => {
+    if (!showDropdown && !expanded && !plusOpen) return;
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
-      if (rootRef?.contains(target)) return;
-      if (panelRef?.contains(target)) return;
+      const inRoot = rootRef?.contains(target);
+      const inPanel = panelRef?.contains(target);
+      const inPlus = plusRef?.contains(target);
+      if (inPlus) return;
+      if (plusOpen && !inRoot) plusOpen = false;
+      if (inRoot || inPanel) return;
       showDropdown = false;
       if (expanded && !isResults && !appState.query.trim()) collapse();
     };
@@ -184,7 +207,7 @@
     return () => window.removeEventListener("pointerdown", onDown, true);
   });
 
-  $effect(() => { if (picker.open) showDropdown = false; });
+  $effect(() => { if (picker.open) { showDropdown = false; plusOpen = false; } });
 
   function onInput(e: Event) {
     const value = (e.target as HTMLInputElement).value;
@@ -226,6 +249,11 @@
       else submitAttempt();
       showDropdown = false;
     } else if (e.key === "Escape") {
+      if (plusOpen) {
+        plusOpen = false;
+        e.stopPropagation();
+        return;
+      }
       if (showDropdown) {
         showDropdown = false;
         e.stopPropagation();
@@ -251,6 +279,7 @@
 
   function collapse() {
     showDropdown = false;
+    plusOpen = false;
     active = -1;
     inputRef?.blur();
     expanded = false;
@@ -260,19 +289,30 @@
   function backOrCollapse() {
     if (isResults) {
       showDropdown = false;
+      plusOpen = false;
       toLanding();
       return;
     }
     collapse();
   }
 
+  function togglePlus() {
+    plusOpen = !plusOpen;
+    if (plusOpen) {
+      showDropdown = false;
+      measurePlus();
+    }
+  }
+
   function runRandom() {
     showDropdown = false;
+    plusOpen = false;
     randomize();
   }
 
   function openCriteria() {
     showDropdown = false;
+    plusOpen = false;
     const r = (actionsRef ?? rootRef)?.getBoundingClientRect();
     openPicker(r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null);
   }
@@ -281,7 +321,7 @@
 </script>
 
 <div class="search-wrapper" bind:this={rootRef}>
-  <div class="search-shell" bind:this={shellRef} class:expanded class:morphed={picker.open} class:on-results={isResults}>
+  <div class="search-shell" bind:this={shellRef} class:expanded class:morphed={picker.open}>
     <div
       class="search-actions"
       bind:this={actionsRef}
@@ -357,10 +397,10 @@
           onkeydown={onKeydown}
           onblur={(e) => {
             const to = e.relatedTarget as Node | null;
-            if (to && rootRef?.contains(to)) return;
+            if (to && (rootRef?.contains(to) || plusRef?.contains(to))) return;
             blurTimer = window.setTimeout(() => {
               showDropdown = false;
-              if (!isResults && !appState.query.trim()) collapse();
+              if (!isResults && !appState.query.trim() && !plusOpen) collapse();
             }, 130);
           }}
           onfocus={() => { clearTimeout(blurTimer); if (suggestions.length > 0 && appState.query) showDropdown = true; }}
@@ -377,28 +417,18 @@
         {#if !isResults && appState.validation === "typing"}
           <span class="search-state"><Icon name="loader" size={16} /></span>
         {/if}
-        <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
-          {#each FOCUS as f (f.value)}
-            <button
-              class:active={appState.langFocus === f.value}
-              onclick={() => setLangFocus(f.value)}
-              tabindex={expanded ? 0 : -1}
-              aria-pressed={appState.langFocus === f.value}
-            >{f.label}</button>
-          {/each}
-        </div>
+        <button
+          bind:this={plusBtnRef}
+          class="plus-btn"
+          class:open={plusOpen}
+          onclick={togglePlus}
+          tabindex={expanded ? 0 : -1}
+          aria-haspopup="menu"
+          aria-expanded={plusOpen}
+          aria-label={tx("Настройки подбора", "Matching options")}
+        ><Icon name="plus" size={20} /></button>
       </div>
     </div>
-
-    {#if isResults}
-      <button
-        class="side-random glass"
-        onclick={runRandom}
-        disabled={appState.catalogStatus !== "ready"}
-        aria-label={t("a11y.random")}
-        use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
-      ><Icon name="shuffle" size={20} /></button>
-    {/if}
   </div>
 </div>
 
@@ -430,6 +460,41 @@
       {/each}
     {/if}
   </ul>
+</div>
+
+<div class="suggest-host">
+  <div
+    bind:this={plusRef}
+    use:portal
+    class="plus-menu glass-strong"
+    class:open={plusOpen}
+    role="menu"
+    aria-hidden={!plusOpen}
+    aria-label={tx("Настройки подбора", "Matching options")}
+    style="left: {plusLeft}px; top: {plusTop}px"
+  >
+    {#if plusOpen}
+      <span class="plus-menu__label">{tx("Язык подбора", "Matching language")}</span>
+      <div class="segmented" role="group" aria-label={t("a11y.focus")}>
+        {#each FOCUS as f (f.value)}
+          <button
+            class:active={appState.langFocus === f.value}
+            onclick={() => setLangFocus(f.value)}
+            aria-pressed={appState.langFocus === f.value}
+          >{f.label}</button>
+        {/each}
+      </div>
+      <button
+        class="plus-menu__item"
+        role="menuitem"
+        onclick={runRandom}
+        disabled={appState.catalogStatus !== "ready"}
+      >
+        <Icon name="shuffle" size={16} />
+        <span>{t("search.random")}</span>
+      </button>
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -559,7 +624,8 @@
       opacity var(--ms-swap) var(--ms-swap-ease) 60ms,
       filter var(--ms-swap) var(--ms-swap-ease) 60ms;
   }
-  .back-btn {
+  .back-btn,
+  .plus-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -576,8 +642,11 @@
       color var(--t-fast) var(--ease-out),
       transform var(--t-fast) var(--ease-out);
   }
-  .back-btn:hover { background: var(--field); color: var(--iris); }
-  .back-btn:active { transform: scale(0.94); }
+  .back-btn:hover, .plus-btn:hover { background: var(--field); color: var(--iris); }
+  .back-btn:active, .plus-btn:active { transform: scale(0.94); }
+  .plus-btn.open { background: var(--field); color: var(--iris); }
+  .plus-btn :global(.icon) { transition: transform var(--t-fast) var(--ease-out); }
+  .plus-btn.open :global(.icon) { transform: rotate(45deg); }
   .bar-inner input {
     flex: 1;
     min-width: 0;
@@ -598,46 +667,6 @@
     color: var(--muted);
     flex-shrink: 0;
   }
-  .focus-group { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-  .focus-group button {
-    padding: 6px 9px;
-    border: none;
-    border-radius: var(--r-pill);
-    background: transparent;
-    font: 700 10px/1 var(--font-ui);
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    cursor: pointer;
-    transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
-  }
-  .focus-group button:hover { color: var(--ink); }
-  .focus-group button.active { background: var(--ink); color: var(--bg); }
-
-  /* Results screen: shuffle sits to the right of the bar. */
-  .side-random {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--r-pill);
-    color: var(--ink);
-    cursor: pointer;
-    transition:
-      border-color var(--t-fast) var(--ease-out),
-      color var(--t-fast) var(--ease-out),
-      transform var(--t-fast) var(--ease-out);
-  }
-  .side-random:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--iris) 55%, var(--line));
-    color: var(--iris);
-  }
-  .side-random:active:not(:disabled) { transform: translateY(-50%) scale(0.94); }
-  .side-random:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .suggest-host { display: contents; }
   .search-suggest {
@@ -702,6 +731,87 @@
     color: var(--muted);
     flex-shrink: 0;
   }
+
+  /* "+" menu: language focus + random, teleported next to the bar. */
+  .plus-menu {
+    position: fixed;
+    z-index: 56;
+    width: 236px;
+    padding: 12px;
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-ambient);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top right;
+    transition:
+      opacity var(--ms-swap) var(--ms-swap-ease),
+      transform 260ms var(--ms-dock-ease),
+      visibility 0s linear 260ms;
+  }
+  .plus-menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      opacity var(--ms-swap) var(--ms-swap-ease),
+      transform 280ms var(--ms-dock-ease),
+      visibility 0s;
+  }
+  .plus-menu__label {
+    font: 500 9px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .segmented {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--r-pill);
+    background: var(--field);
+    border: 1px solid var(--line);
+  }
+  .segmented button {
+    flex: 1 1 auto;
+    padding: 8px 6px;
+    border: none;
+    border-radius: var(--r-pill);
+    background: transparent;
+    font: 700 10px/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .segmented button:hover { color: var(--ink); }
+  .segmented button.active { background: var(--ink); color: var(--bg); }
+  .plus-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font: 500 13px/1.2 var(--font-ui);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .plus-menu__item:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--iris) 12%, transparent);
+    color: var(--iris);
+  }
+  .plus-menu__item:disabled { opacity: 0.45; cursor: not-allowed; }
+
   @media (pointer: coarse), (max-width: 767px) {
     .search-suggest {
       height: var(--suggest-h, 240px);
@@ -718,20 +828,18 @@
     .search-shell { height: 58px; }
     .bar-inner { padding: 0 8px; gap: 6px; }
     .bar-inner input { font-size: 17px; }
-    .back-btn { width: 34px; height: 34px; }
+    .back-btn, .plus-btn { width: 34px; height: 34px; }
     .action-icon { width: 44px; height: 44px; }
     .action-search { width: 44px; padding: 0; }
     .action-label { display: none; }
     .action-submit { height: 44px; padding: 0 16px; font-size: 12px; }
-    .side-random { width: 44px; height: 44px; }
-    .focus-group button { padding: 5px 7px; font-size: 9px; }
   }
   @media (max-width: 360px) {
     .search-actions { gap: 8px; }
     .action-submit { padding: 0 12px; font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .search-actions, .bar-inner, .search-suggest { transition: none; }
+    .search-actions, .bar-inner, .search-suggest, .plus-menu { transition: none; }
     .search-actions, .bar-inner { filter: none; }
   }
 </style>

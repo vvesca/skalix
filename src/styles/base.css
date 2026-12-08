@@ -46,8 +46,11 @@ input, select, textarea { font-family: inherit; color: inherit; }
  * A surface resolves out of a 5px defocus in 400ms while it travels and
  * scales up for 700ms on the dock curve; children keep their own delay,
  * so cards, blocks and rows still ripple in one after another.
- * Only animation-name / duration / timing are re-skinned — no runtime
- * class juggling, so Svelte's own class bindings are never overwritten.
+ *
+ * EXCLUDED on purpose: surfaces that own a non-none resting transform
+ * (.toast, .compare, .picker, .scale-panel) or their own directional
+ * entrance (.drawer slides in from the right). Overriding animation-name
+ * on those would wipe their centring / slide and make them jump.
  * ------------------------------------------------------------------ */
 :root {
   --ms-swap: 180ms;
@@ -79,10 +82,8 @@ input, select, textarea { font-family: inherit; color: inherit; }
 .empty,
 .more,
 .relaxed,
-.drawer,
 .saved-item,
-.copy-menu__list,
-.scale-panel {
+.copy-menu__list {
   animation-name: ms-fade, ms-move !important;
   animation-duration: 400ms, 700ms !important;
   animation-timing-function: ease, var(--ms-dock-ease) !important;
@@ -90,7 +91,7 @@ input, select, textarea { font-family: inherit; color: inherit; }
   animation-delay: var(--ms-base);
 }
 
-/* Centred surfaces keep their own transform — fade only, never override it. */
+/* Centred / self-animating surfaces — fade only, never touch the transform. */
 .toast,
 .compare,
 .api-panel,
@@ -112,10 +113,8 @@ input, select, textarea { font-family: inherit; color: inherit; }
   .empty,
   .more,
   .relaxed,
-  .drawer,
   .saved-item,
-  .copy-menu__list,
-  .scale-panel {
+  .copy-menu__list {
     animation-name: ms-fade-soft, ms-move !important;
   }
   .toast,
@@ -226,14 +225,14 @@ input, select, textarea { font-family: inherit; color: inherit; }
   .empty,
   .more,
   .relaxed,
-  .drawer,
   .saved-item,
   .copy-menu__list,
-  .scale-panel,
   .toast,
   .compare,
   .api-panel,
   .scale-row,
+  .scale-panel,
+  .drawer,
   .help-tip {
     animation: none !important;
   }

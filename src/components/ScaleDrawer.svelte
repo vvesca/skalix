@@ -1,14 +1,13 @@
 <script lang="ts">
   import {
-    buildScaleCss, buildScaleTailwind, buildScaleJson, buildScaleMarkdown,
+    buildScale, buildScaleCss, buildScaleTailwind, buildScaleJson, buildScaleMarkdown,
     SCALE_RATIOS, type ScaleRow
   } from "$core/scale";
-  import { showToast } from "../stores/app.svelte";
+  import { showToast, getFont } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
   import { copyText } from "../lib/clipboard";
   import { downloadMarkdown } from "../lib/download-md";
   import { ensureFontsForPlan } from "../lib/fallback-guard";
-  import { getFont } from "../stores/app.svelte";
   import {
     scaleState, closeScale, currentScaleInput, setScaleMode, setScaleBase, setScaleRatio
   } from "../stores/scale.svelte";
@@ -21,20 +20,12 @@
   const rows = $derived.by<ScaleRow[]>(() => {
     const i = input;
     if (!i) return [];
-    // buildScale is pure; importing it lazily keeps the derived graph simple.
-    return buildScaleSafe(i);
-  });
-
-  function buildScaleSafe(i: NonNullable<typeof input>): ScaleRow[] {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      return buildScaleImpl(i);
+      return buildScale(i);
     } catch {
       return [];
     }
-  }
-
-  import { buildScale as buildScaleImpl } from "$core/scale";
+  });
 
   const draft = $derived(scaleState.draft);
   const title = $derived(
@@ -299,19 +290,28 @@
     animation: scale-fade 260ms ease;
   }
   @keyframes scale-fade { from { opacity: 0; } to { opacity: 1; } }
+  /* Desktop: centred window, same place as every other dialog.
+     The entrance keeps translate(-50%,-50%) inside BOTH keyframes, so the
+     panel never jumps to the top-left corner while it scales in. */
   .scale-panel {
     position: fixed;
-    top: 16px;
-    right: 16px;
-    bottom: 16px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
     z-index: 75;
     width: min(560px, calc(100vw - 32px));
+    height: min(860px, calc(100vh - 48px));
     display: flex;
     flex-direction: column;
     border-radius: var(--r-lg);
     overflow: hidden;
     box-shadow: var(--shadow-ambient);
     outline: none;
+    animation: scale-in 380ms var(--ms-dock-ease);
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   }
   .scale__top {
     display: flex;
@@ -494,20 +494,30 @@
   .foot-btn.accent { border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); color: var(--iris); }
   .foot-btn.accent:hover { background: color-mix(in srgb, var(--iris) 10%, transparent); }
 
-  /* Mobile: bottom sheet, nothing runs off-screen. */
+  /* Mobile: bottom sheet — unchanged. */
   @media (max-width: 767px) {
     .scale-panel {
       top: auto;
       left: 0;
       right: 0;
       bottom: 0;
+      transform: none;
       width: 100%;
+      height: auto;
       max-height: 85vh;
       border-radius: var(--r-lg) var(--r-lg) 0 0;
+      animation: scale-up 320ms var(--ms-dock-ease);
+    }
+    @keyframes scale-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: none; }
     }
     .scale__top { padding: 14px 14px 12px; }
     .scale__body { padding: 12px 14px 16px; }
     .scale__foot { padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
     .foot-btn { min-width: 72px; padding: 10px 8px; font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scale-panel { animation: none; }
   }
 </style>

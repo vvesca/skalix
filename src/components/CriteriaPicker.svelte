@@ -4,7 +4,7 @@
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
   import { ensureFamily } from "../lib/fallback-guard";
-  import { S, tune, run as springRun, SPRING } from "../lib/motion";
+  import { DOCK_EASE, reduced } from "../lib/motion";
   import {
     CATEGORIES, picker, closePicker, toggleCategory, resetCriteria, runPick,
     chooseCandidate, toggleShowAll, openStackFor, savePicked, downloadPicked, activeCount
@@ -13,63 +13,38 @@
   let dialog = $state<HTMLDivElement | null>(null);
   let scrollRef = $state<HTMLDivElement | null>(null);
   let fontOk = $state(false);
+  let entering = $state(false);
 
   const L = (ru: string, en: string) => (localeState.current === "ru" ? ru : en);
   let resultMode = $derived(picker.searched);
 
-  /* Rubber Dock morph: the row of buttons grows into the window.
-     Width leads (340 21), height lands after it (230 21). */
-  const PW = S(320, SPRING.width[0], SPRING.width[1]);
-  const PH = S(60, SPRING.height[0], SPRING.height[1]);
-  let started = false;
-
-  const anim = springRun([PW, PH], paint);
-
-  function targetSize() {
-    const coarse = matchMedia("(max-width: 767px)").matches;
-    return {
-      w: Math.min(940, window.innerWidth - (coarse ? 16 : 32)),
-      h: Math.min(860, window.innerHeight - (coarse ? 24 : 48))
-    };
-  }
-
-  function paint() {
-    const el = dialog;
-    if (!el) return;
-    const to = targetSize();
-    const open = Math.max(0, Math.min(1, (PH.x - 60) / Math.max(1, to.h - 60)));
-    el.style.width = `${PW.x}px`;
-    el.style.height = `${PH.x}px`;
-    el.style.borderRadius = `${34 - 14 * open}px`;
-  }
-
+  /* OPENING — compositor only.
+     The old version sprang width/height, which re-laid out the whole dialog
+     (6 categories, ~200 chips) and re-blurred its backdrop every frame: on a
+     phone that ran at a handful of fps. Now the dialog keeps its final size
+     and only travels + scales on the GPU, and the glass blur is switched off
+     for the duration of the entrance (`.entering`) and restored at the end. */
   $effect(() => {
     if (!picker.open || !dialog) return;
-    const to = targetSize();
+    const el = dialog;
+    if (reduced()) return;
+    const coarse = matchMedia("(pointer: coarse), (max-width: 767px)").matches;
+    const r = el.getBoundingClientRect();
     const o = picker.origin;
-    if (!started) {
-      started = true;
-      PW.x = o ? Math.max(120, o.w) : to.w * 0.9;
-      PH.x = o ? Math.max(48, o.h) : 120;
-      PW.v = 0; PH.v = 0;
-    }
-    tune(PW, SPRING.width[0], SPRING.width[1]);
-    tune(PH, SPRING.height[0], SPRING.height[1]);
-    PW.t = to.w;
-    PH.t = to.h;
-    paint();
-    anim.wake();
-  });
+    const scale = o && r.width ? Math.max(0.55, Math.min(1, o.w / r.width)) : 0.94;
+    const dx = o ? o.x + o.w / 2 - (r.left + r.width / 2) : 0;
+    const dy = o ? o.y + o.h / 2 - (r.top + r.height / 2) : 12;
 
-  $effect(() => {
-    if (!picker.open) { started = false; return; }
-    const onResize = () => {
-      const to = targetSize();
-      PW.t = to.w; PH.t = to.h;
-      anim.wake();
-    };
-    window.addEventListener("resize", onResize);
-    return () => { window.removeEventListener("resize", onResize); anim.stop(); };
+    entering = true;
+    const a = el.animate(
+      [
+        { opacity: 0, transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scale})` },
+        { opacity: 1, transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)" }
+      ],
+      { duration: coarse ? 240 : 420, easing: DOCK_EASE, fill: "backwards" }
+    );
+    a.finished.then(() => { entering = false; }).catch(() => { entering = false; });
+    return () => { a.cancel(); entering = false; };
   });
 
   /* Specimen is only shown as verified when the real family loaded (I4). */
@@ -134,6 +109,7 @@
 
   <div
     class="picker glass-strong"
+    class:entering
     bind:this={dialog}
     role="dialog"
     aria-modal="true"
@@ -355,7 +331,7 @@
     backdrop-filter: blur(10px) saturate(1.1);
     -webkit-backdrop-filter: blur(10px) saturate(1.1);
     cursor: default;
-    animation: picker-fade 260ms var(--ease-out);
+    animation: picker-fade 220ms var(--ease-out);
   }
   @keyframes picker-fade { from { opacity: 0; } to { opacity: 1; } }
   .picker {
@@ -371,6 +347,14 @@
     border-radius: var(--r-lg);
     overflow: hidden;
     box-shadow: var(--shadow-ambient);
+  }
+  /* While the window flies in, the glass is a plain solid: a moving
+     backdrop-filter is the single most expensive thing on a phone GPU. */
+  .picker.entering {
+    background: var(--glass-strong-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    will-change: transform, opacity;
   }
   .picker__top {
     display: flex;
@@ -433,7 +417,6 @@
     padding: 14px 16px 18px;
     display: block;
   }
-  /* The result owns the whole screen. */
   .picker__scroll.result-mode { display: flex; flex-direction: column; }
   .cat {
     display: block;
@@ -492,7 +475,6 @@
   .cat__body.open { grid-template-rows: 1fr; }
   .cat__inner { overflow: hidden; min-height: 0; }
   .cat__pad { padding: 0 14px 6px; }
-  /* Rows enter like the dock panel items: 45ms apart, 70ms after the fold. */
   .crit {
     padding: 12px 0;
     border-top: 1px solid var(--line);
@@ -586,7 +568,6 @@
   }
   .text:focus { border-color: color-mix(in srgb, var(--iris) 55%, var(--line)); }
 
-  /* ---------- result: fills the window ---------- */
   .result {
     flex: 1 1 auto;
     min-height: 0;
@@ -671,7 +652,6 @@
   }
   .alts__scroll { min-height: 0; }
   .alts.all .alts__scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-  /* "Show all": the specimen gives up room so every candidate fits. */
   .result.compact .specimen { font-size: clamp(20px, 3vw, 28px); margin-top: 6px; }
   .result.compact .specimen-line,
   .result.compact .notes { display: none; }
@@ -711,9 +691,19 @@
 
   @media (pointer: coarse) {
     .crit { filter: none; }
-    .cat__body.open .crit { transition: opacity 400ms ease calc(var(--i, 0) * 45ms + 70ms), transform 700ms var(--ms-dock-ease) calc(var(--i, 0) * 45ms + 70ms); }
+    .cat__body { transition-duration: 240ms; }
+    .cat__body.open .crit {
+      transition:
+        opacity 260ms ease calc(var(--i, 0) * 30ms + 40ms),
+        transform 420ms var(--ms-dock-ease) calc(var(--i, 0) * 30ms + 40ms);
+    }
   }
   @media (max-width: 767px) {
+    .picker {
+      width: calc(100vw - 16px);
+      height: calc(100dvh - 24px);
+      border-radius: 18px;
+    }
     .picker__top { padding: 10px 12px; gap: 8px; }
     .picker__title h2 { font-size: 14px; }
     .picker__title span { font-size: 9px; }
