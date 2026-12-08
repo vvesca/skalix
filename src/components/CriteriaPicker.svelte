@@ -1,22 +1,30 @@
 <script lang="ts">
-  import { appState } from "../stores/app.svelte";
+  import { appState, showToast } from "../stores/app.svelte";
   import { t, tx, localeState } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
   import { ensureFamily } from "../lib/fallback-guard";
   import { DOCK_EASE, reduced } from "../lib/motion";
+  import { buildScale, type ScaleRow } from "$core/scale";
+  import { stackFor } from "$core/css";
+  import { nearestWeight } from "$core/snap";
+  import { scaleState, openScale } from "../stores/scale.svelte";
   import {
     CATEGORIES, picker, closePicker, toggleCategory, resetCriteria, runPick,
-    chooseCandidate, toggleShowAll, openStackFor, savePicked, downloadPicked, activeCount
+    chooseCandidate, toggleShowAll, openStackFor, savePicked, downloadPicked,
+    bestStackFor, activeCount
   } from "../lib/criteria.svelte";
 
   let dialog = $state<HTMLDivElement | null>(null);
   let scrollRef = $state<HTMLDivElement | null>(null);
   let fontOk = $state(false);
   let entering = $state(false);
+  let ladderOpen = $state(false);
 
   const L = (ru: string, en: string) => (localeState.current === "ru" ? ru : en);
   let resultMode = $derived(picker.searched);
+
+  const SAMPLE = "Шрифт шуршит и шлёт свой штрих";
 
   /* OPENING — the glass never changes colour.
      Phone: opacity only, so the blurred backdrop is rasterised once and just
@@ -49,24 +57,55 @@
     return () => { a.cancel(); entering = false; };
   });
 
-  /* Specimen is only shown as verified when the real family loaded (I4). */
+  /* Specimen is only shown as verified when the real family loaded (I4).
+     600 is included so the H3–H6 rungs of the ladder are real too. */
   $effect(() => {
     const res = picker.result;
     if (!res) return;
     fontOk = false;
     let alive = true;
-    const ws = [400, 700].filter((w) => res.font.weights.includes(w));
+    const ws = [400, 600, 700].filter((w) => res.font.weights.includes(w));
     ensureFamily(res.font, ws.length ? ws : [res.font.weights[0]]).then((r) => {
       if (alive) fontOk = r.status === "verified";
     });
     return () => { alive = false; };
   });
 
-  /* Esc and browser Back close the picker before anything else. */
+  /* The H1–H6 ladder is the real scale engine, not an eyeballed ramp: every
+     rung is snapped to a weight the family actually ships (I8). */
+  const ladder = $derived.by<ScaleRow[]>(() => {
+    const res = picker.result;
+    if (!res || !ladderOpen) return [];
+    const f = res.font;
+    const avail = f.weights?.length ? f.weights : [400];
+    const dw = nearestWeight(avail, 700).weight;
+    const sw = nearestWeight(avail, 600).weight;
+    const stack = stackFor(f);
+    try {
+      return buildScale({
+        baseSize: 16,
+        ratio: 1.25,
+        mode: "desktop",
+        weights: { display: dw, bridge: sw, subhead: sw, body: 400 },
+        families: { display: f.name, body: f.name },
+        stacks: { display: stack, bridge: stack, subhead: stack, body: stack },
+        available: { display: avail, body: avail },
+        bridgeFont: "display",
+        lineHeight: "auto",
+        tracking: "auto"
+      }).filter((r) => r.step.startsWith("h"));
+    } catch {
+      return [];
+    }
+  });
+
+  /* Esc and browser Back close the picker — but the scale drawer, when it is
+     open on top, owns Esc first. */
   $effect(() => {
     if (!picker.open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      if (scaleState.open) return;
       e.stopPropagation();
       closePicker();
     };
@@ -95,7 +134,21 @@
 
   function resetAll() {
     resetCriteria();
+    ladderOpen = false;
     requestAnimationFrame(() => { if (scrollRef) scrollRef.scrollTop = 0; });
+  }
+
+  /* The ruler opens the same scale drawer the cards use, seeded with the best
+     stack for the font currently on stage. */
+  function openScaleFor() {
+    const res = picker.result;
+    if (!res) return;
+    const stack = bestStackFor(res.font);
+    if (!stack) {
+      showToast(tx("Стек не собран — смягчите критерии", "No stack found — relax the criteria"));
+      return;
+    }
+    openScale(stack);
   }
 
   function setChip(id: string, value: string) { picker.values[id] = value; }
@@ -163,12 +216,52 @@
             <div class="specimen" class:ok={fontOk} style="font-family: '{res.font.name}', var(--font-display)">
               {res.font.name}
             </div>
-            <div class="specimen-line" class:ok={fontOk} style="font-family: '{res.font.name}', var(--font-ui)">
-              Съешь же ещё these glyphs · 0123456789 · ₽ №
+
+            <div class="sample-row">
+              <p class="specimen-line" class:ok={fontOk} style="font-family: '{res.font.name}', var(--font-ui)">
+                {SAMPLE}
+              </p>
+              <div class="sample-tools">
+                <button
+                  class="tool-btn"
+                  class:on={ladderOpen}
+                  onclick={() => (ladderOpen = !ladderOpen)}
+                  aria-expanded={ladderOpen}
+                  aria-label={ladderOpen
+                    ? tx("Скрыть лестницу H1–H6", "Hide the H1–H6 ladder")
+                    : tx("Показать шрифт в H1–H6", "Show the font in H1–H6")}
+                ><Icon name="chevron-down" size={16} class="chev" /></button>
+                <button
+                  class="tool-btn"
+                  onclick={openScaleFor}
+                  aria-label={tx("Открыть калькулятор шкалы", "Open scale calculator")}
+                ><Icon name="scale" size={16} /></button>
+              </div>
             </div>
+
             {#if !fontOk}
               <div class="result__warn">{tx("Шрифт ещё грузится — показан резервный.", "Font is still loading — a fallback is shown.")}</div>
             {/if}
+
+            {#if ladderOpen && ladder.length}
+              <div class="ladder">
+                <span class="ladder__note">{tx("Кегли реальные, превью ×0.6", "Real sizes, preview ×0.6")}</span>
+                {#each ladder as row (row.step)}
+                  <div class="ladder__row">
+                    <span class="ladder__meta">
+                      {row.step.toUpperCase()}
+                      <em>{row.px}px · {row.weight}{row.snaps.length ? ` (${row.snaps[0].requested}→${row.snaps[0].actual})` : ""}</em>
+                    </span>
+                    <span
+                      class="ladder__sample"
+                      class:ok={fontOk}
+                      style="--px: {row.px}px; font-family: {row.stack}; font-weight: {row.weight}; line-height: {row.lineHeight}; letter-spacing: {row.tracking}em;"
+                    >{SAMPLE}</span>
+                  </div>
+                {/each}
+              </div>
+            {/if}
+
             <div class="facts">
               <span class="fact">{t(`categories.${res.font.category === "SERIF" ? "serif" : res.font.category === "SANS_SERIF" ? "sans" : res.font.category === "MONOSPACE" ? "mono" : res.font.category === "DISPLAY" ? "display" : "handwriting"}`)}</span>
               <span class="fact">x-height {Math.round(res.traits.xh * 100)}%</span>
@@ -186,15 +279,15 @@
 
             <div class="result__actions">
               <button class="act primary" onclick={() => openStackFor(res.font)}>
-                <Icon name="arrow-right" size={16} />
+                <Icon name="arrow-right" size={15} />
                 <span>{tx("Подобрать стек шрифту", "Build a stack for it")}</span>
               </button>
               <button class="act" onclick={() => savePicked(res.font)}>
-                <Icon name="bookmark" size={16} />
+                <Icon name="bookmark" size={15} />
                 <span>{t("card.save")}</span>
               </button>
               <button class="act" onclick={() => downloadPicked(res.font)}>
-                <Icon name="download" size={16} />
+                <Icon name="download" size={15} />
                 <span>{tx("Скачать .md", "Download .md")}</span>
               </button>
             </div>
@@ -512,7 +605,6 @@
   .chip:hover { color: var(--ink); border-color: color-mix(in srgb, var(--iris) 40%, var(--line)); }
   .chip:active { transform: scale(0.96); }
   .chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  /* The variant currently on stage burns in the brand accent. */
   .chip.current {
     background: var(--iris);
     border-color: var(--iris);
@@ -605,17 +697,113 @@
     transition: opacity var(--t-slow) var(--ease-out), font-size 320ms var(--ms-dock-ease);
   }
   .specimen.ok { opacity: 1; }
-  .specimen-line {
+
+  /* Sample line + its two tools: unfold the ladder, open the scale. */
+  .sample-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin-top: 8px;
+    flex: 0 0 auto;
+  }
+  .specimen-line {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
     font-size: 16px;
     font-weight: 400;
+    line-height: 1.45;
     color: var(--muted);
     overflow-wrap: anywhere;
     opacity: 0.55;
-    flex: 0 0 auto;
     transition: opacity var(--t-slow) var(--ease-out);
   }
   .specimen-line.ok { opacity: 1; }
+  .sample-tools { display: flex; gap: 5px; flex: 0 0 auto; }
+  .tool-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      border-color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .tool-btn:hover {
+    color: var(--iris);
+    border-color: color-mix(in srgb, var(--iris) 50%, var(--line));
+    background: color-mix(in srgb, var(--iris) 10%, transparent);
+  }
+  .tool-btn:active { transform: scale(0.93); }
+  .tool-btn.on {
+    color: var(--iris);
+    border-color: color-mix(in srgb, var(--iris) 55%, var(--line));
+    background: color-mix(in srgb, var(--iris) 16%, transparent);
+  }
+  .tool-btn :global(.chev) { transition: transform 320ms var(--ms-dock-ease); }
+  .tool-btn.on :global(.chev) { transform: rotate(180deg); }
+
+  /* H1–H6 ladder. Sizes are the real scale; only the preview is scaled down
+     on phones, and the label always prints the true px. */
+  .ladder {
+    --k: 1;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: min(340px, 42vh);
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    animation: ladder-in 320ms var(--ms-dock-ease);
+  }
+  @keyframes ladder-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .ladder__note {
+    display: none;
+    font: 400 9px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ladder__row { display: flex; flex-direction: column; gap: 3px; }
+  .ladder__meta {
+    font: 500 9px/1 var(--font-mono);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ladder__meta em {
+    font-style: normal;
+    margin-left: 7px;
+    color: color-mix(in srgb, var(--iris) 72%, var(--muted));
+  }
+  .ladder__sample {
+    display: block;
+    font-size: calc(var(--px) * var(--k));
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.55;
+    transition: opacity var(--t-slow) var(--ease-out);
+  }
+  .ladder__sample.ok { opacity: 1; }
+
   .result__warn { margin-top: 8px; font: 300 11px/1.4 var(--font-ui); color: var(--amber); flex: 0 0 auto; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; flex: 0 0 auto; }
   .fact {
@@ -629,26 +817,28 @@
   }
   .notes { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
   .notes li { font: 300 12px/1.4 var(--font-ui); color: var(--muted); }
-  .result__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; flex: 0 0 auto; }
+
+  /* A touch smaller than before, so the three actions read as one quiet row. */
+  .result__actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; flex: 0 0 auto; }
   .act {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 11px 16px;
+    gap: 7px;
+    padding: 9px 13px;
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
     background: var(--glass);
     color: var(--ink);
-    font: 500 12px/1 var(--font-ui);
+    font: 500 11.5px/1 var(--font-ui);
     cursor: pointer;
-    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), filter var(--t-fast) var(--ease-out);
   }
   .act:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
   .act:active { transform: scale(0.97); }
   .act.primary { background: var(--iris); border-color: var(--iris); color: var(--on-accent); }
   .act.primary:hover { color: var(--on-accent); filter: brightness(1.06); }
 
-  .alts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-height: 0; }
+  .alts { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-height: 0; }
   .alts.all { flex: 1 1 auto; }
   .alts__label {
     font: 500 9px/1 var(--font-mono);
@@ -662,6 +852,8 @@
   .result.compact .specimen { font-size: clamp(20px, 3vw, 28px); margin-top: 6px; }
   .result.compact .specimen-line,
   .result.compact .notes { display: none; }
+  .result.compact .sample-row { margin-top: 6px; justify-content: flex-end; }
+  .result.compact .ladder { max-height: min(240px, 32vh); margin-top: 8px; }
   .result.compact .facts { margin-top: 8px; }
   .result.compact .result__actions { margin-top: 10px; }
   .result.compact .alts { margin-top: 12px; }
@@ -721,12 +913,17 @@
     .cat__name { font-size: 13px; }
     .cat__pad { padding: 0 12px 4px; }
     .result { padding: 14px; }
-    .act { flex: 1 1 auto; justify-content: center; }
+    .specimen-line { font-size: 14px; }
+    .ladder { --k: 0.6; max-height: min(260px, 34vh); }
+    .ladder__note { display: block; }
+    .act { flex: 1 1 auto; justify-content: center; padding: 9px 11px; font-size: 11px; }
     .picker__foot { padding: 10px 12px; }
     .foot-btn { padding: 10px 14px; font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .cat__body, .crit { transition: none; }
     .crit { opacity: 1; filter: none; transform: none; }
+    .ladder { animation: none; }
+    .tool-btn :global(.chev) { transition: none; }
   }
 </style>
