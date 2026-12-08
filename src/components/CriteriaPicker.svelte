@@ -26,6 +26,50 @@
 
   const SAMPLE = "Шрифт шуршит и шлёт свой штрих";
 
+  /* The four characters a RU–EN layout actually breaks on. */
+  const GLYPHS = ["ё", "й", "№", "₽"];
+  let glyphState = $state<Record<string, boolean>>({});
+  let probe: HTMLCanvasElement | null = null;
+
+  /* Real coverage test, not a guess from the catalogue: a character the family
+     does not carry is rendered by the next font in the stack, so its advance
+     width equals the pure-fallback width. Two different fallbacks make a
+     coincidental match impossible. Runs only after the family is verified,
+     otherwise an unloaded font would report every glyph as missing. */
+  function probeGlyphs(family: string) {
+    if (typeof document === "undefined") return;
+    if (!probe) probe = document.createElement("canvas");
+    const ctx = probe.getContext("2d");
+    if (!ctx) return;
+    const size = 96;
+    const out: Record<string, boolean> = {};
+    for (const ch of GLYPHS) {
+      let carries = false;
+      for (const fb of ["monospace", "serif"]) {
+        ctx.font = `${size}px ${fb}`;
+        const base = ctx.measureText(ch).width;
+        ctx.font = `${size}px "${family}", ${fb}`;
+        const test = ctx.measureText(ch).width;
+        if (Math.abs(test - base) > 0.4) { carries = true; break; }
+      }
+      out[ch] = carries;
+    }
+    glyphState = out;
+  }
+
+  function glyphTone(ch: string): "yes" | "no" | "wait" {
+    const v = glyphState[ch];
+    return v === true ? "yes" : v === false ? "no" : "wait";
+  }
+
+  function glyphTitle(ch: string): string {
+    const tone = glyphTone(ch);
+    if (tone === "wait") return tx("Проверяем поддержку…", "Checking support…");
+    return tone === "yes"
+      ? tx(`«${ch}» есть в шрифте`, `“${ch}” is in the font`)
+      : tx(`«${ch}» нет в шрифте — подставится резервный`, `“${ch}” is missing — a fallback is used`);
+  }
+
   /* OPENING — the glass never changes colour.
      Phone: opacity only, so the blurred backdrop is rasterised once and just
      composited. Desktop: the morph (translate + scale) on the GPU. */
@@ -63,10 +107,13 @@
     const res = picker.result;
     if (!res) return;
     fontOk = false;
+    glyphState = {};
     let alive = true;
     const ws = [400, 600, 700].filter((w) => res.font.weights.includes(w));
     ensureFamily(res.font, ws.length ? ws : [res.font.weights[0]]).then((r) => {
-      if (alive) fontOk = r.status === "verified";
+      if (!alive) return;
+      fontOk = r.status === "verified";
+      if (fontOk) probeGlyphs(res.font.name);
     });
     return () => { alive = false; };
   });
@@ -236,6 +283,18 @@
                   onclick={openScaleFor}
                   aria-label={tx("Открыть калькулятор шкалы", "Open scale calculator")}
                 ><Icon name="scale" size={16} /></button>
+              </div>
+              <div class="glyphs" role="group" aria-label={tx("Поддержка символов", "Glyph coverage")}>
+                {#each GLYPHS as ch (ch)}
+                  <span
+                    class="glyph"
+                    class:yes={glyphTone(ch) === "yes"}
+                    class:no={glyphTone(ch) === "no"}
+                    title={glyphTitle(ch)}
+                    aria-label={glyphTitle(ch)}
+                    style="font-family: '{res.font.name}', var(--font-ui)"
+                  >{ch}</span>
+                {/each}
               </div>
             </div>
 
@@ -698,16 +757,17 @@
   }
   .specimen.ok { opacity: 1; }
 
-  /* Sample line + its two tools: unfold the ladder, open the scale. */
+  /* Sample line · ladder toggle · ruler · live glyph coverage. */
   .sample-row {
     display: flex;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
     margin-top: 8px;
     flex: 0 0 auto;
   }
   .specimen-line {
-    flex: 1 1 auto;
+    flex: 1 1 220px;
     min-width: 0;
     margin: 0;
     font-size: 16px;
@@ -716,7 +776,7 @@
     color: var(--muted);
     overflow-wrap: anywhere;
     opacity: 0.55;
-    transition: opacity var(--t-slow) var(--ease-out);
+    transition: opacity var(--t-slow) var(--ease-out), font-size 320ms var(--ms-dock-ease);
   }
   .specimen-line.ok { opacity: 1; }
   .sample-tools { display: flex; gap: 5px; flex: 0 0 auto; }
@@ -751,6 +811,48 @@
   }
   .tool-btn :global(.chev) { transition: transform 320ms var(--ms-dock-ease); }
   .tool-btn.on :global(.chev) { transform: rotate(180deg); }
+
+  /* Coverage chips burn in the search-validation literals: carried → #063930,
+     missing → #5E1C20. The character itself is set in the picked family, so a
+     missing glyph visibly shows the fallback the layout would really get. */
+  .glyphs { display: flex; gap: 4px; flex: 0 0 auto; }
+  .glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--muted);
+    background: var(--field);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: default;
+    transition:
+      background 260ms var(--ease-out),
+      color 260ms var(--ease-out),
+      box-shadow 260ms var(--ease-out),
+      width 260ms var(--ms-dock-ease),
+      height 260ms var(--ms-dock-ease),
+      font-size 260ms var(--ms-dock-ease);
+  }
+  .glyph.yes {
+    background: #063930;
+    color: #F4F5F7;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 0 11px -1px color-mix(in srgb, #063930 40%, #34D399);
+  }
+  .glyph.no {
+    background: #5E1C20;
+    color: #F4F5F7;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 0 11px -1px color-mix(in srgb, #5E1C20 40%, #FB7185);
+  }
 
   /* H1–H6 ladder. Sizes are the real scale; only the preview is scaled down
      on phones, and the label always prints the true px. */
@@ -818,7 +920,6 @@
   .notes { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
   .notes li { font: 300 12px/1.4 var(--font-ui); color: var(--muted); }
 
-  /* A touch smaller than before, so the three actions read as one quiet row. */
   .result__actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; flex: 0 0 auto; }
   .act {
     display: inline-flex;
@@ -849,10 +950,15 @@
   }
   .alts__scroll { min-height: 0; }
   .alts.all .alts__scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-  .result.compact .specimen { font-size: clamp(20px, 3vw, 28px); margin-top: 6px; }
-  .result.compact .specimen-line,
+
+  /* "Показать все": nothing is hidden any more — the sample line gives up 3px
+     and the family name exactly 9px, so the row stays full and the list gains
+     the room instead of an empty gap. */
+  .result.compact .specimen { font-size: calc(clamp(28px, 5vw, 44px) - 9px); margin-top: 8px; }
+  .result.compact .specimen-line { font-size: 13px; }
+  .result.compact .sample-row { margin-top: 6px; gap: 8px; }
+  .result.compact .glyph { width: 25px; height: 25px; font-size: 13px; border-radius: 8px; }
   .result.compact .notes { display: none; }
-  .result.compact .sample-row { margin-top: 6px; justify-content: flex-end; }
   .result.compact .ladder { max-height: min(240px, 32vh); margin-top: 8px; }
   .result.compact .facts { margin-top: 8px; }
   .result.compact .result__actions { margin-top: 10px; }
@@ -913,7 +1019,11 @@
     .cat__name { font-size: 13px; }
     .cat__pad { padding: 0 12px 4px; }
     .result { padding: 14px; }
-    .specimen-line { font-size: 14px; }
+    .sample-row { gap: 8px; }
+    .specimen-line { flex: 1 1 100%; font-size: 14px; }
+    .glyph { width: 26px; height: 26px; font-size: 13px; }
+    .result.compact .specimen-line { font-size: 11px; }
+    .result.compact .glyph { width: 24px; height: 24px; font-size: 12px; }
     .ladder { --k: 0.6; max-height: min(260px, 34vh); }
     .ladder__note { display: block; }
     .act { flex: 1 1 auto; justify-content: center; padding: 9px 11px; font-size: 11px; }
@@ -925,5 +1035,6 @@
     .crit { opacity: 1; filter: none; transform: none; }
     .ladder { animation: none; }
     .tool-btn :global(.chev) { transition: none; }
+    .specimen, .specimen-line, .glyph { transition: opacity var(--t-slow) var(--ease-out); }
   }
 </style>
