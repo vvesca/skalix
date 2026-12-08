@@ -354,7 +354,7 @@
             {#if picker.candidates.length > 1}
               <!-- The ranking is fixed: choosing a variant never reorders the
                    list, it only moves the accent highlight. -->
-              <div class="alts" class:all={picker.showAll}>
+              <div class="alts">
                 <span class="alts__label">
                   {tx("Остальные варианты", "Other variants")} · {picker.candidates.length}
                 </span>
@@ -726,9 +726,14 @@
   }
   .text:focus { border-color: color-mix(in srgb, var(--iris) 55%, var(--line)); }
 
+  /* THE FRAME ALWAYS WRAPS ITS CONTENT.
+     flex-shrink used to be 1, so on a phone the block was squeezed to the
+     dialog height while its non-shrinkable children kept their size — the
+     chips spilled out below the accent border. Now the block grows to fill
+     the window when the content is short and grows past it when the content
+     is tall; .picker__scroll is the single scroll owner in both modes. */
   .result {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     padding: 18px;
@@ -758,12 +763,8 @@
   .specimen.ok { opacity: 1; }
 
   /* Sample line, then its tools, then the coverage characters — one hugging
-     group. Nothing is pushed to the far edge of the block: the text takes only
-     its own width (flex: 0 1 auto), so the icons and glyphs sit right beside it. */
+     group. Nothing is pushed to the far edge of the block. */
   .sample-row {
-    /* Coverage literals from the search validation. Light theme uses them
-       exactly; on the charcoal canvas they are lifted to the same hues at a
-       readable lightness — #063930 on #131313 is 1.4:1 and would be invisible. */
     --glyph-ok: #063930;
     --glyph-bad: #5E1C20;
     display: flex;
@@ -849,8 +850,7 @@
      on phones, and the label always prints the true px. */
   .ladder {
     --k: 1;
-    flex: 0 1 auto;
-    min-height: 0;
+    flex: 0 0 auto;
     max-height: min(340px, 42vh);
     margin-top: 10px;
     padding-top: 9px;
@@ -930,8 +930,9 @@
   .act.primary { background: var(--iris); border-color: var(--iris); color: var(--on-accent); }
   .act.primary:hover { color: var(--on-accent); filter: brightness(1.06); }
 
-  .alts { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-height: 0; }
-  .alts.all { flex: 1 1 auto; }
+  /* The variant list never owns a scroll of its own: every chip stays inside
+     the accent frame, in both the 8-item and the expanded state. */
+  .alts { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
   .alts__label {
     font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.08em;
@@ -939,8 +940,7 @@
     color: var(--muted);
     flex: 0 0 auto;
   }
-  .alts__scroll { min-height: 0; }
-  .alts.all .alts__scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+  .alts__scroll { display: block; }
 
   /* "Показать все": nothing is hidden — the sample line gives up 3px and the
      family name exactly 9px, so the row stays full and the list gains the room. */

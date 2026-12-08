@@ -4,7 +4,8 @@
   import { appState, commitQuery, loadCatalog } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
 
-  /* Fixed pool, shuffled ONCE per visit. Desktop shows 9 (5 + 4), phone 5 (3 + 2). */
+  /* Fixed pool, shuffled ONCE per visit. Desktop shows 9 (5 + 4), phone 7 (4 + 3).
+     Resizing never reshuffles the row, it only changes the count. */
   const POOL = [
     "Alegreya", "Vollkorn", "IBM Plex Sans", "Lora", "Spectral",
     "Roboto", "Montserrat", "Rubik", "Oswald", "PT Sans",
@@ -31,9 +32,9 @@
     return () => mq.removeEventListener("change", on);
   });
 
-  const examples = $derived(order.slice(0, coarse ? 5 : 9));
-  const firstRow = $derived(examples.slice(0, coarse ? 3 : 5));
-  const secondRow = $derived(examples.slice(coarse ? 3 : 5));
+  const examples = $derived(order.slice(0, coarse ? 7 : 9));
+  const firstRow = $derived(examples.slice(0, coarse ? 4 : 5));
+  const secondRow = $derived(examples.slice(coarse ? 4 : 5));
 </script>
 
 <section class="landing">
@@ -51,7 +52,11 @@
   </div>
   <div class="landing__examples rise" style="animation-delay: 300ms">
     <div class="examples-row">
-      <span class="examples-label">{t("landing.examples")}</span>
+      <span class="examples-bolt" role="img" aria-label={t("landing.examples")}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13.6 1.6a.7.7 0 0 1 1.24.55L13.5 9.3h5.8a.7.7 0 0 1 .54 1.15l-9.4 11.9a.7.7 0 0 1-1.24-.56l1.34-7.19H4.7a.7.7 0 0 1-.54-1.14Z" />
+        </svg>
+      </span>
       {#each firstRow as name (name)}
         <button
           class="example-chip"
@@ -117,8 +122,6 @@
     margin: 0;
     max-width: 720px;
   }
-  /* A touch lighter than the standard muted tone, so the long description
-     reads as calm secondary copy rather than body text. */
   .landing__hint {
     font-family: var(--font-ui);
     font-weight: 300;
@@ -144,11 +147,16 @@
     justify-content: center;
     gap: 8px;
   }
-  .examples-label {
-    font: 400 12px/1 var(--font-ui);
-    color: var(--muted-soft);
+  /* The bolt replaces the "Try:" label. Pure white on the charcoal canvas;
+     on the white canvas it takes the ink tone, otherwise it would vanish. */
+  .examples-bolt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
+    color: var(--ink);
   }
+  :global(:root[data-theme="dark"]) .examples-bolt { color: #FFFFFF; }
   .example-chip {
     flex: 0 0 auto;
     padding: 6px 10px;
@@ -190,13 +198,17 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* Phone: bolt + 4 chips on the first line, 3 on the second. The chips are
+     tightened just enough that the widest four names still share one line. */
   @media (max-width: 767px) {
     .landing { gap: 18px; padding: 96px 16px 10vh; }
     .landing__examples { gap: 6px; }
     .examples-row { gap: 6px; }
-    .example-chip { padding: 6px 9px; font-size: 11px; }
+    .example-chip { padding: 5px 7px; font-size: 10.5px; }
   }
   @media (max-width: 360px) {
-    .example-chip { padding: 5px 7px; font-size: 10px; }
+    .landing { padding-left: 12px; padding-right: 12px; }
+    .examples-row { gap: 5px; }
+    .example-chip { padding: 4px 6px; font-size: 9.5px; }
   }
 </style>
