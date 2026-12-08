@@ -4,7 +4,7 @@
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
   import { ensureFamily } from "../lib/fallback-guard";
-  import { S, tune, run, SPRING } from "../lib/motion";
+  import { S, tune, run as springRun, SPRING } from "../lib/motion";
   import {
     CATEGORIES, picker, closePicker, toggleCategory, resetCriteria, runPick,
     chooseCandidate, toggleShowAll, openStackFor, savePicked, downloadPicked, activeCount
@@ -23,7 +23,7 @@
   const PH = S(60, SPRING.height[0], SPRING.height[1]);
   let started = false;
 
-  const anim = run([PW, PH], paint);
+  const anim = springRun([PW, PH], paint);
 
   function targetSize() {
     const coarse = matchMedia("(max-width: 767px)").matches;
@@ -36,8 +36,8 @@
   function paint() {
     const el = dialog;
     if (!el) return;
-    const t2 = targetSize();
-    const open = Math.max(0, Math.min(1, (PH.x - 60) / Math.max(1, t2.h - 60)));
+    const to = targetSize();
+    const open = Math.max(0, Math.min(1, (PH.x - 60) / Math.max(1, to.h - 60)));
     el.style.width = `${PW.x}px`;
     el.style.height = `${PH.x}px`;
     el.style.borderRadius = `${34 - 14 * open}px`;
