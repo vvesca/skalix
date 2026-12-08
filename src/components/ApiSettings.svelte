@@ -126,14 +126,21 @@
           </div>
           <span class="api-field__hint">{t("api.token_hint")}</span>
         </div>
-
-        <button class="api-config" onclick={copyConfig}>
-          <Icon name="copy" size={14} />{t("api.copy_config")}
-        </button>
       {:else}
         <p class="api-hint">{t("api.disabled_hint")}</p>
       {/if}
     </div>
+
+    <!-- The primary action lives in a fixed footer, never inside the scroll
+         area: on a short desktop window it used to end up below the fold. -->
+    {#if settings.enabled}
+      <footer class="api-panel__foot">
+        <button class="api-config" onclick={copyConfig}>
+          <Icon name="copy" size={14} />
+          <span>{t("api.copy_config")}</span>
+        </button>
+      </footer>
+    {/if}
   </div>
 {/if}
 
@@ -152,14 +159,15 @@
     animation: api-fade 260ms ease both;
   }
   @keyframes api-fade { from { opacity: 0; } to { opacity: 1; } }
-  /* Desktop: popover anchored ABOVE the bottom-left dock. */
+  /* Desktop: popover anchored ABOVE the bottom-left dock. The 560px cap is
+     gone — the panel may use the whole free height so everything fits. */
   .api-panel {
     position: fixed;
     left: 20px;
     bottom: 76px;
     z-index: 66;
     width: min(380px, calc(100vw - 40px));
-    max-height: min(560px, calc(100vh - 110px));
+    max-height: calc(100vh - 110px);
     display: flex;
     flex-direction: column;
     border-radius: var(--r-lg);
@@ -175,10 +183,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 16px 16px 12px;
+    padding: 14px 16px 11px;
     border-bottom: 1px solid var(--line);
     color: var(--iris);
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
   .api-panel__header h2 {
     margin: 0;
@@ -187,23 +195,25 @@
     color: var(--ink);
   }
   .api-panel__body {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
-    padding: 14px 16px 16px;
+    overscroll-behavior: contain;
+    padding: 12px 16px 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
   .api-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px;
+    padding: 11px 12px;
     border-radius: var(--r-md);
     border: 1px solid var(--line);
     background: var(--field);
   }
-  .api-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .api-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .api-row__text strong { font: 500 13px/1.3 var(--font-ui); color: var(--ink); }
   .api-row__text span { font: 300 11px/1.4 var(--font-ui); color: var(--muted); }
   .switch {
@@ -232,10 +242,10 @@
   .switch.on .knob { transform: translateX(18px); background: #fff; }
   .api-hint {
     margin: 0;
-    font: 300 12px/1.5 var(--font-ui);
+    font: 300 11.5px/1.45 var(--font-ui);
     color: var(--muted);
   }
-  .api-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .api-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .api-field__label {
     font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.08em;
@@ -246,31 +256,31 @@
   .api-field__row code {
     flex: 1;
     min-width: 0;
-    font: 400 11px/1.5 var(--font-mono);
+    font: 400 11px/1.45 var(--font-mono);
     color: var(--ink);
     background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
-    padding: 7px 9px;
+    padding: 6px 9px;
     overflow-wrap: anywhere;
   }
-  .api-field__hint { font: 300 10.5px/1.4 var(--font-ui); color: var(--muted); }
+  .api-field__hint { font: 300 10.5px/1.35 var(--font-ui); color: var(--muted); }
   .api-endpoints {
     margin: 0;
     padding: 0;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
   .api-endpoints code {
     display: block;
-    font: 400 11px/1.5 var(--font-mono);
+    font: 400 10.5px/1.4 var(--font-mono);
     color: var(--ink);
     background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
-    padding: 6px 9px;
+    padding: 5px 9px;
     overflow-wrap: anywhere;
   }
   .icon-btn {
@@ -293,20 +303,27 @@
   }
   .icon-btn:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
   .icon-btn:active { transform: scale(0.94); }
+  .api-panel__foot {
+    flex: 0 0 auto;
+    padding: 12px 16px 14px;
+    border-top: 1px solid var(--line);
+  }
   .api-config {
-    display: inline-flex;
+    display: flex;
+    width: 100%;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 14px;
+    padding: 11px 12px;
     border-radius: var(--r-sm);
     border: none;
     background: var(--iris);
     color: #fff;
-    font: 500 12px/1 var(--font-ui);
+    font: 500 12px/1.2 var(--font-ui);
     cursor: pointer;
     transition: filter var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
   }
+  .api-config span { min-width: 0; overflow-wrap: anywhere; }
   .api-config:hover { filter: brightness(1.1); }
   .api-config:active { transform: scale(0.98); }
   /* Phone: centered modal, almost the whole screen. */
@@ -320,5 +337,6 @@
       width: auto;
       max-height: none;
     }
+    .api-panel__foot { padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
   }
 </style>

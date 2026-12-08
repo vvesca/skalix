@@ -18,12 +18,21 @@
   let barRef = $state<HTMLDivElement | null>(null);
   let inputRef = $state<HTMLInputElement | null>(null);
   let panelRef = $state<HTMLUListElement | null>(null);
-  let plusBtnRef = $state<HTMLButtonElement | null>(null);
-  let plusRef = $state<HTMLDivElement | null>(null);
+  let triggerRef = $state<HTMLButtonElement | null>(null);
+  let menuRef = $state<HTMLDivElement | null>(null);
 
-  /* Results screen: the bar is always open, the arrow means "back",
-     validation colours are OFF — green/red belong to the typing stage only. */
   let isResults = $derived(appState.layout === "results");
+
+  /* Phone keeps the "+" catch-all menu. Desktop carries the language chip
+     (active value only) and the shuffle button inside the bar itself. */
+  let coarse = $state(matchMedia("(max-width: 767px)").matches);
+  $effect(() => {
+    const mq = matchMedia("(max-width: 767px)");
+    const on = () => (coarse = mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  });
 
   let expanded = $state(appState.layout === "results");
   let showDropdown = $state(false);
@@ -36,10 +45,9 @@
   let panelTop = $state(0);
   let panelWidth = $state(0);
   let panelHeight = $state(240);
-  let plusLeft = $state(0);
-  let plusTop = $state(0);
+  let menuLeft = $state(0);
+  let menuTop = $state(0);
 
-  /* Command button: W leads, H lands later, P is the press squash. */
   const W = S(180, SPRING.open[0], SPRING.open[1]);
   const H = S(48, SPRING.height[0], SPRING.height[1]);
   const P = S(1, SPRING.press[0], SPRING.press[1]);
@@ -50,6 +58,8 @@
   let inited = false;
 
   const anim = run([W, H, P], paint);
+
+  const activeLang = $derived(FOCUS.find((f) => f.value === appState.langFocus)?.label ?? "RU");
 
   function paint() {
     const el = barRef;
@@ -65,21 +75,34 @@
     if (magRef) magRef.style.transform = `scale(${P.x})`;
   }
 
+  /* offsetWidth / offsetHeight, NOT getBoundingClientRect: the block enters
+     with a scale(0.96) animation, and a transformed rect made the bar 4%
+     narrower than the cards below it — permanently, because the spring target
+     was measured once. Layout size ignores transforms. */
   function measure() {
     const shell = shellRef;
     if (!shell) return;
-    const r = shell.getBoundingClientRect();
-    openW = Math.max(160, r.width);
-    openH = r.height;
+    openW = Math.max(160, shell.offsetWidth);
+    openH = shell.offsetHeight || 64;
     if (!expanded && magRef) {
-      const m = magRef.getBoundingClientRect();
-      if (m.width > 0) { collapsedW = m.width; collapsedH = m.height; }
+      const w = magRef.offsetWidth;
+      const h = magRef.offsetHeight;
+      if (w > 0) { collapsedW = w; collapsedH = h; }
     }
+  }
+
+  function retarget() {
+    measure();
+    W.t = expanded ? openW : collapsedW;
+    H.t = expanded ? openH : collapsedH;
+    anim.wake();
   }
 
   $effect(() => {
     if (!shellRef || !barRef || !magRef) return;
     const isOpen = expanded;
+    const isCoarse = coarse;
+    void isCoarse;
     measure();
     if (!inited) {
       inited = true;
@@ -101,13 +124,12 @@
 
   $effect(() => {
     const onResize = () => {
-      measure();
-      W.t = expanded ? openW : collapsedW;
-      H.t = expanded ? openH : collapsedH;
-      anim.wake();
-      if (plusOpen) measurePlus();
+      retarget();
+      if (plusOpen) measureMenu();
     };
     window.addEventListener("resize", onResize);
+    // The label width changes once Roboto arrives — re-measure after that.
+    void document.fonts?.ready.then(onResize);
     return () => { window.removeEventListener("resize", onResize); anim.stop(); };
   });
 
@@ -122,13 +144,15 @@
     { value: "both", label: "RU+EN" }
   ];
 
+  function langName(v: LangFocus): string {
+    return v === "ru" ? tx("Кириллица", "Cyrillic") : v === "en" ? tx("Латиница", "Latin") : tx("Оба языка", "Both languages");
+  }
+
   const CAT_KEY: Record<string, string> = {
     SERIF: "serif", SANS_SERIF: "sans", DISPLAY: "display",
     MONOSPACE: "mono", HANDWRITING: "handwriting"
   };
 
-  /* Both floating layers live in <body>: the bar clips its content, and no
-     ancestor may become a backdrop root and kill the blur. */
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return { destroy() { node.remove(); } };
@@ -154,13 +178,13 @@
     panelHeight = Math.max(96, Math.round(limit - top));
   }
 
-  const PLUS_W = 236;
-  function measurePlus() {
-    const b = plusBtnRef;
+  function measureMenu() {
+    const b = triggerRef;
     if (!b) return;
+    const w = coarse ? 236 : 176;
     const r = b.getBoundingClientRect();
-    plusLeft = Math.round(Math.max(12, Math.min(r.right - PLUS_W, window.innerWidth - PLUS_W - 12)));
-    plusTop = Math.round(r.bottom + 8);
+    menuLeft = Math.round(Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12)));
+    menuTop = Math.round(r.bottom + 8);
   }
 
   $effect(() => {
@@ -182,13 +206,12 @@
 
   $effect(() => {
     if (!plusOpen) return;
-    measurePlus();
-    const update = () => measurePlus();
+    measureMenu();
+    const update = () => measureMenu();
     window.addEventListener("scroll", update, true);
     return () => window.removeEventListener("scroll", update, true);
   });
 
-  // Outside tap closes the floating layers, then folds an empty field back.
   $effect(() => {
     if (!showDropdown && !expanded && !plusOpen) return;
     const onDown = (e: PointerEvent) => {
@@ -196,8 +219,8 @@
       if (!target) return;
       const inRoot = rootRef?.contains(target);
       const inPanel = panelRef?.contains(target);
-      const inPlus = plusRef?.contains(target);
-      if (inPlus) return;
+      const inMenu = menuRef?.contains(target);
+      if (inMenu) return;
       if (plusOpen && !inRoot) plusOpen = false;
       if (inRoot || inPanel) return;
       showDropdown = false;
@@ -249,17 +272,8 @@
       else submitAttempt();
       showDropdown = false;
     } else if (e.key === "Escape") {
-      if (plusOpen) {
-        plusOpen = false;
-        e.stopPropagation();
-        return;
-      }
-      if (showDropdown) {
-        showDropdown = false;
-        e.stopPropagation();
-        return;
-      }
-      // On the results screen Esc keeps its global meaning (back to landing).
+      if (plusOpen) { plusOpen = false; e.stopPropagation(); return; }
+      if (showDropdown) { showDropdown = false; e.stopPropagation(); return; }
       if (isResults) return;
       e.stopPropagation();
       collapse();
@@ -296,12 +310,17 @@
     collapse();
   }
 
-  function togglePlus() {
+  function toggleMenu() {
     plusOpen = !plusOpen;
     if (plusOpen) {
       showDropdown = false;
-      measurePlus();
+      measureMenu();
     }
+  }
+
+  function chooseLang(v: LangFocus) {
+    setLangFocus(v);
+    plusOpen = false;
   }
 
   function runRandom() {
@@ -365,7 +384,6 @@
       </button>
     </div>
 
-    <!-- Validation outline lives ONLY on the typing stage (landing). -->
     <div
       id="skalix-search-bar"
       class="search-main"
@@ -397,7 +415,7 @@
           onkeydown={onKeydown}
           onblur={(e) => {
             const to = e.relatedTarget as Node | null;
-            if (to && (rootRef?.contains(to) || plusRef?.contains(to))) return;
+            if (to && (rootRef?.contains(to) || menuRef?.contains(to))) return;
             blurTimer = window.setTimeout(() => {
               showDropdown = false;
               if (!isResults && !appState.query.trim() && !plusOpen) collapse();
@@ -417,16 +435,38 @@
         {#if !isResults && appState.validation === "typing"}
           <span class="search-state"><Icon name="loader" size={16} /></span>
         {/if}
-        <button
-          bind:this={plusBtnRef}
-          class="plus-btn"
-          class:open={plusOpen}
-          onclick={togglePlus}
-          tabindex={expanded ? 0 : -1}
-          aria-haspopup="menu"
-          aria-expanded={plusOpen}
-          aria-label={tx("Настройки подбора", "Matching options")}
-        ><Icon name="plus" size={20} /></button>
+
+        {#if coarse}
+          <button
+            bind:this={triggerRef}
+            class="plus-btn"
+            class:open={plusOpen}
+            onclick={toggleMenu}
+            tabindex={expanded ? 0 : -1}
+            aria-haspopup="menu"
+            aria-expanded={plusOpen}
+            aria-label={tx("Настройки подбора", "Matching options")}
+          ><Icon name="plus" size={20} /></button>
+        {:else}
+          <button
+            bind:this={triggerRef}
+            class="lang-chip"
+            class:open={plusOpen}
+            onclick={toggleMenu}
+            tabindex={expanded ? 0 : -1}
+            aria-haspopup="menu"
+            aria-expanded={plusOpen}
+            aria-label="{t('a11y.focus')}: {activeLang}"
+          >{activeLang}</button>
+          <button
+            class="bar-random"
+            onclick={runRandom}
+            tabindex={expanded ? 0 : -1}
+            disabled={appState.catalogStatus !== "ready"}
+            aria-label={t("a11y.random")}
+            use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
+          ><Icon name="shuffle" size={18} /></button>
+        {/if}
       </div>
     </div>
   </div>
@@ -464,35 +504,46 @@
 
 <div class="suggest-host">
   <div
-    bind:this={plusRef}
+    bind:this={menuRef}
     use:portal
     class="plus-menu glass-strong"
     class:open={plusOpen}
+    class:compact={!coarse}
     role="menu"
     aria-hidden={!plusOpen}
     aria-label={tx("Настройки подбора", "Matching options")}
-    style="left: {plusLeft}px; top: {plusTop}px"
+    style="left: {menuLeft}px; top: {menuTop}px"
   >
     {#if plusOpen}
-      <span class="plus-menu__label">{tx("Язык подбора", "Matching language")}</span>
-      <div class="segmented" role="group" aria-label={t("a11y.focus")}>
-        {#each FOCUS as f (f.value)}
-          <button
-            class:active={appState.langFocus === f.value}
-            onclick={() => setLangFocus(f.value)}
-            aria-pressed={appState.langFocus === f.value}
-          >{f.label}</button>
+      {#if coarse}
+        <span class="plus-menu__label">{tx("Язык подбора", "Matching language")}</span>
+        <div class="segmented" role="group" aria-label={t("a11y.focus")}>
+          {#each FOCUS as f (f.value)}
+            <button
+              class:active={appState.langFocus === f.value}
+              onclick={() => chooseLang(f.value)}
+              aria-pressed={appState.langFocus === f.value}
+            >{f.label}</button>
+          {/each}
+        </div>
+        <button
+          class="plus-menu__item"
+          role="menuitem"
+          onclick={runRandom}
+          disabled={appState.catalogStatus !== "ready"}
+        >
+          <Icon name="shuffle" size={16} />
+          <span>{t("search.random")}</span>
+        </button>
+      {:else}
+        <span class="plus-menu__label">{tx("Язык подбора", "Matching language")}</span>
+        {#each FOCUS.filter((f) => f.value !== appState.langFocus) as f (f.value)}
+          <button class="lang-item" role="menuitemradio" aria-checked="false" onclick={() => chooseLang(f.value)}>
+            <span class="lang-item__tag">{f.label}</span>
+            <span class="lang-item__name">{langName(f.value)}</span>
+          </button>
         {/each}
-      </div>
-      <button
-        class="plus-menu__item"
-        role="menuitem"
-        onclick={runRandom}
-        disabled={appState.catalogStatus !== "ready"}
-      >
-        <Icon name="shuffle" size={16} />
-        <span>{t("search.random")}</span>
-      </button>
+      {/if}
     {/if}
   </div>
 </div>
@@ -500,7 +551,7 @@
 <style>
   .search-wrapper {
     position: relative;
-    width: min(820px, 100%);
+    width: 100%;
     margin: 0 auto;
   }
   .search-shell {
@@ -625,7 +676,8 @@
       filter var(--ms-swap) var(--ms-swap-ease) 60ms;
   }
   .back-btn,
-  .plus-btn {
+  .plus-btn,
+  .bar-random {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -642,11 +694,30 @@
       color var(--t-fast) var(--ease-out),
       transform var(--t-fast) var(--ease-out);
   }
-  .back-btn:hover, .plus-btn:hover { background: var(--field); color: var(--iris); }
-  .back-btn:active, .plus-btn:active { transform: scale(0.94); }
+  .back-btn:hover, .plus-btn:hover, .bar-random:hover:not(:disabled) { background: var(--field); color: var(--iris); }
+  .back-btn:active, .plus-btn:active, .bar-random:active:not(:disabled) { transform: scale(0.94); }
+  .bar-random:disabled { opacity: 0.45; cursor: not-allowed; }
   .plus-btn.open { background: var(--field); color: var(--iris); }
   .plus-btn :global(.icon) { transition: transform var(--t-fast) var(--ease-out); }
   .plus-btn.open :global(.icon) { transform: rotate(45deg); }
+  /* Desktop: only the ACTIVE language is shown; clicking it offers the others. */
+  .lang-chip {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 700 10px/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition:
+      background var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      border-color var(--t-fast) var(--ease-out);
+  }
+  .lang-chip:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
+  .lang-chip.open { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .bar-inner input {
     flex: 1;
     min-width: 0;
@@ -732,7 +803,6 @@
     flex-shrink: 0;
   }
 
-  /* "+" menu: language focus + random, teleported next to the bar. */
   .plus-menu {
     position: fixed;
     z-index: 56;
@@ -753,6 +823,7 @@
       transform 260ms var(--ms-dock-ease),
       visibility 0s linear 260ms;
   }
+  .plus-menu.compact { width: 176px; padding: 8px; gap: 4px; }
   .plus-menu.open {
     opacity: 1;
     visibility: visible;
@@ -769,6 +840,7 @@
     text-transform: uppercase;
     color: var(--muted);
   }
+  .plus-menu.compact .plus-menu__label { padding: 4px 6px 2px; }
   .segmented {
     display: flex;
     gap: 2px;
@@ -811,6 +883,33 @@
     color: var(--iris);
   }
   .plus-menu__item:disabled { opacity: 0.45; cursor: not-allowed; }
+  .lang-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .lang-item:hover { background: color-mix(in srgb, var(--iris) 12%, transparent); color: var(--iris); }
+  .lang-item__tag {
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding: 4px 6px;
+    border-radius: var(--r-pill);
+    background: var(--field);
+    border: 1px solid var(--line);
+    font: 700 9px/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+  .lang-item__name { font: 400 12px/1.2 var(--font-ui); }
 
   @media (pointer: coarse), (max-width: 767px) {
     .search-suggest {
@@ -828,7 +927,7 @@
     .search-shell { height: 58px; }
     .bar-inner { padding: 0 8px; gap: 6px; }
     .bar-inner input { font-size: 17px; }
-    .back-btn, .plus-btn { width: 34px; height: 34px; }
+    .back-btn, .plus-btn, .bar-random { width: 34px; height: 34px; }
     .action-icon { width: 44px; height: 44px; }
     .action-search { width: 44px; padding: 0; }
     .action-label { display: none; }

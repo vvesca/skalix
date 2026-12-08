@@ -18,12 +18,14 @@
   const L = (ru: string, en: string) => (localeState.current === "ru" ? ru : en);
   let resultMode = $derived(picker.searched);
 
-  /* OPENING — compositor only.
-     The old version sprang width/height, which re-laid out the whole dialog
-     (6 categories, ~200 chips) and re-blurred its backdrop every frame: on a
-     phone that ran at a handful of fps. Now the dialog keeps its final size
-     and only travels + scales on the GPU, and the glass blur is switched off
-     for the duration of the entrance (`.entering`) and restored at the end. */
+  /* OPENING — the glass never changes colour.
+     The previous version swapped the panel to a solid tint while it flew in,
+     which flashed a flat #171719 rectangle before the real glass appeared.
+     Now the surface keeps its own background AND its backdrop-filter for the
+     whole animation:
+       • phone   → opacity only. The panel does not move, so the blurred
+                   backdrop is rasterised once and just composited — cheap.
+       • desktop → the morph (translate + scale) on the GPU. */
   $effect(() => {
     if (!picker.open || !dialog) return;
     const el = dialog;
@@ -35,14 +37,19 @@
     const dx = o ? o.x + o.w / 2 - (r.left + r.width / 2) : 0;
     const dy = o ? o.y + o.h / 2 - (r.top + r.height / 2) : 12;
 
+    const frames: Keyframe[] = coarse
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [
+          { opacity: 0, transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scale})` },
+          { opacity: 1, transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)" }
+        ];
+
     entering = true;
-    const a = el.animate(
-      [
-        { opacity: 0, transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scale})` },
-        { opacity: 1, transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)" }
-      ],
-      { duration: coarse ? 240 : 420, easing: DOCK_EASE, fill: "backwards" }
-    );
+    const a = el.animate(frames, {
+      duration: coarse ? 220 : 420,
+      easing: DOCK_EASE,
+      fill: "backwards"
+    });
     a.finished.then(() => { entering = false; }).catch(() => { entering = false; });
     return () => { a.cancel(); entering = false; };
   });
@@ -348,14 +355,8 @@
     overflow: hidden;
     box-shadow: var(--shadow-ambient);
   }
-  /* While the window flies in, the glass is a plain solid: a moving
-     backdrop-filter is the single most expensive thing on a phone GPU. */
-  .picker.entering {
-    background: var(--glass-strong-solid);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    will-change: transform, opacity;
-  }
+  /* Only a compositor hint — the surface, tint and blur stay untouched. */
+  .picker.entering { will-change: opacity, transform; }
   .picker__top {
     display: flex;
     align-items: center;
@@ -408,7 +409,6 @@
   .run-btn.busy .run-icon { animation: run-spin 900ms var(--ease-inout) infinite; }
   @keyframes run-spin { to { transform: rotate(180deg); } }
 
-  /* BLOCK flow, not flex: flex children shrink and clip their own content. */
   .picker__scroll {
     flex: 1 1 auto;
     min-height: 0;

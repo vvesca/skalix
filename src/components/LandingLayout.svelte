@@ -4,24 +4,35 @@
   import { appState, commitQuery, loadCatalog } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
 
-  /* Five chips out of a fixed, always-available pool. Shuffled once per visit
-     to the landing page — the row never reshuffles while you look at it. */
+  /* Fixed pool, shuffled ONCE per visit. Desktop shows the first 9, phone the
+     first 5 — resizing never reshuffles the row, it only changes the count. */
   const POOL = [
     "Alegreya", "Vollkorn", "IBM Plex Sans", "Lora", "Spectral",
     "Roboto", "Montserrat", "Rubik", "Oswald", "PT Sans",
     "Open Sans", "Merriweather", "Noto Sans"
   ];
 
-  function pickFive(): string[] {
+  function shuffled(): string[] {
     const a = [...POOL];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
-    return a.slice(0, 5);
+    return a;
   }
 
-  const examples = pickFive();
+  const order = shuffled();
+
+  let coarse = $state(matchMedia("(max-width: 767px)").matches);
+  $effect(() => {
+    const mq = matchMedia("(max-width: 767px)");
+    const on = () => (coarse = mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  });
+
+  const examples = $derived(order.slice(0, coarse ? 5 : 9));
 </script>
 
 <section class="landing">
@@ -30,8 +41,8 @@
   </h1>
   <p class="landing__hint rise" style="animation-delay: 140ms">
     {tx(
-      "Сервис собирает шрифтовую систему для ru-en макетов, акцент, подзаголовок и основной текст. Комбинацию можно подобрать к заданному шрифту или взять случайную, сузить фильтрами по роли, сценарию, тону и контрасту, сравнить варианты по метрикам и разнице x-height, сохранить и выгрузить в CSS, PNG, чек-лист или Markdown. Есть API для ваших агентов.",
-      "The service builds a type system for RU–EN layouts: accent, subheading and body text. Match a combination to a font you pick or take a random one, narrow it down by role, scenario, tone and contrast, compare candidates by metrics and x-height difference, save them and export to CSS, PNG, checklist or Markdown. There is an API for your agents."
+      "Сервис собирает шрифтовую систему для ru-en макетов. Акцент, подзаголовок, основной текст. Подбор комбинаций к заданному шрифту или случайный, с фильтрами по роли, сценарию, тону, контрасту. Сравнение по метрикам и x-height. Есть API для подключения агентов.",
+      "The service builds a type system for RU–EN layouts. Accent, subheading, body text. Match combinations to a font you pick or take a random one, with filters for role, scenario, tone and contrast. Comparison by metrics and x-height. There is an API for connecting agents."
     )}
   </p>
   <div class="rise search-rise" style="animation-delay: 220ms; width: 100%; display: flex; justify-content: center;">
@@ -39,15 +50,13 @@
   </div>
   <div class="landing__examples rise" style="animation-delay: 300ms">
     <span class="examples-label">{t("landing.examples")}</span>
-    <div class="examples-grid">
-      {#each examples as name (name)}
-        <button
-          class="example-chip"
-          disabled={appState.catalogStatus !== "ready"}
-          onclick={() => commitQuery(name)}
-        >{name}</button>
-      {/each}
-    </div>
+    {#each examples as name (name)}
+      <button
+        class="example-chip"
+        disabled={appState.catalogStatus !== "ready"}
+        onclick={() => commitQuery(name)}
+      >{name}</button>
+    {/each}
   </div>
   <div class="landing__meta rise" style="animation-delay: 360ms">
     {#if appState.catalogStatus === "loading"}
@@ -78,7 +87,7 @@
     to { opacity: 1; transform: none; }
   }
   /* Keep the search above the "Try:" block so the menus are never covered. */
-  .search-rise { position: relative; z-index: 30; }
+  .search-rise { position: relative; z-index: 30; width: min(820px, 100%); }
   .landing__heading {
     font-family: var(--font-display);
     font-size: clamp(28px, 5vw, 46px);
@@ -96,28 +105,28 @@
     line-height: 1.65;
     color: var(--muted);
     margin: 0;
-    max-width: 640px;
+    max-width: 620px;
     text-wrap: pretty;
   }
+  /* One centred flow: the label sits on the same line as the first chips,
+     every chip hugs its own text — no empty space inside the pill. */
   .landing__examples {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    width: 100%;
-    max-width: 720px;
-  }
-  .examples-label { font: 400 12px/1 var(--font-ui); color: var(--muted); }
-  /* Desktop / tablet: five chips in ONE row. */
-  .examples-grid {
-    display: grid;
-    grid-template-columns: repeat(5, auto);
     gap: 8px;
-    justify-content: center;
+    width: 100%;
+    max-width: 780px;
+  }
+  .examples-label {
+    font: 400 12px/1 var(--font-ui);
+    color: var(--muted);
+    flex: 0 0 auto;
   }
   .example-chip {
-    padding: 8px 14px;
+    flex: 0 0 auto;
+    padding: 6px 10px;
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
     background: var(--glass);
@@ -156,17 +165,12 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  /* Phone: 3 + 2 = never more than two rows. */
   @media (max-width: 767px) {
     .landing { gap: 18px; padding: 96px 16px 10vh; }
-    .landing__examples { flex-direction: column; gap: 8px; }
-    .examples-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      width: 100%;
-    }
-    .example-chip { padding: 8px 8px; font-size: 11px; }
+    .landing__examples { gap: 6px; }
+    .example-chip { padding: 6px 9px; font-size: 11px; }
   }
   @media (max-width: 360px) {
-    .example-chip { padding: 7px 6px; font-size: 10px; }
+    .example-chip { padding: 5px 7px; font-size: 10px; }
   }
 </style>

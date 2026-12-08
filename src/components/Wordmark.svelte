@@ -19,10 +19,9 @@
      used to break the symmetry of the word itself:
        1. letter-spacing adds a trailing gap AFTER the last glyph, so the text
           box is wider on the right and the visible word sat left of centre;
-       2. Roboto's caps sit ~0.014em above the centre of the em box, so the word
-          looked a hair higher than the 36px icons.
-     Both are compensated in the padding below — the word is now optically
-     centred between the icons, horizontally and vertically. */
+       2. Roboto's caps sit ~0.014em above the centre of the em box.
+     Both are compensated in the padding below. On phones the word is nudged
+     one extra pixel down, as requested. */
   .wordmark {
     background: transparent;
     border: none;
@@ -46,8 +45,8 @@
       font-size: 26px;
       letter-spacing: 0.12em;
       padding-right: calc(10px - 0.12em);
-      padding-top: calc(6px + 0.014em);
-      padding-bottom: calc(6px - 0.014em);
+      padding-top: calc(7px + 0.014em);
+      padding-bottom: calc(5px - 0.014em);
     }
   }
   @media (max-width: 360px) {
@@ -56,6 +55,8 @@
       letter-spacing: 0.1em;
       padding-left: 6px;
       padding-right: calc(6px - 0.1em);
+      padding-top: calc(7px + 0.014em);
+      padding-bottom: calc(5px - 0.014em);
     }
   }
 </style>
