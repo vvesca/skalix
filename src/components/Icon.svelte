@@ -6,6 +6,10 @@
     class: className = ""
   }: { name: string; size?: number; filled?: boolean; class?: string } = $props();
 
+  /* Geometry note: every glyph must stay inside the 24×24 box WITH its 1.75
+     stroke (±0.875). The old "refresh" arc resolved to a circle centred at
+     (14.6, 15.3) r9 — it hung low-right and its bottom was cut off by the
+     viewBox. The paths below are centred on (12, 12) and span 3…21. */
   const paths: Record<string, string> = {
     sun: '<circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/>',
     moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
@@ -18,7 +22,7 @@
     x: '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
     loader: '<path d="M21 12a9 9 0 1 1-9-9"/>',
     dice: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.3" cy="8.3" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.7" cy="8.3" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.3" cy="15.7" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.7" cy="15.7" r="1.4" fill="currentColor" stroke="none"/>',
-    refresh: '<polyline points="21 3 21 9 15 9"/><path d="M21 9a9 9 0 1 0 2.6 6.4"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
     bookmark: '<path d="M19 21l-7-4.5L5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     "chevron-down": '<polyline points="6 9 12 15 18 9"/>',
@@ -55,7 +59,7 @@
 </svg>
 
 <style>
-  .icon { display: block; flex-shrink: 0; }
+  .icon { display: block; flex-shrink: 0; overflow: visible; }
   .spin { animation: icon-spin 0.9s linear infinite; }
   @keyframes icon-spin { to { transform: rotate(360deg); } }
 </style>

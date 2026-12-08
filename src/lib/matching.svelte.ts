@@ -1,17 +1,14 @@
 /**
  * Results engine for the "stacks for this font" screen.
  *
- * Owns the pool, the visible slice and the rotation seed, so every control in
- * the toolbar (role / scenario / tone / contrast / refresh / show more / reset)
- * has a real, visible effect. The screen reads from here instead of relying on
- * a pool that was computed once and never re-gated.
+ * ORDER IS THE CONTRACT: the pool is always sorted best → worst by the very
+ * score the card prints. Refresh (I12) never touches a score — it only reshuffles
+ * TIES, so a weaker pair can never climb above a stronger one.
  *
- * Guarantees:
  *  - role "text" swaps the sides of the pair (the locked font becomes body);
  *  - a tier plan always exists (core plan first, audited adaptation fallback);
  *  - tone / contrast are strict gates, but if they would empty the pool they
- *    are relaxed and the UI says so — never a dead end;
- *  - refresh rotates the suggestions while keeping the locked font (I12).
+ *    are relaxed and the UI says so — never a dead end.
  */
 
 import type {
@@ -132,10 +129,7 @@ function safeCss(accent: FontCard, body: FontCard, plan: TierPlan) {
 
 /* ---------------- pool ---------------- */
 
-interface Gates {
-  tone: boolean;
-  contrast: boolean;
-}
+interface Gates { tone: boolean; contrast: boolean }
 
 function buildPool(
   locked: FontCard,
@@ -147,7 +141,7 @@ function buildPool(
   gates: Gates,
   seed: number
 ): Match[] {
-  const out: Match[] = [];
+  const scored: { m: Match; tie: number }[] = [];
   const rnd = mulberry32(hashSeed(`skalix-${locked.slug}-${role}-${scenario}-${seed}`));
   const catalog = appState.catalog;
 
@@ -159,7 +153,6 @@ function buildPool(
 
     if (body.flags?.capsOnly) continue;
     if (!body.weights.includes(400)) continue;
-    if (accent.category === body.category && accent.slug !== body.slug && role === "text" && contrast === "contrasty") continue;
 
     let ok = true;
     try {
@@ -193,11 +186,7 @@ function buildPool(
       const entry = findCurated(appState.curated, accent.slug, body.slug);
       if (entry) {
         const hyd = hydrateCuratedPlan(entry, accent, body);
-        if (hyd) {
-          plan = hyd.plan;
-          curated = true;
-          adaptation = hyd.adapted;
-        }
+        if (hyd) { plan = hyd.plan; curated = true; adaptation = hyd.adapted; }
       }
     } catch {
       /* curated table is optional */
@@ -215,9 +204,6 @@ function buildPool(
     }
     if (!Number.isFinite(sc)) sc = heuristic(accent, body, cc, tone);
     if (curated) sc = Math.max(sc, CURATED_OVERRIDE_SCORE);
-
-    // Rotation: the locked font stays, the suggestions breathe (I12).
-    if (seed > 0) sc += rnd() * 7 - 3.5;
     sc = Math.max(0, Math.min(100, Math.round(sc)));
     if (sc < FAIR_MIN) continue;
 
@@ -228,28 +214,37 @@ function buildPool(
       notes = [];
     }
 
-    out.push({
-      rank: 0,
-      font: body.name,
-      slug: body.slug,
-      score: sc,
-      tier: sc >= PERFECT_MIN ? "perfect" : "fair",
-      label_ru: sc >= PERFECT_MIN ? "Идеально" : "Средне",
-      label_en: sc >= PERFECT_MIN ? "Perfect" : "Fair",
-      curated,
-      adaptation,
-      reasons_ru: safeReasons(plan, "ru", focus, notes),
-      reasons_en: safeReasons(plan, "en", focus, notes),
-      coverage: body.coverage,
-      quality: body.quality,
-      tier_plan: plan,
-      css: safeCss(accent, body, plan)
+    scored.push({
+      tie: rnd(),
+      m: {
+        rank: 0,
+        font: body.name,
+        slug: body.slug,
+        score: sc,
+        tier: sc >= PERFECT_MIN ? "perfect" : "fair",
+        label_ru: sc >= PERFECT_MIN ? "Идеально" : "Средне",
+        label_en: sc >= PERFECT_MIN ? "Perfect" : "Fair",
+        curated,
+        adaptation,
+        reasons_ru: safeReasons(plan, "ru", focus, notes),
+        reasons_en: safeReasons(plan, "en", focus, notes),
+        coverage: body.coverage,
+        quality: body.quality,
+        tier_plan: plan,
+        css: safeCss(accent, body, plan)
+      }
     });
   }
 
-  out.sort((a, b) => b.score - a.score || a.font.localeCompare(b.font));
-  out.forEach((m, i) => (m.rank = i + 1));
-  return out;
+  /* BEST FIRST, always. Rotation only decides who wins a tie. */
+  scored.sort(
+    (a, b) =>
+      b.m.score - a.m.score ||
+      (b.m.curated ? 1 : 0) - (a.m.curated ? 1 : 0) ||
+      b.tie - a.tie ||
+      a.m.font.localeCompare(b.m.font)
+  );
+  return scored.map((s, i) => { s.m.rank = i + 1; return s.m; });
 }
 
 /* ---------------- public API ---------------- */

@@ -1,74 +1,121 @@
 /**
- * ONE motion language for the whole app: fade + settle (opacity / transform).
+ * MOTION — one language for the whole app.
+ * Port of the DesignBookmark motion core (Command button + Rubber Dock, MIT):
+ * a tiny spring engine, one shared rAF loop with 4 substeps, and the swap
+ * timings used by every expanding surface.
  *
- * Deliberately NO `filter: blur()` anywhere in motion:
- *  - a filter forces a full re-rasterisation of the subtree every frame, which
- *    is what made entrances stutter on phones;
- *  - a filter (even blur(0)) turns the element into a BACKDROP ROOT and kills
- *    every glass blur inside it;
- *  - a Web-Animations effect attached from an `animationstart` listener lands
- *    one frame late, which read as a "flash of blur" after the page appeared.
- *
- * Everything here runs on the compositor, starts before the first paint and
- * uses `fill: "backwards"`, so no side effect survives the finished animation.
+ * Rules kept from 1.11.2:
+ *  - springs write DOM styles directly, never Svelte state (no re-render/frame);
+ *  - `filter` is only ever applied to CONTENT wrappers, never to a glass
+ *    surface: a filter turns the element into a BACKDROP ROOT and kills its
+ *    own backdrop-filter;
+ *  - the loop stops itself when every spring has settled;
+ *  - prefers-reduced-motion snaps to the target instead of animating.
  */
 
 export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-export const DUR = { fast: 200, med: 340, slow: 460 } as const;
+export const SWAP_EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
+export const DOCK_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-export interface Origin { x: number; y: number; w: number; h: number }
+/** Content swap: 180ms, the incoming layer waits 60ms. */
+export const DUR = { swap: 180, swapDelay: 60, fade: 400, move: 700, stagger: 45, base: 70 } as const;
 
-export function prefersReduced(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** "stiffness damping" pairs, same numbers as the reference tokens. */
+export const SPRING = {
+  press: [520, 34],
+  open: [300, 28],
+  width: [340, 21],
+  height: [230, 21],
+  close: [420, 30],
+  settle: [280, 22],
+  soft: [260, 24],
+  pop: [520, 16]
+} as const;
+
+export interface Spring { x: number; v: number; t: number; k: number; c: number }
+
+export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+export function reduced(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Shared entrance: rises a few pixels and resolves into place. */
-export function settleIn(
-  node: HTMLElement,
-  opts: { from?: number; duration?: number; delay?: number } = {}
-): void {
-  if (!node || prefersReduced()) return;
-  const dy = opts.from ?? 10;
-  try {
-    node.animate(
-      [
-        { opacity: 0, transform: `translateY(${dy}px)` },
-        { opacity: 1, transform: "none" }
-      ],
-      {
-        duration: opts.duration ?? DUR.slow,
-        delay: opts.delay ?? 0,
-        easing: EASE,
-        fill: "backwards"
-      }
-    );
-  } catch {
-    /* node detached mid-flight — motion is decorative, never blocking */
-  }
+export function S(x: number, k = 400, c = 30): Spring {
+  return { x, v: 0, t: x, k, c };
+}
+
+export function tune(s: Spring, k: number, c: number): void {
+  s.k = k;
+  s.c = reduced() ? 2 * Math.sqrt(k) : c;
+}
+
+export function step(s: Spring, dt: number): void {
+  const a = -s.k * (s.x - s.t) - s.c * s.v;
+  s.v += a * dt;
+  s.x += s.v * dt;
+}
+
+interface Comp { frame(dt: number): void; render(): void; idle(): boolean }
+
+const comps = new Set<Comp>();
+let raf = 0;
+let last = 0;
+
+function tick(now: number) {
+  const dt = Math.min((now - last) / 1000, 1 / 30);
+  last = now;
+  const sub = 4;
+  for (let i = 0; i < sub; i++) comps.forEach((c) => c.frame(dt / sub));
+  comps.forEach((c) => c.render());
+  comps.forEach((c) => { if (c.idle()) comps.delete(c); });
+  raf = comps.size ? requestAnimationFrame(tick) : 0;
+}
+
+function add(c: Comp) {
+  comps.add(c);
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
 }
 
 /**
- * The row of search buttons becomes the picker window: it grows out of the
- * row's own centre with the same curve as every other entrance.
- * The node is centred with translate(-50%, -50%), so the centring is kept
- * inside both keyframes.
+ * Drive a set of springs and paint them every frame.
+ * `wake()` re-arms the loop after a target change; `stop()` detaches it.
  */
-export function morphIn(node: HTMLElement, origin: Origin | null): void {
-  if (!node || prefersReduced()) return;
-  const r = node.getBoundingClientRect();
-  if (!r.width) return;
-  const scale = origin ? Math.max(0.5, Math.min(1, origin.w / r.width)) : 0.94;
-  const dx = origin ? origin.x + origin.w / 2 - (r.left + r.width / 2) : 0;
-  const dy = origin ? origin.y + origin.h / 2 - (r.top + r.height / 2) : 12;
+export function run(springs: Spring[], render: () => void) {
+  let active = false;
+  const comp: Comp = {
+    frame(dt) { for (const s of springs) step(s, dt); },
+    render,
+    idle() {
+      const done = springs.every((s) => Math.abs(s.x - s.t) < 0.05 && Math.abs(s.v) < 0.05);
+      if (done) {
+        for (const s of springs) { s.x = s.t; s.v = 0; }
+        active = false;
+      }
+      return done;
+    }
+  };
+  return {
+    wake() {
+      if (reduced()) {
+        for (const s of springs) { s.x = s.t; s.v = 0; }
+        render();
+        return;
+      }
+      if (!active) { active = true; add(comp); }
+    },
+    stop() { active = false; comps.delete(comp); }
+  };
+}
+
+/** Shared entrance for one-off blocks: fade + settle, compositor only. */
+export function settleIn(node: HTMLElement, opts: { from?: number; duration?: number; delay?: number } = {}): void {
+  if (!node || reduced()) return;
   try {
     node.animate(
-      [
-        { opacity: 0, transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scale})` },
-        { opacity: 1, transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)" }
-      ],
-      { duration: DUR.slow, easing: EASE, fill: "backwards" }
+      [{ opacity: 0, transform: `translateY(${opts.from ?? 10}px)` }, { opacity: 1, transform: "none" }],
+      { duration: opts.duration ?? DUR.move, delay: opts.delay ?? 0, easing: DOCK_EASE, fill: "backwards" }
     );
   } catch {
-    /* ignore */
+    /* node detached mid-flight — motion is decorative */
   }
 }

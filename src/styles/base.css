@@ -29,23 +29,85 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border-radius: 6px;
 }
 
-/* MOTION CONTRACT
-   Every entrance in Skalix is "fade + settle" on opacity/transform only,
-   with --ease-out. No filter, no width/height/top/left animation: those
-   re-rasterise or re-layout every frame and read as stutter on phones.
-   A finished animation with fill `forwards`/`both` keeps acting like
+/* BLUR SAFETY
+   A finished animation with fill `forwards` / `both` keeps acting like
    `will-change: opacity` and turns the element into a BACKDROP ROOT, which
    silently disables backdrop-filter for it and its subtree (crbug 40877283).
-   All entrances end at their natural state, so `backwards` is visually
-   identical and releases the backdrop root the moment they finish. */
+   Every entrance ends at its natural state, so `backwards` is visually
+   identical and releases the backdrop root the moment it finishes. */
 *,
 *::before,
 *::after {
   animation-fill-mode: backwards !important;
 }
 
-/* Theme crossfade — same language: the old theme settles out, the new one
-   settles in. View-transition pseudo-elements are not matched by `*`. */
+/* ------------------------------------------------------------------ *
+ * MOTION LANGUAGE — DesignBookmark "Command button" + "Rubber Dock" (MIT).
+ * Every screen, card and panel enters the same way: the layer fades and
+ * resolves out of a 5px defocus in 400ms while it travels for 700ms on the
+ * dock curve. Each component keeps its OWN animation-delay, so the existing
+ * stagger (cards 60ms, blocks 40/100/220ms) still ripples in the right order.
+ * Only animation-name / duration / timing are re-skinned here — no runtime
+ * class juggling, so Svelte's own class bindings are never overwritten.
+ * ------------------------------------------------------------------ */
+:root {
+  --ms-swap: 180ms;
+  --ms-swap-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ms-dock-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ms-stagger: 45ms;
+  --ms-base: 70ms;
+}
+
+@keyframes ms-fade {
+  from { opacity: 0; filter: blur(5px); }
+  to { opacity: 1; filter: none; }
+}
+@keyframes ms-fade-soft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ms-move {
+  from { transform: translate3d(0, 12px, 0) scale(0.98); }
+  to { transform: none; }
+}
+
+.rise,
+.results__grid > *,
+.cat,
+.result,
+.empty,
+.more,
+.relaxed {
+  animation-name: ms-fade, ms-move !important;
+  animation-duration: 400ms, 700ms !important;
+  animation-timing-function: ease, var(--ms-dock-ease) !important;
+  animation-fill-mode: backwards !important;
+}
+
+/* Phones: ten cards defocusing at once is a rasterisation storm — keep the
+   travel and the stagger, drop the blur. */
+@media (pointer: coarse) {
+  .rise,
+  .results__grid > *,
+  .cat,
+  .result,
+  .empty,
+  .more,
+  .relaxed {
+    animation-name: ms-fade-soft, ms-move !important;
+  }
+}
+
+/* Refresh control: same box as the selects next to it, so its bottom edge
+   lines up with the fields instead of hanging off the toolbar. */
+.toolbar .refresh-btn {
+  width: 30px !important;
+  height: 30px !important;
+  align-self: flex-end !important;
+}
+
+/* Theme crossfade — same language. View-transition pseudo-elements are not
+   matched by the `*` rule above, so these keep their own fill mode. */
 ::view-transition-old(root) {
   animation: 320ms var(--ease-out) both skalix-vt-out;
 }
@@ -112,7 +174,7 @@ input, select, textarea { font-family: inherit; color: inherit; }
   border: 1px solid var(--line);
   box-shadow: var(--shadow-ambient);
   pointer-events: none;
-  animation: help-tip-fade 220ms var(--ease-out);
+  animation: help-tip-fade var(--ms-swap) var(--ms-swap-ease);
 }
 .help-tip__title { font-weight: 500; margin-bottom: 4px; font-size: 13px; }
 .help-tip__hotkey { margin-top: 6px; opacity: 0.65; font-family: var(--font-mono); font-size: 11px; }
@@ -128,9 +190,18 @@ input, select, textarea { font-family: inherit; color: inherit; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .rise,
+  .results__grid > *,
+  .cat,
+  .result,
+  .empty,
+  .more,
+  .relaxed,
+  .help-tip {
+    animation: none !important;
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
   }
-  .help-tip { animation: none !important; }
 }

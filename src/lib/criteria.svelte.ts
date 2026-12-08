@@ -232,8 +232,19 @@ export interface Traits {
   audited: boolean;
 }
 
+/* Root names are needed for every pair of cards during a run — memoised so a
+   full sweep is O(n) regex work instead of O(n²). */
+const rootCache = new Map<string, string>();
 function rootName(name: string): string {
-  return name.toLowerCase().replace(/\b(condensed|narrow|wide|expanded|extra|semi|display|text|sc)\b/g, "").replace(/\s+/g, " ").trim();
+  const hit = rootCache.get(name);
+  if (hit !== undefined) return hit;
+  const root = name
+    .toLowerCase()
+    .replace(/\b(condensed|narrow|wide|expanded|extra|semi|display|text|sc)\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  rootCache.set(name, root);
+  return root;
 }
 
 export function traitsOf(f: FontCard, catalog: FontCard[]): Traits {
@@ -482,9 +493,11 @@ export const picker = $state<{
   openCat: string | null;
   searched: boolean;
   running: boolean;
+  /** EVERY match, best first. The window shows the top one plus the next 8. */
   candidates: PickResult[];
   result: PickResult | null;
   total: number;
+  showAll: boolean;
 }>({
   open: false,
   origin: null,
@@ -494,7 +507,8 @@ export const picker = $state<{
   running: false,
   candidates: [],
   result: null,
-  total: 0
+  total: 0,
+  showAll: false
 });
 
 export function openPicker(origin: Origin | null = null) {
@@ -513,12 +527,17 @@ export function toggleCategory(id: string) {
   picker.openCat = picker.openCat === id ? null : id;
 }
 
+export function toggleShowAll() {
+  picker.showAll = !picker.showAll;
+}
+
 export function resetCriteria() {
   picker.values = defaultValues();
   picker.searched = false;
   picker.result = null;
   picker.candidates = [];
   picker.total = 0;
+  picker.showAll = false;
 }
 
 export function runPick() {
@@ -536,9 +555,10 @@ export function runPick() {
   }
   out.sort((a, b) => b.score - a.score || (b.font.popularity ?? 0) - (a.font.popularity ?? 0) || a.font.name.localeCompare(b.font.name));
   picker.total = out.length;
-  picker.candidates = out.slice(0, 8);
+  picker.candidates = out;
   picker.result = out[0] ?? null;
   picker.searched = true;
+  picker.showAll = false;
   picker.running = false;
 }
 

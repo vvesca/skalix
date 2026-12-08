@@ -2,34 +2,111 @@
   import fuzzysort from "fuzzysort";
   import type { FontCard, LangFocus } from "$core/types";
   import {
-    appState, setQuery, lockFont, commitQuery, submitAttempt,
+    appState, setQuery, commitQuery, submitAttempt,
     aliasLookup, getFont, randomize, setLangFocus
   } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
   import { picker, openPicker } from "../lib/criteria.svelte";
+  import { S, tune, run, clamp, SPRING } from "../lib/motion";
 
   let rootRef = $state<HTMLDivElement | null>(null);
+  let shellRef = $state<HTMLDivElement | null>(null);
   let actionsRef = $state<HTMLDivElement | null>(null);
+  let magRef = $state<HTMLButtonElement | null>(null);
   let barRef = $state<HTMLDivElement | null>(null);
   let inputRef = $state<HTMLInputElement | null>(null);
   let panelRef = $state<HTMLUListElement | null>(null);
 
-  /* Collapsed = shuffle · magnifier · picker button in ONE row.
-     Expanded = the full search bar with the "back" arrow on the left.
-     Results screen starts expanded so the locked font stays visible. */
   let expanded = $state(appState.layout === "results");
   let showDropdown = $state(false);
   let suggestions = $state<FontCard[]>([]);
   let active = $state(-1);
   let blurTimer: number | undefined;
 
-  /* Fixed geometry of the teleported suggestion panel. */
   let panelLeft = $state(0);
   let panelTop = $state(0);
   let panelWidth = $state(0);
   let panelHeight = $state(240);
+
+  /* ---- Command button: the pill stretches open on springs ---------------
+     W leads, H lands a touch later, P is the press squash. Values are written
+     straight to the DOM — a press never re-renders the component. */
+  const W = S(180, SPRING.open[0], SPRING.open[1]);
+  const H = S(48, SPRING.height[0], SPRING.height[1]);
+  const P = S(1, SPRING.press[0], SPRING.press[1]);
+  let collapsedW = 180;
+  let collapsedH = 48;
+  let openW = 820;
+  let openH = 64;
+  let inited = false;
+
+  const anim = run([W, H, P], paint);
+
+  function paint() {
+    const el = barRef;
+    if (el) {
+      const span = Math.max(1, openW - collapsedW);
+      const open = clamp((W.x - collapsedW) / span, 0, 1);
+      const h = H.x;
+      el.style.width = `${W.x}px`;
+      el.style.height = `${h}px`;
+      el.style.borderRadius = `${(h / 2) * (1 - open) + 20 * open}px`;
+      el.style.transform = `translate(-50%, -50%) scale(${P.x})`;
+    }
+    if (magRef) magRef.style.transform = `scale(${P.x})`;
+  }
+
+  function measure() {
+    const shell = shellRef;
+    if (!shell) return;
+    const r = shell.getBoundingClientRect();
+    openW = r.width;
+    openH = r.height;
+    if (!expanded && magRef) {
+      const m = magRef.getBoundingClientRect();
+      if (m.width > 0) { collapsedW = m.width; collapsedH = m.height; }
+    }
+  }
+
+  $effect(() => {
+    if (!shellRef || !barRef || !magRef) return;
+    const isOpen = expanded;
+    measure();
+    if (!inited) {
+      inited = true;
+      W.x = W.t = isOpen ? openW : collapsedW;
+      H.x = H.t = isOpen ? openH : collapsedH;
+      paint();
+    }
+    if (isOpen) {
+      tune(W, SPRING.open[0], SPRING.open[1]);
+      tune(H, SPRING.height[0], SPRING.height[1]);
+      W.t = openW; H.t = openH;
+    } else {
+      tune(W, SPRING.close[0] * 0.72, SPRING.close[1] * 0.66);
+      tune(H, SPRING.close[0], SPRING.close[1]);
+      W.t = collapsedW; H.t = collapsedH;
+    }
+    anim.wake();
+  });
+
+  $effect(() => {
+    const onResize = () => {
+      measure();
+      W.t = expanded ? openW : collapsedW;
+      H.t = expanded ? openH : collapsedH;
+      anim.wake();
+    };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); anim.stop(); };
+  });
+
+  function press(down: boolean) {
+    P.t = down ? 0.97 : 1;
+    anim.wake();
+  }
 
   const FOCUS: { value: LangFocus; label: string }[] = [
     { value: "ru", label: "RU" },
@@ -42,20 +119,12 @@
     MONOSPACE: "mono", HANDWRITING: "handwriting"
   };
 
-  /* The list is teleported to <body>: no ancestor can become a "backdrop root"
-     (opacity / filter / forwards-filled animation) and silently kill the blur. */
+  /* The list is teleported to <body>: no ancestor can become a backdrop root. */
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
-    return {
-      destroy() {
-        node.remove();
-      }
-    };
+    return { destroy() { node.remove(); } };
   }
 
-  /* Panel geometry: right under the bar, bottom edge EXACTLY at the level of
-     the bottom-left dock. With the soft keyboard open the visual viewport
-     is the harder limit. */
   function measurePanel() {
     const bar = barRef;
     if (!bar) return;
@@ -93,24 +162,22 @@
     };
   });
 
-  // Outside tap closes the list — it is no longer a DOM child of the wrapper.
+  // A click outside folds the field back (Command button behaviour).
   $effect(() => {
-    if (!showDropdown) return;
+    if (!showDropdown && !expanded) return;
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
       if (rootRef?.contains(target)) return;
       if (panelRef?.contains(target)) return;
       showDropdown = false;
+      if (expanded && !appState.query.trim() && appState.layout !== "results") collapse();
     };
     window.addEventListener("pointerdown", onDown, true);
     return () => window.removeEventListener("pointerdown", onDown, true);
   });
 
-  // The criteria window owns the screen: no stray autocomplete behind it.
-  $effect(() => {
-    if (picker.open) showDropdown = false;
-  });
+  $effect(() => { if (picker.open) showDropdown = false; });
 
   function onInput(e: Event) {
     const value = (e.target as HTMLInputElement).value;
@@ -122,7 +189,6 @@
       showDropdown = false;
       return;
     }
-    // WHOLE database: every matching font, no 6-item cap.
     const res = fuzzysort.go(q, appState.catalog, { key: "name" }).map((r) => r.obj);
     const aliasSlug = aliasLookup(q);
     if (aliasSlug) {
@@ -153,11 +219,10 @@
       else submitAttempt();
       showDropdown = false;
     } else if (e.key === "Escape") {
-      if (showDropdown) {
-        // Esc closes the autocomplete first — it must not navigate back.
-        showDropdown = false;
-        e.stopPropagation();
-      }
+      // Esc owns the autocomplete first, then folds the field back.
+      e.stopPropagation();
+      if (showDropdown) showDropdown = false;
+      else collapse();
     }
   }
 
@@ -168,7 +233,6 @@
 
   function expand() {
     expanded = true;
-    // Focus inside the click gesture — the soft keyboard opens on phones.
     inputRef?.focus();
     requestAnimationFrame(() => inputRef?.focus());
   }
@@ -178,6 +242,7 @@
     active = -1;
     inputRef?.blur();
     expanded = false;
+    press(false);
   }
 
   function runRandom() {
@@ -185,8 +250,6 @@
     randomize();
   }
 
-  /* The three buttons become the criteria window: we hand over the row
-     rectangle so the window grows out of exactly this place. */
   function openCriteria() {
     showDropdown = false;
     const r = (actionsRef ?? rootRef)?.getBoundingClientRect();
@@ -197,9 +260,8 @@
 </script>
 
 <div class="search-wrapper" bind:this={rootRef}>
-  <div class="search-shell" class:expanded class:morphed={picker.open}>
-    <!-- COLLAPSED, in order: shuffle · magnifier ("Build stack" on desktop /
-         tablet, pure icon on phones) · criteria picker. -->
+  <div class="search-shell" bind:this={shellRef} class:expanded class:morphed={picker.open}>
+    <!-- COLLAPSED: shuffle · magnifier pill · criteria picker -->
     <div
       class="search-actions"
       bind:this={actionsRef}
@@ -216,8 +278,12 @@
         use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
       ><Icon name="shuffle" size={20} /></button>
       <button
+        bind:this={magRef}
         class="action-icon action-search glass"
         onclick={expand}
+        onpointerdown={() => press(true)}
+        onpointerup={() => press(false)}
+        onpointerleave={() => press(false)}
         tabindex={expanded ? -1 : 0}
         aria-label={t("a11y.search_open")}
         aria-expanded={expanded}
@@ -239,8 +305,8 @@
       </button>
     </div>
 
-    <!-- EXPANDED: one unified panel. Validation is shown by the BORDER colour
-         only: found -> #063930; not found -> #5E1C20. -->
+    <!-- THE PILL: geometry comes from the springs, the content swaps inside.
+         The blur lives on .bar-inner, never on the glass surface itself. -->
     <div
       id="skalix-search-bar"
       class="search-main"
@@ -249,53 +315,60 @@
       bind:this={barRef}
       aria-hidden={!expanded}
     >
-      <button
-        class="back-btn"
-        onclick={collapse}
-        tabindex={expanded ? 0 : -1}
-        aria-label={t("a11y.search_collapse")}
-        aria-expanded={expanded}
-        aria-controls="skalix-search-bar"
-        use:helpTip={{ title: t("tips.search_collapse.title"), body: t("tips.search_collapse.body"), delay: 1500 }}
-      ><Icon name="arrow-left" size={20} /></button>
-      <input
-        bind:this={inputRef}
-        type="text"
-        value={appState.query}
-        tabindex={expanded ? 0 : -1}
-        oninput={onInput}
-        onkeydown={onKeydown}
-        onblur={() => { blurTimer = window.setTimeout(() => (showDropdown = false), 130); }}
-        onfocus={() => { clearTimeout(blurTimer); if (suggestions.length > 0 && appState.query) showDropdown = true; }}
-        placeholder={t("search.placeholder")}
-        autocomplete="off"
-        spellcheck="false"
-        role="combobox"
-        aria-expanded={showDropdown}
-        aria-controls="font-listbox"
-        aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
-        aria-label={t("search.placeholder")}
-        aria-invalid={appState.validation === "invalid"}
-      />
-      {#if appState.validation === "typing"}
-        <span class="search-state"><Icon name="loader" size={16} /></span>
-      {/if}
-      <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
-        {#each FOCUS as f (f.value)}
-          <button
-            class:active={appState.langFocus === f.value}
-            onclick={() => setLangFocus(f.value)}
-            tabindex={expanded ? 0 : -1}
-            aria-pressed={appState.langFocus === f.value}
-          >{f.label}</button>
-        {/each}
+      <div class="bar-inner">
+        <button
+          class="back-btn"
+          onclick={collapse}
+          tabindex={expanded ? 0 : -1}
+          aria-label={t("a11y.search_collapse")}
+          aria-expanded={expanded}
+          aria-controls="skalix-search-bar"
+          use:helpTip={{ title: t("tips.search_collapse.title"), body: t("tips.search_collapse.body"), delay: 1500 }}
+        ><Icon name="arrow-left" size={20} /></button>
+        <input
+          bind:this={inputRef}
+          type="text"
+          value={appState.query}
+          tabindex={expanded ? 0 : -1}
+          oninput={onInput}
+          onkeydown={onKeydown}
+          onblur={(e) => {
+            const to = e.relatedTarget as Node | null;
+            if (to && rootRef?.contains(to)) return;
+            blurTimer = window.setTimeout(() => {
+              showDropdown = false;
+              if (!appState.query.trim() && appState.layout !== "results") collapse();
+            }, 130);
+          }}
+          onfocus={() => { clearTimeout(blurTimer); if (suggestions.length > 0 && appState.query) showDropdown = true; }}
+          placeholder={t("search.placeholder")}
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded={showDropdown}
+          aria-controls="font-listbox"
+          aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
+          aria-label={t("search.placeholder")}
+          aria-invalid={appState.validation === "invalid"}
+        />
+        {#if appState.validation === "typing"}
+          <span class="search-state"><Icon name="loader" size={16} /></span>
+        {/if}
+        <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
+          {#each FOCUS as f (f.value)}
+            <button
+              class:active={appState.langFocus === f.value}
+              onclick={() => setLangFocus(f.value)}
+              tabindex={expanded ? 0 : -1}
+              aria-pressed={appState.langFocus === f.value}
+            >{f.label}</button>
+          {/each}
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Teleport host: stays in the flow (display:contents), the panel itself is
-     moved to <body> so its blur can never be clipped by a backdrop root. -->
 <div class="suggest-host">
   <ul
     bind:this={panelRef}
@@ -332,24 +405,15 @@
     width: min(820px, 100%);
     margin: 0 auto;
   }
-  /* The shell keeps the bar height in BOTH states — nothing jumps around.
-     Only opacity / transform animate: compositor-only, never a re-layout. */
   .search-shell {
     position: relative;
     width: 100%;
     height: 64px;
-    transition:
-      opacity 260ms var(--ease-out),
-      transform 420ms var(--ease-out);
+    transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out);
   }
-  /* The row settles into the criteria window. */
-  .search-shell.morphed {
-    opacity: 0;
-    transform: scale(0.97);
-    pointer-events: none;
-  }
+  .search-shell.morphed { opacity: 0; transform: scale(0.97); pointer-events: none; }
 
-  /* ---------- COLLAPSED: three buttons in one row ---------- */
+  /* ---------- the row of buttons ---------- */
   .search-actions {
     position: absolute;
     inset: 0;
@@ -358,19 +422,22 @@
     justify-content: center;
     gap: 10px;
     transition:
-      opacity 220ms var(--ease-out),
-      transform 380ms var(--ease-out),
+      opacity var(--ms-swap) var(--ms-swap-ease),
+      filter var(--ms-swap) var(--ms-swap-ease),
+      transform 320ms var(--ms-dock-ease),
       visibility 0s;
   }
   .search-shell.expanded .search-actions {
     opacity: 0;
-    transform: scale(0.96);
+    filter: blur(4px);
+    transform: scale(0.97);
     visibility: hidden;
     pointer-events: none;
     transition:
-      opacity 200ms var(--ease-out),
-      transform 380ms var(--ease-out),
-      visibility 0s linear 220ms;
+      opacity var(--ms-swap) var(--ms-swap-ease),
+      filter var(--ms-swap) var(--ms-swap-ease),
+      transform 320ms var(--ms-dock-ease),
+      visibility 0s linear 180ms;
   }
   .action-icon {
     display: flex;
@@ -386,16 +453,14 @@
     transition:
       border-color var(--t-fast) var(--ease-out),
       color var(--t-fast) var(--ease-out),
-      transform var(--t-fast) var(--ease-out);
+      background var(--t-fast) var(--ease-out);
   }
-  /* Desktop / tablet: the magnifier carries a label. Phone: icon only. */
   .action-search { width: auto; padding: 0 20px; }
   .action-label { font: 500 13px/1 var(--font-ui); white-space: nowrap; }
   .action-icon:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--iris) 55%, var(--line));
     color: var(--iris);
   }
-  .action-icon:active:not(:disabled) { transform: scale(0.94); }
   .action-icon:disabled { opacity: 0.45; cursor: not-allowed; }
   .action-submit {
     display: inline-flex;
@@ -420,37 +485,50 @@
   .action-submit:active:not(:disabled) { transform: scale(0.98); }
   .action-submit:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* ---------- EXPANDED ---------- */
+  /* ---------- the pill ---------- */
   .search-main {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 10px;
+    left: 50%;
+    top: 50%;
+    width: 180px;
+    height: 48px;
+    transform: translate(-50%, -50%);
     overflow: hidden;
     background: var(--search-glass);
     backdrop-filter: blur(14px) saturate(1.15);
     -webkit-backdrop-filter: blur(14px) saturate(1.15);
     border: 1px solid var(--line);
-    border-radius: var(--r-lg);
+    border-radius: var(--r-pill);
     opacity: 0;
-    transform: scale(0.97);
     pointer-events: none;
     transition:
-      opacity 240ms var(--ease-out),
-      transform 420ms var(--ease-out),
       border-color var(--t-fast) var(--ease-out),
       box-shadow var(--t-fast) var(--ease-out);
   }
-  .search-shell.expanded .search-main {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
+  .search-shell.expanded .search-main { opacity: 1; pointer-events: auto; }
   .search-main.valid { border-color: #063930; box-shadow: 0 0 0 1px #063930; }
   .search-main.invalid { border-color: #5E1C20; box-shadow: 0 0 0 1px #5E1C20; }
-  /* "back" arrow sits EXACTLY where the old "+" used to be. */
+  /* Content swap: 180ms, incoming waits 60ms — blur is on the CONTENT only. */
+  .bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 0 10px;
+    opacity: 0;
+    filter: blur(4px);
+    transition:
+      opacity var(--ms-swap) var(--ms-swap-ease),
+      filter var(--ms-swap) var(--ms-swap-ease);
+  }
+  .search-shell.expanded .bar-inner {
+    opacity: 1;
+    filter: none;
+    transition:
+      opacity var(--ms-swap) var(--ms-swap-ease) 60ms,
+      filter var(--ms-swap) var(--ms-swap-ease) 60ms;
+  }
   .back-btn {
     display: flex;
     align-items: center;
@@ -470,7 +548,7 @@
   }
   .back-btn:hover { background: var(--field); color: var(--iris); }
   .back-btn:active { transform: scale(0.94); }
-  .search-main input {
+  .bar-inner input {
     flex: 1;
     min-width: 0;
     border: none;
@@ -479,9 +557,9 @@
     color: var(--ink);
     outline: none;
   }
-  .search-main input:focus,
-  .search-main input:focus-visible { outline: none; }
-  .search-main input::placeholder { color: var(--muted); font-weight: 300; }
+  .bar-inner input:focus,
+  .bar-inner input:focus-visible { outline: none; }
+  .bar-inner input::placeholder { color: var(--muted); font-weight: 300; }
   .search-state {
     display: flex;
     align-items: center;
@@ -490,12 +568,7 @@
     color: var(--muted);
     flex-shrink: 0;
   }
-  .focus-group {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
-  }
+  .focus-group { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .focus-group button {
     padding: 6px 9px;
     border: none;
@@ -510,7 +583,7 @@
   .focus-group button:hover { color: var(--ink); }
   .focus-group button.active { background: var(--ink); color: var(--bg); }
 
-  /* ---------- SUGGESTIONS (teleported to <body>) ---------- */
+  /* ---------- suggestions (teleported to <body>) ---------- */
   .suggest-host { display: contents; }
   .search-suggest {
     position: fixed;
@@ -523,7 +596,6 @@
     -webkit-overflow-scrolling: touch;
     border-radius: var(--r-md);
     border: 1px solid var(--line);
-    /* Real matte glass: translucent tint + strong blur, no flat darkening. */
     background: var(--surface);
     backdrop-filter: blur(20px) saturate(1.2);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
@@ -532,10 +604,11 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(-6px);
+    transform: translateY(-6px) scale(0.99);
+    transform-origin: top center;
     transition:
-      opacity 200ms var(--ease-out),
-      transform 280ms var(--ease-out),
+      opacity var(--ms-swap) var(--ms-swap-ease),
+      transform 280ms var(--ms-dock-ease),
       visibility 0s linear 280ms;
   }
   .search-suggest.open {
@@ -544,8 +617,8 @@
     pointer-events: auto;
     transform: none;
     transition:
-      opacity 240ms var(--ease-out),
-      transform 320ms var(--ease-out),
+      opacity var(--ms-swap) var(--ms-swap-ease) 40ms,
+      transform 320ms var(--ms-dock-ease),
       visibility 0s;
   }
   .search-suggest button {
@@ -565,9 +638,7 @@
     transition: background var(--t-fast) var(--ease-out);
   }
   .search-suggest button:hover,
-  .search-suggest button.active {
-    background: color-mix(in srgb, var(--iris) 12%, transparent);
-  }
+  .search-suggest button.active { background: color-mix(in srgb, var(--iris) 12%, transparent); }
   .font-name { min-width: 0; overflow-wrap: anywhere; }
   .font-category {
     font: 500 10px/1 var(--font-mono);
@@ -576,8 +647,6 @@
     color: var(--muted);
     flex-shrink: 0;
   }
-  /* Phone: the list is EXACTLY as tall as the space down to the bottom-left
-     dock — it never covers it and never stops short of it. */
   @media (pointer: coarse), (max-width: 767px) {
     .search-suggest {
       height: var(--suggest-h, 240px);
@@ -592,11 +661,10 @@
   }
   @media (max-width: 767px) {
     .search-shell { height: 58px; }
-    .search-main { padding: 0 8px; gap: 6px; }
-    .search-main input { font-size: 17px; }
+    .bar-inner { padding: 0 8px; gap: 6px; }
+    .bar-inner input { font-size: 17px; }
     .back-btn { width: 34px; height: 34px; }
     .action-icon { width: 44px; height: 44px; }
-    /* Phone: the magnifier stays a pure icon. */
     .action-search { width: 44px; padding: 0; }
     .action-label { display: none; }
     .action-submit { height: 44px; padding: 0 16px; font-size: 12px; }
@@ -605,5 +673,9 @@
   @media (max-width: 360px) {
     .search-actions { gap: 8px; }
     .action-submit { padding: 0 12px; font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search-actions, .bar-inner, .search-suggest { transition: none; }
+    .search-actions, .bar-inner { filter: none; }
   }
 </style>

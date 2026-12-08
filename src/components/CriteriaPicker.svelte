@@ -4,33 +4,72 @@
   import Icon from "./Icon.svelte";
   import { helpTip } from "../actions/helpTip";
   import { ensureFamily } from "../lib/fallback-guard";
-  import { morphIn, settleIn } from "../lib/motion";
+  import { S, tune, run, SPRING } from "../lib/motion";
   import {
     CATEGORIES, picker, closePicker, toggleCategory, resetCriteria, runPick,
-    chooseCandidate, openStackFor, savePicked, downloadPicked, activeCount
+    chooseCandidate, toggleShowAll, openStackFor, savePicked, downloadPicked, activeCount
   } from "../lib/criteria.svelte";
 
   let dialog = $state<HTMLDivElement | null>(null);
   let scrollRef = $state<HTMLDivElement | null>(null);
-  let resultRef = $state<HTMLDivElement | null>(null);
   let fontOk = $state(false);
 
   const L = (ru: string, en: string) => (localeState.current === "ru" ? ru : en);
-
-  /* After a run the categories step aside — the window becomes the result. */
   let resultMode = $derived(picker.searched);
 
-  /* The row of search buttons grows into this window. Same curve as every
-     other entrance in the app; opacity + transform only. */
+  /* Rubber Dock morph: the row of buttons grows into the window.
+     Width leads (340 21), height lands after it (230 21). */
+  const PW = S(320, SPRING.width[0], SPRING.width[1]);
+  const PH = S(60, SPRING.height[0], SPRING.height[1]);
+  let started = false;
+
+  const anim = run([PW, PH], paint);
+
+  function targetSize() {
+    const coarse = matchMedia("(max-width: 767px)").matches;
+    return {
+      w: Math.min(940, window.innerWidth - (coarse ? 16 : 32)),
+      h: Math.min(860, window.innerHeight - (coarse ? 24 : 48))
+    };
+  }
+
+  function paint() {
+    const el = dialog;
+    if (!el) return;
+    const t2 = targetSize();
+    const open = Math.max(0, Math.min(1, (PH.x - 60) / Math.max(1, t2.h - 60)));
+    el.style.width = `${PW.x}px`;
+    el.style.height = `${PH.x}px`;
+    el.style.borderRadius = `${34 - 14 * open}px`;
+  }
+
   $effect(() => {
     if (!picker.open || !dialog) return;
-    morphIn(dialog, picker.origin);
+    const to = targetSize();
+    const o = picker.origin;
+    if (!started) {
+      started = true;
+      PW.x = o ? Math.max(120, o.w) : to.w * 0.9;
+      PH.x = o ? Math.max(48, o.h) : 120;
+      PW.v = 0; PH.v = 0;
+    }
+    tune(PW, SPRING.width[0], SPRING.width[1]);
+    tune(PH, SPRING.height[0], SPRING.height[1]);
+    PW.t = to.w;
+    PH.t = to.h;
+    paint();
+    anim.wake();
   });
 
   $effect(() => {
-    const slug = picker.result?.font.slug;
-    if (!slug || !resultRef) return;
-    settleIn(resultRef, { from: 12 });
+    if (!picker.open) { started = false; return; }
+    const onResize = () => {
+      const to = targetSize();
+      PW.t = to.w; PH.t = to.h;
+      anim.wake();
+    };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); anim.stop(); };
   });
 
   /* Specimen is only shown as verified when the real family loaded (I4). */
@@ -82,9 +121,7 @@
     requestAnimationFrame(() => { if (scrollRef) scrollRef.scrollTop = 0; });
   }
 
-  function setChip(id: string, value: string) {
-    picker.values[id] = value;
-  }
+  function setChip(id: string, value: string) { picker.values[id] = value; }
 
   function toggleMulti(id: string, value: string) {
     const cur = (picker.values[id] as string[]) ?? [];
@@ -134,13 +171,15 @@
       </button>
     </header>
 
-    <div class="picker__scroll" bind:this={scrollRef}>
+    <div class="picker__scroll" class:result-mode={resultMode} bind:this={scrollRef}>
       {#if resultMode}
-        <div class="result" bind:this={resultRef}>
-          {#if picker.result}
-            {@const res = picker.result}
+        {#if picker.result}
+          {@const res = picker.result}
+          {@const others = picker.candidates.filter((c) => c.font.slug !== res.font.slug)}
+          {@const shown = picker.showAll ? others : others.slice(0, 8)}
+          <div class="result" class:compact={picker.showAll}>
             <div class="result__head">
-              <span class="result__tag">{tx("Подобранный шрифт", "Matched font")}</span>
+              <span class="result__tag">{tx("Подобранный шрифт", "Matched font")} · #1</span>
               <span class="result__score">{res.score}</span>
             </div>
             <div class="specimen" class:ok={fontOk} style="font-family: '{res.font.name}', var(--font-display)">
@@ -182,32 +221,47 @@
               </button>
             </div>
 
-            {#if picker.candidates.length > 1}
-              <div class="alts">
-                <span class="alts__label">{tx("Другие варианты", "Other candidates")}</span>
-                <div class="chips">
-                  {#each picker.candidates as cand (cand.font.slug)}
-                    <button
-                      class="chip"
-                      class:on={cand.font.slug === res.font.slug}
-                      onclick={() => chooseCandidate(cand.font.slug)}
-                    >{cand.font.name} · {cand.score}</button>
-                  {/each}
+            {#if others.length}
+              <div class="alts" class:all={picker.showAll}>
+                <span class="alts__label">
+                  {tx("Другие варианты", "Other candidates")} · {others.length}
+                </span>
+                <div class="alts__scroll">
+                  <div class="chips">
+                    {#each shown as cand, j (cand.font.slug)}
+                      <button
+                        class="chip"
+                        style="--i: {j}"
+                        onclick={() => chooseCandidate(cand.font.slug)}
+                      >#{j + 2} {cand.font.name} · {cand.score}</button>
+                    {/each}
+                    {#if !picker.showAll && others.length > 8}
+                      <button class="chip chip-more" onclick={toggleShowAll}>
+                        {tx("Показать все", "Show all")} · {others.length}
+                      </button>
+                    {:else if picker.showAll}
+                      <button class="chip chip-more" onclick={toggleShowAll}>
+                        {tx("Свернуть", "Collapse")}
+                      </button>
+                    {/if}
+                  </div>
                 </div>
               </div>
             {/if}
-          {:else}
+          </div>
+        {:else}
+          <div class="result">
             <div class="result__empty">
               <Icon name="alert" size={24} />
               <p>{tx("Под эти критерии ничего не нашлось.", "Nothing matches these criteria.")}</p>
             </div>
-          {/if}
-        </div>
+          </div>
+        {/if}
       {:else}
         {#each CATEGORIES as cat, i (cat.id)}
           {@const open = picker.openCat === cat.id}
           {@const n = activeCount(cat, picker.values)}
-          <section class="cat" class:open>
+          <section class="cat" class:open style="animation-delay: {i * 45 + 70}ms">
             <button class="cat__head" onclick={() => toggleCategory(cat.id)} aria-expanded={open}>
               <span class="cat__num">{i + 1}</span>
               <span class="cat__name">{L(cat.ru, cat.en)}</span>
@@ -217,8 +271,8 @@
             <div class="cat__body" class:open>
               <div class="cat__inner">
                 <div class="cat__pad">
-                  {#each cat.items as c (c.id)}
-                    <div class="crit">
+                  {#each cat.items as c, j (c.id)}
+                    <div class="crit" style="--i: {j}">
                       <div class="crit__head">
                         <span class="crit__label">{L(c.ru, c.en)}</span>
                         {#if c.hint}<span class="crit__hint">{L(c.hint[0], c.hint[1])}</span>{/if}
@@ -303,10 +357,7 @@
     cursor: default;
     animation: picker-fade 260ms var(--ease-out);
   }
-  @keyframes picker-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+  @keyframes picker-fade { from { opacity: 0; } to { opacity: 1; } }
   .picker {
     position: fixed;
     left: 50%;
@@ -373,8 +424,7 @@
   .run-btn.busy .run-icon { animation: run-spin 900ms var(--ease-inout) infinite; }
   @keyframes run-spin { to { transform: rotate(180deg); } }
 
-  /* BLOCK flow, not flex: flex children shrink and clip their own content —
-     that is what cut the criteria in half and pushed the collapsed headers. */
+  /* BLOCK flow, not flex: flex children shrink and clip their own content. */
   .picker__scroll {
     flex: 1 1 auto;
     min-height: 0;
@@ -383,6 +433,8 @@
     padding: 14px 16px 18px;
     display: block;
   }
+  /* The result owns the whole screen. */
+  .picker__scroll.result-mode { display: flex; flex-direction: column; }
   .cat {
     display: block;
     border: 1px solid var(--line);
@@ -432,23 +484,35 @@
     transition: transform var(--t-med) var(--ease-out);
   }
   .cat.open .cat__head :global(.cat__chev) { transform: rotate(180deg); }
-  /* Accordion: 0fr -> 1fr with an overflow-hidden, min-height:0 child.
-     The track sizes to the real content, so nothing is ever cut off. */
   .cat__body {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 340ms var(--ease-out);
+    transition: grid-template-rows 420ms var(--ms-dock-ease);
   }
   .cat__body.open { grid-template-rows: 1fr; }
   .cat__inner { overflow: hidden; min-height: 0; }
-  .cat__pad {
-    padding: 0 14px 6px;
+  .cat__pad { padding: 0 14px 6px; }
+  /* Rows enter like the dock panel items: 45ms apart, 70ms after the fold. */
+  .crit {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 240ms var(--ease-out), transform 300ms var(--ease-out);
+    filter: blur(5px);
+    transform: translate3d(0, 10px, 0) scale(0.98);
+    transition: opacity 160ms ease, transform 280ms ease, filter 160ms ease;
   }
-  .cat__body.open .cat__pad { opacity: 1; transform: none; }
-  .crit { padding: 12px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .cat__body.open .crit {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition:
+      opacity 400ms ease calc(var(--i, 0) * 45ms + 70ms),
+      transform 700ms var(--ms-dock-ease) calc(var(--i, 0) * 45ms + 70ms),
+      filter 400ms ease calc(var(--i, 0) * 45ms + 70ms);
+  }
   .crit__head { display: flex; flex-direction: column; gap: 2px; }
   .crit__label { font: 500 12px/1.3 var(--font-ui); color: var(--ink); }
   .crit__hint { font: 300 11px/1.4 var(--font-ui); color: var(--muted); }
@@ -467,6 +531,11 @@
   .chip:hover { color: var(--ink); border-color: color-mix(in srgb, var(--iris) 40%, var(--line)); }
   .chip:active { transform: scale(0.96); }
   .chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .chip-more {
+    color: var(--iris);
+    border-color: color-mix(in srgb, var(--iris) 45%, var(--line));
+    background: color-mix(in srgb, var(--iris) 10%, transparent);
+  }
   .switch {
     display: inline-flex;
     align-items: center;
@@ -517,14 +586,18 @@
   }
   .text:focus { border-color: color-mix(in srgb, var(--iris) 55%, var(--line)); }
 
-  /* Result */
+  /* ---------- result: fills the window ---------- */
   .result {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     padding: 18px;
     border-radius: var(--r-md);
     border: 1px solid color-mix(in srgb, var(--iris) 30%, var(--line));
     background: var(--glass);
   }
-  .result__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .result__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; }
   .result__tag {
     font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.1em;
@@ -540,7 +613,8 @@
     color: var(--ink);
     overflow-wrap: anywhere;
     opacity: 0.55;
-    transition: opacity var(--t-slow) var(--ease-out);
+    flex: 0 0 auto;
+    transition: opacity var(--t-slow) var(--ease-out), font-size 320ms var(--ms-dock-ease);
   }
   .specimen.ok { opacity: 1; }
   .specimen-line {
@@ -550,11 +624,12 @@
     color: var(--muted);
     overflow-wrap: anywhere;
     opacity: 0.55;
+    flex: 0 0 auto;
     transition: opacity var(--t-slow) var(--ease-out);
   }
   .specimen-line.ok { opacity: 1; }
-  .result__warn { margin-top: 8px; font: 300 11px/1.4 var(--font-ui); color: var(--amber); }
-  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .result__warn { margin-top: 8px; font: 300 11px/1.4 var(--font-ui); color: var(--amber); flex: 0 0 auto; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; flex: 0 0 auto; }
   .fact {
     padding: 5px 10px;
     border-radius: var(--r-pill);
@@ -564,9 +639,9 @@
     letter-spacing: 0.04em;
     color: var(--muted);
   }
-  .notes { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .notes { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
   .notes li { font: 300 12px/1.4 var(--font-ui); color: var(--muted); }
-  .result__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .result__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; flex: 0 0 auto; }
   .act {
     display: inline-flex;
     align-items: center;
@@ -584,17 +659,28 @@
   .act:active { transform: scale(0.97); }
   .act.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .act.primary:hover { color: var(--bg); opacity: 0.9; }
-  .alts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+  .alts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-height: 0; }
+  .alts.all { flex: 1 1 auto; }
   .alts__label {
     font: 500 9px/1 var(--font-mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
+    flex: 0 0 auto;
   }
+  .alts__scroll { min-height: 0; }
+  .alts.all .alts__scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+  /* "Show all": the specimen gives up room so every candidate fits. */
+  .result.compact .specimen { font-size: clamp(20px, 3vw, 28px); margin-top: 6px; }
+  .result.compact .specimen-line,
+  .result.compact .notes { display: none; }
+  .result.compact .facts { margin-top: 8px; }
+  .result.compact .result__actions { margin-top: 10px; }
+  .result.compact .alts { margin-top: 12px; }
   .result__empty { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); padding: 24px 0; }
   .result__empty p { margin: 0; font: 300 13px/1.5 var(--font-ui); }
 
-  /* Always the last thing on the screen. */
   .picker__foot {
     flex: 0 0 auto;
     display: flex;
@@ -623,12 +709,11 @@
   .foot-btn:active { transform: scale(0.97); }
   .foot-btn.ghost { color: var(--ink); }
 
+  @media (pointer: coarse) {
+    .crit { filter: none; }
+    .cat__body.open .crit { transition: opacity 400ms ease calc(var(--i, 0) * 45ms + 70ms), transform 700ms var(--ms-dock-ease) calc(var(--i, 0) * 45ms + 70ms); }
+  }
   @media (max-width: 767px) {
-    .picker {
-      width: calc(100vw - 16px);
-      height: calc(100dvh - 24px);
-      border-radius: 18px;
-    }
     .picker__top { padding: 10px 12px; gap: 8px; }
     .picker__title h2 { font-size: 14px; }
     .picker__title span { font-size: 9px; }
@@ -644,7 +729,7 @@
     .foot-btn { padding: 10px 14px; font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cat__body, .cat__pad { transition: none; }
-    .cat__pad { opacity: 1; transform: none; }
+    .cat__body, .crit { transition: none; }
+    .crit { opacity: 1; filter: none; transform: none; }
   }
 </style>
