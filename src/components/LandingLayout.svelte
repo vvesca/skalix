@@ -54,13 +54,47 @@
   const byWidth = $derived([...examples].sort((a, b) => widthHint(a) - widthHint(b)));
   const firstRow = $derived(coarse ? byWidth.slice(0, 4) : examples.slice(0, 5));
   const secondRow = $derived(coarse ? byWidth.slice(4) : examples.slice(5));
+
+  /* PHONE ONLY: the description is never wider than the headline itself.
+     The headline text is measured as an inline-block span (its box is the text,
+     not the full block), and that width becomes the paragraph's max-width.
+     ResizeObserver keeps it exact through font loading, locale switch and
+     rotation; Math.floor guarantees "not wider", never a pixel over. */
+  let headingTextRef = $state<HTMLSpanElement | null>(null);
+  let headingW = $state(0);
+
+  $effect(() => {
+    const el = headingTextRef;
+    if (!el) return;
+    const measure = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) headingW = Math.floor(w);
+    };
+    measure();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    }
+    window.addEventListener("resize", measure);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  });
 </script>
 
 <section class="landing">
   <h1 class="landing__heading rise" style="animation-delay: 60ms">
-    {tx("Шрифтовые системы", "Typographic systems")}
+    <span class="heading-text" bind:this={headingTextRef}>
+      {tx("Шрифтовые системы", "Typographic systems")}
+    </span>
   </h1>
-  <p class="landing__hint rise" style="animation-delay: 140ms">
+  <p
+    class="landing__hint rise"
+    style="animation-delay: 140ms;{coarse && headingW ? ` max-width: ${headingW}px;` : ''}"
+  >
     {tx(
       "Сервис собирает шрифтовую систему для ru-en макетов. Акцент, подзаголовок, основной текст. Подбор комбинаций к заданному шрифту или случайный, с фильтрами по роли, сценарию, тону, контрасту. Сравнение по метрикам и x-height. Есть API для подключения агентов.",
       "The service builds a type system for RU–EN layouts. Accent, subheading, body text. Match combinations to a font you pick or take a random one, with filters for role, scenario, tone and contrast. Comparison by metrics and x-height. There is an API for connecting agents."
@@ -141,6 +175,9 @@
     margin: 0;
     max-width: 720px;
   }
+  /* Inline-block so its box IS the text — that is what the phone paragraph
+     is measured against. Centring still comes from the section. */
+  .heading-text { display: inline-block; }
   .landing__hint {
     font-family: var(--font-ui);
     font-weight: 300;

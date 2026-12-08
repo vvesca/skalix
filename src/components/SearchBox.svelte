@@ -40,10 +40,8 @@
   let blurTimer: number | undefined;
 
   /* VERDICT is resolved locally, on every keystroke, straight from the
-     catalogue. The store's own validation lagged behind (it only settled once
-     the query stopped changing), which is why the outline used to appear only
-     after an extra space. Green is instant; red still waits for a pause or a
-     failed Enter, so a half-typed name never flashes red (I17). */
+     catalogue. Green is instant; red still waits for a pause or a failed
+     Enter, so a half-typed name never flashes red (I17). */
   let verdict = $state<"idle" | "typing" | "valid" | "invalid">("idle");
   let found = $state<FontCard | null>(null);
   let editing = $state(false);
@@ -809,8 +807,7 @@
   .back-btn:hover, .plus-btn:hover, .bar-random:hover:not(:disabled) { background: var(--field); color: var(--iris); }
   .back-btn:active, .plus-btn:active, .bar-random:active:not(:disabled) { transform: scale(0.94); }
   .bar-random:disabled { opacity: 0.45; cursor: not-allowed; }
-  /* Send: a bare arrow pointing straight right, in the brand accent.
-     No circle, no fill, no frame — it stands on its own. */
+  /* Send: a bare arrow pointing straight right, in the brand accent. */
   .send-btn {
     display: flex;
     align-items: center;
@@ -1053,19 +1050,20 @@
     .search-main { background: var(--glass-solid); }
     .search-suggest { background: var(--glass-strong-solid); }
   }
+  /* Phone: the three collapsed-row controls are 1px larger (44 → 45). */
   @media (max-width: 767px) {
     .search-shell { height: 58px; }
     .bar-inner { padding: 0 8px; gap: 6px; }
     .bar-inner input { font-size: 17px; }
     .back-btn, .plus-btn, .bar-random, .send-btn { width: 34px; height: 34px; }
-    .action-icon { width: 44px; height: 44px; }
-    .action-search { width: 44px; padding: 0; }
+    .action-icon { width: 45px; height: 45px; }
+    .action-search { width: 45px; padding: 0; }
     .action-label { display: none; }
-    .action-submit { height: 44px; padding: 0 16px; font-size: 12px; }
+    .action-submit { height: 45px; padding: 0 16.5px; font-size: 12px; }
   }
   @media (max-width: 360px) {
     .search-actions { gap: 8px; }
-    .action-submit { padding: 0 12px; font-size: 11px; }
+    .action-submit { padding: 0 12.5px; font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .search-actions, .bar-inner, .search-suggest, .plus-menu { transition: none; }
