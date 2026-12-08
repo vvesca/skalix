@@ -757,22 +757,34 @@
   }
   .specimen.ok { opacity: 1; }
 
-  /* Sample line · ladder toggle · ruler · live glyph coverage. */
+  /* Sample line, then its tools, then the coverage characters — one hugging
+     group. Nothing is pushed to the far edge of the block: the text takes only
+     its own width (flex: 0 1 auto), so the icons and glyphs sit right beside it. */
   .sample-row {
+    /* Coverage literals from the search validation. Light theme uses them
+       exactly; on the charcoal canvas they are lifted to the same hues at a
+       readable lightness — #063930 on #131313 is 1.4:1 and would be invisible. */
+    --glyph-ok: #063930;
+    --glyph-bad: #5E1C20;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-start;
     gap: 10px;
     margin-top: 8px;
     flex: 0 0 auto;
   }
+  :global(:root[data-theme="dark"]) .sample-row {
+    --glyph-ok: #3ECF8E;
+    --glyph-bad: #F0707A;
+  }
   .specimen-line {
-    flex: 1 1 220px;
+    flex: 0 1 auto;
     min-width: 0;
     margin: 0;
-    font-size: 16px;
+    font-size: 19px;
     font-weight: 400;
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--muted);
     overflow-wrap: anywhere;
     opacity: 0.55;
@@ -812,47 +824,26 @@
   .tool-btn :global(.chev) { transition: transform 320ms var(--ms-dock-ease); }
   .tool-btn.on :global(.chev) { transform: rotate(180deg); }
 
-  /* Coverage chips burn in the search-validation literals: carried → #063930,
-     missing → #5E1C20. The character itself is set in the picked family, so a
-     missing glyph visibly shows the fallback the layout would really get. */
-  .glyphs { display: flex; gap: 4px; flex: 0 0 auto; }
+  /* Bare characters: no chip, no frame, no glow — the glyph itself carries the
+     verdict, set in the picked family so a missing one shows the real fallback. */
+  .glyphs { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
   .glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 auto;
-    border-radius: 9px;
-    font-size: 14px;
+    display: inline-block;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 19px;
     font-weight: 500;
     line-height: 1;
     color: var(--muted);
-    background: var(--field);
-    box-shadow: inset 0 0 0 1px var(--line);
     cursor: default;
-    transition:
-      background 260ms var(--ease-out),
-      color 260ms var(--ease-out),
-      box-shadow 260ms var(--ease-out),
-      width 260ms var(--ms-dock-ease),
-      height 260ms var(--ms-dock-ease),
-      font-size 260ms var(--ms-dock-ease);
+    transition: color 260ms var(--ease-out), font-size 260ms var(--ms-dock-ease);
   }
-  .glyph.yes {
-    background: #063930;
-    color: #F4F5F7;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-      0 0 11px -1px color-mix(in srgb, #063930 40%, #34D399);
-  }
-  .glyph.no {
-    background: #5E1C20;
-    color: #F4F5F7;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-      0 0 11px -1px color-mix(in srgb, #5E1C20 40%, #FB7185);
-  }
+  .glyph.yes { color: var(--glyph-ok); }
+  .glyph.no { color: var(--glyph-bad); }
 
   /* H1–H6 ladder. Sizes are the real scale; only the preview is scaled down
      on phones, and the label always prints the true px. */
@@ -951,13 +942,13 @@
   .alts__scroll { min-height: 0; }
   .alts.all .alts__scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 
-  /* "Показать все": nothing is hidden any more — the sample line gives up 3px
-     and the family name exactly 9px, so the row stays full and the list gains
-     the room instead of an empty gap. */
+  /* "Показать все": nothing is hidden — the sample line gives up 3px and the
+     family name exactly 9px, so the row stays full and the list gains the room. */
   .result.compact .specimen { font-size: calc(clamp(28px, 5vw, 44px) - 9px); margin-top: 8px; }
-  .result.compact .specimen-line { font-size: 13px; }
+  .result.compact .specimen-line { font-size: 16px; }
   .result.compact .sample-row { margin-top: 6px; gap: 8px; }
-  .result.compact .glyph { width: 25px; height: 25px; font-size: 13px; border-radius: 8px; }
+  .result.compact .glyphs { gap: 8px; }
+  .result.compact .glyph { font-size: 16px; }
   .result.compact .notes { display: none; }
   .result.compact .ladder { max-height: min(240px, 32vh); margin-top: 8px; }
   .result.compact .facts { margin-top: 8px; }
@@ -1020,10 +1011,11 @@
     .cat__pad { padding: 0 12px 4px; }
     .result { padding: 14px; }
     .sample-row { gap: 8px; }
-    .specimen-line { flex: 1 1 100%; font-size: 14px; }
-    .glyph { width: 26px; height: 26px; font-size: 13px; }
-    .result.compact .specimen-line { font-size: 11px; }
-    .result.compact .glyph { width: 24px; height: 24px; font-size: 12px; }
+    .specimen-line { font-size: 17px; }
+    .glyphs { gap: 8px; }
+    .glyph { font-size: 17px; }
+    .result.compact .specimen-line { font-size: 14px; }
+    .result.compact .glyph { font-size: 14px; }
     .ladder { --k: 0.6; max-height: min(260px, 34vh); }
     .ladder__note { display: block; }
     .act { flex: 1 1 auto; justify-content: center; padding: 9px 11px; font-size: 11px; }
@@ -1035,6 +1027,6 @@
     .crit { opacity: 1; filter: none; transform: none; }
     .ladder { animation: none; }
     .tool-btn :global(.chev) { transition: none; }
-    .specimen, .specimen-line, .glyph { transition: opacity var(--t-slow) var(--ease-out); }
+    .specimen, .specimen-line, .glyph { transition: opacity var(--t-slow) var(--ease-out), color 260ms var(--ease-out); }
   }
 </style>
