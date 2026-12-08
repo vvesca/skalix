@@ -23,6 +23,24 @@
 
   const order = shuffled();
 
+  /* Rough advance width of a name in ems. Used only to decide WHICH four go on
+     the phone's first line: the four narrowest always fit beside the bolt even
+     at the larger type size, while the three widest get the roomier second line.
+     The pick itself stays random — this only orders the seven already chosen. */
+  const NARROW = new Set(["i", "l", "j", "t", "r", "f", "I", "J", ".", ",", "'", "!"]);
+  const WIDE = new Set(["m", "w", "M", "W"]);
+  function widthHint(name: string): number {
+    let w = 0;
+    for (const ch of name) {
+      if (ch === " ") w += 0.26;
+      else if (NARROW.has(ch)) w += 0.32;
+      else if (WIDE.has(ch)) w += 0.86;
+      else if (ch >= "A" && ch <= "Z") w += 0.66;
+      else w += 0.53;
+    }
+    return w;
+  }
+
   let coarse = $state(matchMedia("(max-width: 767px)").matches);
   $effect(() => {
     const mq = matchMedia("(max-width: 767px)");
@@ -33,8 +51,9 @@
   });
 
   const examples = $derived(order.slice(0, coarse ? 7 : 9));
-  const firstRow = $derived(examples.slice(0, coarse ? 4 : 5));
-  const secondRow = $derived(examples.slice(coarse ? 4 : 5));
+  const byWidth = $derived([...examples].sort((a, b) => widthHint(a) - widthHint(b)));
+  const firstRow = $derived(coarse ? byWidth.slice(0, 4) : examples.slice(0, 5));
+  const secondRow = $derived(coarse ? byWidth.slice(4) : examples.slice(5));
 </script>
 
 <section class="landing">
@@ -198,18 +217,19 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  /* Phone: chip type is +2px (10.5 → 12.5). Side padding and the gutter give
-     back exactly the width the larger type takes, so the bolt + 4 chips still
-     share the first line and 3 stay on the second. */
+  /* Phone: the pill grows WITH the type — 12.5px text gets 7px/10px of body,
+     so the background reads as a button again instead of a tight wrapper.
+     The four narrowest names take the first line, the three widest the second,
+     which keeps 4 + 3 intact at the larger size. */
   @media (max-width: 767px) {
     .landing { gap: 18px; padding: 96px 12px 10vh; }
-    .landing__examples { gap: 6px; }
+    .landing__examples { gap: 7px; }
     .examples-row { gap: 4px; }
-    .example-chip { padding: 5px 5px; font-size: 12.5px; }
+    .example-chip { padding: 7px 10px; font-size: 12.5px; }
   }
   @media (max-width: 360px) {
     .landing { padding-left: 10px; padding-right: 10px; }
-    .examples-row { gap: 4px; }
-    .example-chip { padding: 4px 4px; font-size: 11.5px; }
+    .examples-row { gap: 3px; }
+    .example-chip { padding: 6px 9px; font-size: 11.5px; }
   }
 </style>
