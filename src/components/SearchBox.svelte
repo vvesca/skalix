@@ -3,7 +3,7 @@
   import type { FontCard, LangFocus } from "$core/types";
   import {
     appState, setQuery, commitQuery, submitAttempt,
-    aliasLookup, getFont, randomize, setLangFocus
+    aliasLookup, getFont, randomize, setLangFocus, toLanding
   } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
@@ -19,6 +19,11 @@
   let inputRef = $state<HTMLInputElement | null>(null);
   let panelRef = $state<HTMLUListElement | null>(null);
 
+  /* Results screen: the bar is always open, the arrow means "back",
+     a shuffle button sits to its right, and validation colours are OFF —
+     green/red belong to the typing stage only. */
+  let isResults = $derived(appState.layout === "results");
+
   let expanded = $state(appState.layout === "results");
   let showDropdown = $state(false);
   let suggestions = $state<FontCard[]>([]);
@@ -30,9 +35,7 @@
   let panelWidth = $state(0);
   let panelHeight = $state(240);
 
-  /* ---- Command button: the pill stretches open on springs ---------------
-     W leads, H lands a touch later, P is the press squash. Values are written
-     straight to the DOM — a press never re-renders the component. */
+  /* Command button: W leads, H lands later, P is the press squash. */
   const W = S(180, SPRING.open[0], SPRING.open[1]);
   const H = S(48, SPRING.height[0], SPRING.height[1]);
   const P = S(1, SPRING.press[0], SPRING.press[1]);
@@ -40,6 +43,7 @@
   let collapsedH = 48;
   let openW = 820;
   let openH = 64;
+  let sideW = 0;
   let inited = false;
 
   const anim = run([W, H, P], paint);
@@ -53,7 +57,8 @@
       el.style.width = `${W.x}px`;
       el.style.height = `${h}px`;
       el.style.borderRadius = `${(h / 2) * (1 - open) + 20 * open}px`;
-      el.style.transform = `translate(-50%, -50%) scale(${P.x})`;
+      el.style.left = isResults ? "0px" : "50%";
+      el.style.transform = `translate(${isResults ? "0" : "-50%"}, -50%) scale(${P.x})`;
     }
     if (magRef) magRef.style.transform = `scale(${P.x})`;
   }
@@ -62,7 +67,9 @@
     const shell = shellRef;
     if (!shell) return;
     const r = shell.getBoundingClientRect();
-    openW = r.width;
+    const coarse = matchMedia("(max-width: 767px)").matches;
+    sideW = isResults ? (coarse ? 54 : 58) : 0;
+    openW = Math.max(160, r.width - sideW);
     openH = r.height;
     if (!expanded && magRef) {
       const m = magRef.getBoundingClientRect();
@@ -73,6 +80,8 @@
   $effect(() => {
     if (!shellRef || !barRef || !magRef) return;
     const isOpen = expanded;
+    const results = isResults;
+    void results;
     measure();
     if (!inited) {
       inited = true;
@@ -119,7 +128,6 @@
     MONOSPACE: "mono", HANDWRITING: "handwriting"
   };
 
-  /* The list is teleported to <body>: no ancestor can become a backdrop root. */
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return { destroy() { node.remove(); } };
@@ -162,7 +170,6 @@
     };
   });
 
-  // A click outside folds the field back (Command button behaviour).
   $effect(() => {
     if (!showDropdown && !expanded) return;
     const onDown = (e: PointerEvent) => {
@@ -171,7 +178,7 @@
       if (rootRef?.contains(target)) return;
       if (panelRef?.contains(target)) return;
       showDropdown = false;
-      if (expanded && !appState.query.trim() && appState.layout !== "results") collapse();
+      if (expanded && !isResults && !appState.query.trim()) collapse();
     };
     window.addEventListener("pointerdown", onDown, true);
     return () => window.removeEventListener("pointerdown", onDown, true);
@@ -219,10 +226,15 @@
       else submitAttempt();
       showDropdown = false;
     } else if (e.key === "Escape") {
-      // Esc owns the autocomplete first, then folds the field back.
+      if (showDropdown) {
+        showDropdown = false;
+        e.stopPropagation();
+        return;
+      }
+      // On the results screen Esc keeps its global meaning (back to landing).
+      if (isResults) return;
       e.stopPropagation();
-      if (showDropdown) showDropdown = false;
-      else collapse();
+      collapse();
     }
   }
 
@@ -245,6 +257,15 @@
     press(false);
   }
 
+  function backOrCollapse() {
+    if (isResults) {
+      showDropdown = false;
+      toLanding();
+      return;
+    }
+    collapse();
+  }
+
   function runRandom() {
     showDropdown = false;
     randomize();
@@ -260,8 +281,7 @@
 </script>
 
 <div class="search-wrapper" bind:this={rootRef}>
-  <div class="search-shell" bind:this={shellRef} class:expanded class:morphed={picker.open}>
-    <!-- COLLAPSED: shuffle · magnifier pill · criteria picker -->
+  <div class="search-shell" bind:this={shellRef} class:expanded class:morphed={picker.open} class:on-results={isResults}>
     <div
       class="search-actions"
       bind:this={actionsRef}
@@ -305,25 +325,28 @@
       </button>
     </div>
 
-    <!-- THE PILL: geometry comes from the springs, the content swaps inside.
-         The blur lives on .bar-inner, never on the glass surface itself. -->
+    <!-- Validation outline lives ONLY on the typing stage (landing). -->
     <div
       id="skalix-search-bar"
       class="search-main"
-      class:valid={appState.validation === "valid"}
-      class:invalid={appState.validation === "invalid"}
+      class:valid={!isResults && expanded && appState.validation === "valid"}
+      class:invalid={!isResults && expanded && appState.validation === "invalid"}
       bind:this={barRef}
       aria-hidden={!expanded}
     >
       <div class="bar-inner">
         <button
           class="back-btn"
-          onclick={collapse}
+          onclick={backOrCollapse}
           tabindex={expanded ? 0 : -1}
-          aria-label={t("a11y.search_collapse")}
+          aria-label={isResults ? tx("Вернуться к поиску", "Back to search") : t("a11y.search_collapse")}
           aria-expanded={expanded}
           aria-controls="skalix-search-bar"
-          use:helpTip={{ title: t("tips.search_collapse.title"), body: t("tips.search_collapse.body"), delay: 1500 }}
+          use:helpTip={{
+            title: isResults ? t("tips.wordmark.title") : t("tips.search_collapse.title"),
+            body: isResults ? t("tips.wordmark.body") : t("tips.search_collapse.body"),
+            delay: 1500
+          }}
         ><Icon name="arrow-left" size={20} /></button>
         <input
           bind:this={inputRef}
@@ -337,7 +360,7 @@
             if (to && rootRef?.contains(to)) return;
             blurTimer = window.setTimeout(() => {
               showDropdown = false;
-              if (!appState.query.trim() && appState.layout !== "results") collapse();
+              if (!isResults && !appState.query.trim()) collapse();
             }, 130);
           }}
           onfocus={() => { clearTimeout(blurTimer); if (suggestions.length > 0 && appState.query) showDropdown = true; }}
@@ -349,9 +372,9 @@
           aria-controls="font-listbox"
           aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
           aria-label={t("search.placeholder")}
-          aria-invalid={appState.validation === "invalid"}
+          aria-invalid={!isResults && appState.validation === "invalid"}
         />
-        {#if appState.validation === "typing"}
+        {#if !isResults && appState.validation === "typing"}
           <span class="search-state"><Icon name="loader" size={16} /></span>
         {/if}
         <div class="focus-group" role="group" aria-label={t("a11y.focus")}>
@@ -366,6 +389,16 @@
         </div>
       </div>
     </div>
+
+    {#if isResults}
+      <button
+        class="side-random glass"
+        onclick={runRandom}
+        disabled={appState.catalogStatus !== "ready"}
+        aria-label={t("a11y.random")}
+        use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
+      ><Icon name="shuffle" size={20} /></button>
+    {/if}
   </div>
 </div>
 
@@ -413,7 +446,6 @@
   }
   .search-shell.morphed { opacity: 0; transform: scale(0.97); pointer-events: none; }
 
-  /* ---------- the row of buttons ---------- */
   .search-actions {
     position: absolute;
     inset: 0;
@@ -485,7 +517,6 @@
   .action-submit:active:not(:disabled) { transform: scale(0.98); }
   .action-submit:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* ---------- the pill ---------- */
   .search-main {
     position: absolute;
     left: 50%;
@@ -508,7 +539,6 @@
   .search-shell.expanded .search-main { opacity: 1; pointer-events: auto; }
   .search-main.valid { border-color: #063930; box-shadow: 0 0 0 1px #063930; }
   .search-main.invalid { border-color: #5E1C20; box-shadow: 0 0 0 1px #5E1C20; }
-  /* Content swap: 180ms, incoming waits 60ms — blur is on the CONTENT only. */
   .bar-inner {
     display: flex;
     align-items: center;
@@ -583,7 +613,32 @@
   .focus-group button:hover { color: var(--ink); }
   .focus-group button.active { background: var(--ink); color: var(--bg); }
 
-  /* ---------- suggestions (teleported to <body>) ---------- */
+  /* Results screen: shuffle sits to the right of the bar. */
+  .side-random {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-pill);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .side-random:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--iris) 55%, var(--line));
+    color: var(--iris);
+  }
+  .side-random:active:not(:disabled) { transform: translateY(-50%) scale(0.94); }
+  .side-random:disabled { opacity: 0.45; cursor: not-allowed; }
+
   .suggest-host { display: contents; }
   .search-suggest {
     position: fixed;
@@ -668,6 +723,7 @@
     .action-search { width: 44px; padding: 0; }
     .action-label { display: none; }
     .action-submit { height: 44px; padding: 0 16px; font-size: 12px; }
+    .side-random { width: 44px; height: 44px; }
     .focus-group button { padding: 5px 7px; font-size: 9px; }
   }
   @media (max-width: 360px) {

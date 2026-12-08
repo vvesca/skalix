@@ -2,7 +2,8 @@
   import {
     appState, closeSaved, openArtboard, openCompare, removeSaved, clearSaved, pairKey, showToast
   } from "../stores/app.svelte";
-  import { t, localeState } from "../stores/locale.svelte";
+  import { scaleState, openScale } from "../stores/scale.svelte";
+  import { t, tx, localeState } from "../stores/locale.svelte";
   import { systemsToMarkdown } from "../lib/save-markdown";
   import { downloadMarkdown } from "../lib/download-md";
   import Icon from "./Icon.svelte";
@@ -11,8 +12,8 @@
   $effect(() => {
     if (!appState.savedOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      // The compare window owns Esc first — the drawer stays open beneath it.
-      if (e.key === "Escape" && !appState.compareOpen) closeSaved();
+      // Compare and the scale drawer own Esc first — the drawer stays beneath.
+      if (e.key === "Escape" && !appState.compareOpen && !scaleState.open) closeSaved();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -61,6 +62,11 @@
               aria-label={t("a11y.open")}
               use:helpTip={{ title: t("tips.open.title"), body: t("tips.open.body"), delay: 1500 }}
             ><Icon name="expand" size={14} /></button>
+            <button
+              class="icon-btn"
+              onclick={() => openScale(s)}
+              aria-label={tx("Открыть калькулятор шкалы", "Open scale calculator")}
+            ><Icon name="scale" size={14} /></button>
             <button
               class="icon-btn danger"
               onclick={() => removeSaved(pairKey(s))}
@@ -237,5 +243,7 @@
   .footer-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   @media (max-width: 480px) {
     .drawer { top: 12px; right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+    .saved-item { gap: 6px; padding: 10px; }
+    .icon-btn { width: 30px; height: 30px; }
   }
 </style>

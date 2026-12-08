@@ -42,12 +42,11 @@ input, select, textarea { font-family: inherit; color: inherit; }
 }
 
 /* ------------------------------------------------------------------ *
- * MOTION LANGUAGE — DesignBookmark "Command button" + "Rubber Dock" (MIT).
- * Every screen, card and panel enters the same way: the layer fades and
- * resolves out of a 5px defocus in 400ms while it travels for 700ms on the
- * dock curve. Each component keeps its OWN animation-delay, so the existing
- * stagger (cards 60ms, blocks 40/100/220ms) still ripples in the right order.
- * Only animation-name / duration / timing are re-skinned here — no runtime
+ * ONE MOTION LANGUAGE — the "Подбор шрифта" entrance, applied everywhere.
+ * A surface resolves out of a 5px defocus in 400ms while it travels and
+ * scales up for 700ms on the dock curve; children keep their own delay,
+ * so cards, blocks and rows still ripple in one after another.
+ * Only animation-name / duration / timing are re-skinned — no runtime
  * class juggling, so Svelte's own class bindings are never overwritten.
  * ------------------------------------------------------------------ */
 :root {
@@ -67,20 +66,38 @@ input, select, textarea { font-family: inherit; color: inherit; }
   to { opacity: 1; }
 }
 @keyframes ms-move {
-  from { transform: translate3d(0, 12px, 0) scale(0.98); }
+  from { transform: translate3d(0, 12px, 0) scale(0.96); }
   to { transform: none; }
 }
 
+/* Surfaces whose resting transform is `none` can also travel. */
 .rise,
 .results__grid > *,
+.card,
 .cat,
 .result,
 .empty,
 .more,
-.relaxed {
+.relaxed,
+.drawer,
+.saved-item,
+.copy-menu__list,
+.scale-panel {
   animation-name: ms-fade, ms-move !important;
   animation-duration: 400ms, 700ms !important;
   animation-timing-function: ease, var(--ms-dock-ease) !important;
+  animation-fill-mode: backwards !important;
+  animation-delay: var(--ms-base);
+}
+
+/* Centred surfaces keep their own transform — fade only, never override it. */
+.toast,
+.compare,
+.api-panel,
+.scale-row {
+  animation-name: ms-fade !important;
+  animation-duration: 400ms !important;
+  animation-timing-function: ease !important;
   animation-fill-mode: backwards !important;
 }
 
@@ -89,12 +106,23 @@ input, select, textarea { font-family: inherit; color: inherit; }
 @media (pointer: coarse) {
   .rise,
   .results__grid > *,
+  .card,
   .cat,
   .result,
   .empty,
   .more,
-  .relaxed {
+  .relaxed,
+  .drawer,
+  .saved-item,
+  .copy-menu__list,
+  .scale-panel {
     animation-name: ms-fade-soft, ms-move !important;
+  }
+  .toast,
+  .compare,
+  .api-panel,
+  .scale-row {
+    animation-name: ms-fade-soft !important;
   }
 }
 
@@ -192,11 +220,20 @@ input, select, textarea { font-family: inherit; color: inherit; }
   }
   .rise,
   .results__grid > *,
+  .card,
   .cat,
   .result,
   .empty,
   .more,
   .relaxed,
+  .drawer,
+  .saved-item,
+  .copy-menu__list,
+  .scale-panel,
+  .toast,
+  .compare,
+  .api-panel,
+  .scale-row,
   .help-tip {
     animation: none !important;
   }

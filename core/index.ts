@@ -14,3 +14,4 @@ export * from "./refresh";
 export * from "./explain";
 export * from "./css";
 export * from "./curated";
+export * from "./scale";

@@ -32,9 +32,9 @@ export function t(key: string): string {
 }
 
 /**
- * Inline bilingual label. Used by the criteria picker, whose vocabulary is
- * data (dozens of typographic terms) and lives next to the engine instead of
- * bloating the shared locale files.
+ * Inline bilingual label. Used by the criteria picker and the scale calculator,
+ * whose vocabulary is data (dozens of typographic terms) and lives next to the
+ * engine instead of bloating the shared locale files.
  */
 export function tx(ruLabel: string, enLabel: string): string {
   return localeState.current === "ru" ? ruLabel : enLabel;

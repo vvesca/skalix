@@ -7,28 +7,31 @@
   import SavedDrawer from "./components/SavedDrawer.svelte";
   import CompareWindow from "./components/CompareWindow.svelte";
   import CriteriaPicker from "./components/CriteriaPicker.svelte";
+  import ScaleDrawer from "./components/ScaleDrawer.svelte";
   import LangDock from "./components/LangDock.svelte";
   import ApiSettings from "./components/ApiSettings.svelte";
   import Toast from "./components/Toast.svelte";
   import { appState, toLanding } from "./stores/app.svelte";
   import { picker } from "./lib/criteria.svelte";
+  import { scaleState } from "./stores/scale.svelte";
 
   // Single owner of the body scroll lock (no overlay ever conflicts).
   $effect(() => {
     const lock =
       appState.artboard.open || appState.savedOpen || appState.compareOpen ||
-      appState.apiOpen || picker.open;
+      appState.apiOpen || picker.open || scaleState.open;
     document.body.style.overflow = lock ? "hidden" : "";
   });
 
-  // Esc on the results screen returns to the landing page.
-  // Overlays (artboard, drawer, compare, export menu, API panel, criteria
-  // picker, the open suggestion list) own Esc first.
+  // Esc order (I15 + F21): autocomplete → artboard → scale → drawer/compare/API
+  // → criteria picker → export menu → and only then back to the landing page.
   $effect(() => {
     if (appState.layout !== "results") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (appState.artboard.open || appState.savedOpen || appState.compareOpen || appState.apiOpen) return;
+      if (appState.artboard.open) return;
+      if (scaleState.open) return;
+      if (appState.savedOpen || appState.compareOpen || appState.apiOpen) return;
       if (picker.open) return;
       if (document.querySelector(".copy-menu__list")) return;
       if (document.querySelector(".search-suggest.open")) return;
@@ -54,6 +57,7 @@
   <SavedDrawer />
   <CompareWindow />
   <CriteriaPicker />
+  <ScaleDrawer />
   <ApiSettings />
   <Toast />
 </div>

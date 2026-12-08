@@ -2,7 +2,8 @@
   import type { Match } from "$core/types";
   import { ensureFontsForPlan, type FontStatus } from "../lib/fallback-guard";
   import { appState, getFont, openArtboard, toggleSave, isSaved } from "../stores/app.svelte";
-  import { t, localeState } from "../stores/locale.svelte";
+  import { openScale } from "../stores/scale.svelte";
+  import { t, tx, localeState } from "../stores/locale.svelte";
   import Icon from "./Icon.svelte";
   import CopyMenu from "./CopyMenu.svelte";
 
@@ -112,6 +113,13 @@
   <footer class="card__actions">
     <button class="action" onclick={() => openArtboard(match)} aria-label={t("a11y.preview")}>
       <Icon name="expand" size={14} />{t("card.preview")}
+    </button>
+    <button
+      class="action"
+      onclick={() => openScale(match)}
+      aria-label={tx("Открыть калькулятор шкалы", "Open scale calculator")}
+    >
+      <Icon name="scale" size={14} />{tx("Шкала", "Scale")}
     </button>
     <button
       class="action"
