@@ -198,18 +198,18 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  /* Phone: the chips read 3px larger than before, so the names are legible
-     at arm's length. Padding and gaps stay tight to keep four on the first
-     line and three on the second; flex-wrap absorbs the widest draws. */
+  /* Phone: chip type is +2px (10.5 → 12.5). Side padding and the gutter give
+     back exactly the width the larger type takes, so the bolt + 4 chips still
+     share the first line and 3 stay on the second. */
   @media (max-width: 767px) {
-    .landing { gap: 18px; padding: 96px 16px 10vh; }
+    .landing { gap: 18px; padding: 96px 12px 10vh; }
     .landing__examples { gap: 6px; }
-    .examples-row { gap: 6px; }
-    .example-chip { padding: 5px 7px; font-size: 13.5px; }
+    .examples-row { gap: 4px; }
+    .example-chip { padding: 5px 5px; font-size: 12.5px; }
   }
   @media (max-width: 360px) {
-    .landing { padding-left: 12px; padding-right: 12px; }
-    .examples-row { gap: 5px; }
-    .example-chip { padding: 4px 6px; font-size: 12.5px; }
+    .landing { padding-left: 10px; padding-right: 10px; }
+    .examples-row { gap: 4px; }
+    .example-chip { padding: 4px 4px; font-size: 11.5px; }
   }
 </style>
