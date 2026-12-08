@@ -41,6 +41,13 @@
   let active = $state(-1);
   let blurTimer: number | undefined;
 
+  /* EDITING drives the results screen: the bar arrives with a locked font and
+     no outline; as soon as the user types, the green/red verdict comes back,
+     and it clears again the moment a new font is committed. */
+  let editing = $state(false);
+  let showValidation = $derived(expanded && (!isResults || editing));
+  let showSend = $derived(isResults && editing && appState.validation === "valid");
+
   let panelLeft = $state(0);
   let panelTop = $state(0);
   let panelWidth = $state(0);
@@ -76,9 +83,8 @@
   }
 
   /* offsetWidth / offsetHeight, NOT getBoundingClientRect: the block enters
-     with a scale(0.96) animation, and a transformed rect made the bar 4%
-     narrower than the cards below it — permanently, because the spring target
-     was measured once. Layout size ignores transforms. */
+     with a scale animation and a transformed rect would freeze the bar at the
+     wrong width. Layout size ignores transforms. */
   function measure() {
     const shell = shellRef;
     if (!shell) return;
@@ -131,6 +137,18 @@
     // The label width changes once Roboto arrives — re-measure after that.
     void document.fonts?.ready.then(onResize);
     return () => { window.removeEventListener("resize", onResize); anim.stop(); };
+  });
+
+  /* A new locked font means the verdict has been consumed: drop the outline. */
+  $effect(() => {
+    const slug = appState.locked?.slug;
+    void slug;
+    editing = false;
+  });
+
+  /* The send button replaces the trigger, so its menu must not stay open. */
+  $effect(() => {
+    if (showSend) plusOpen = false;
   });
 
   function press(down: boolean) {
@@ -235,6 +253,7 @@
   function onInput(e: Event) {
     const value = (e.target as HTMLInputElement).value;
     setQuery(value);
+    editing = true;
     active = -1;
     const q = value.trim();
     if (!q) {
@@ -268,7 +287,8 @@
       active = (active - 1 + suggestions.length) % suggestions.length;
       scrollActiveIntoView();
     } else if (e.key === "Enter") {
-      if (showDropdown && active >= 0) commitQuery(suggestions[active].name);
+      if (showDropdown && active >= 0) pick(suggestions[active]);
+      else if (isResults && showSend) submitTyped();
       else submitAttempt();
       showDropdown = false;
     } else if (e.key === "Escape") {
@@ -281,8 +301,23 @@
   }
 
   function pick(f: FontCard) {
+    editing = false;
     commitQuery(f.name);
     showDropdown = false;
+  }
+
+  /* Send: commit whatever is typed, resolved to its canonical family name. */
+  function submitTyped() {
+    const q = appState.query.trim();
+    if (!q) return;
+    const aliasSlug = aliasLookup(q);
+    const resolved = aliasSlug
+      ? getFont(aliasSlug)
+      : (fuzzysort.go(q, appState.catalog, { key: "name" })[0]?.obj ?? null);
+    editing = false;
+    plusOpen = false;
+    showDropdown = false;
+    commitQuery(resolved ? resolved.name : q);
   }
 
   function expand() {
@@ -326,6 +361,7 @@
   function runRandom() {
     showDropdown = false;
     plusOpen = false;
+    editing = false;
     randomize();
   }
 
@@ -387,8 +423,8 @@
     <div
       id="skalix-search-bar"
       class="search-main"
-      class:valid={!isResults && expanded && appState.validation === "valid"}
-      class:invalid={!isResults && expanded && appState.validation === "invalid"}
+      class:valid={showValidation && appState.validation === "valid"}
+      class:invalid={showValidation && appState.validation === "invalid"}
       bind:this={barRef}
       aria-hidden={!expanded}
     >
@@ -430,23 +466,37 @@
           aria-controls="font-listbox"
           aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
           aria-label={t("search.placeholder")}
-          aria-invalid={!isResults && appState.validation === "invalid"}
+          aria-invalid={showValidation && appState.validation === "invalid"}
         />
-        {#if !isResults && appState.validation === "typing"}
+        {#if showValidation && appState.validation === "typing"}
           <span class="search-state"><Icon name="loader" size={16} /></span>
         {/if}
 
         {#if coarse}
-          <button
-            bind:this={triggerRef}
-            class="plus-btn"
-            class:open={plusOpen}
-            onclick={toggleMenu}
-            tabindex={expanded ? 0 : -1}
-            aria-haspopup="menu"
-            aria-expanded={plusOpen}
-            aria-label={tx("Настройки подбора", "Matching options")}
-          ><Icon name="plus" size={20} /></button>
+          {#if showSend}
+            <button
+              class="bar-random send"
+              onclick={submitTyped}
+              tabindex={expanded ? 0 : -1}
+              aria-label={tx("Подобрать стек для этого шрифта", "Build a stack for this font")}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.5 2.5 11 13" />
+                <path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4z" />
+              </svg>
+            </button>
+          {:else}
+            <button
+              bind:this={triggerRef}
+              class="plus-btn"
+              class:open={plusOpen}
+              onclick={toggleMenu}
+              tabindex={expanded ? 0 : -1}
+              aria-haspopup="menu"
+              aria-expanded={plusOpen}
+              aria-label={tx("Настройки подбора", "Matching options")}
+            ><Icon name="plus" size={20} /></button>
+          {/if}
         {:else}
           <button
             bind:this={triggerRef}
@@ -458,14 +508,28 @@
             aria-expanded={plusOpen}
             aria-label="{t('a11y.focus')}: {activeLang}"
           >{activeLang}</button>
-          <button
-            class="bar-random"
-            onclick={runRandom}
-            tabindex={expanded ? 0 : -1}
-            disabled={appState.catalogStatus !== "ready"}
-            aria-label={t("a11y.random")}
-            use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
-          ><Icon name="shuffle" size={18} /></button>
+          {#if showSend}
+            <button
+              class="bar-random send"
+              onclick={submitTyped}
+              tabindex={expanded ? 0 : -1}
+              aria-label={tx("Подобрать стек для этого шрифта", "Build a stack for this font")}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.5 2.5 11 13" />
+                <path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4z" />
+              </svg>
+            </button>
+          {:else}
+            <button
+              class="bar-random"
+              onclick={runRandom}
+              tabindex={expanded ? 0 : -1}
+              disabled={appState.catalogStatus !== "ready"}
+              aria-label={t("a11y.random")}
+              use:helpTip={{ title: t("tips.random.title"), body: t("tips.random.body"), delay: 1500 }}
+            ><Icon name="shuffle" size={18} /></button>
+          {/if}
         {/if}
       </div>
     </div>
@@ -549,9 +613,13 @@
 </div>
 
 <style>
+  /* The bar caps itself at 820px: on the landing page the parent block is the
+     full content width, and without this cap the opened bar stretched across
+     the whole screen. On the results page the parent is already ≤820px, so
+     100% still matches the cards below exactly. */
   .search-wrapper {
     position: relative;
-    width: 100%;
+    width: min(820px, 100%);
     margin: 0 auto;
   }
   .search-shell {
@@ -697,6 +765,12 @@
   .back-btn:hover, .plus-btn:hover, .bar-random:hover:not(:disabled) { background: var(--field); color: var(--iris); }
   .back-btn:active, .plus-btn:active, .bar-random:active:not(:disabled) { transform: scale(0.94); }
   .bar-random:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* Send: the found font is ready to be committed. */
+  .bar-random.send {
+    color: var(--iris);
+    background: color-mix(in srgb, var(--iris) 14%, transparent);
+  }
+  .bar-random.send:hover { background: color-mix(in srgb, var(--iris) 24%, transparent); }
   .plus-btn.open { background: var(--field); color: var(--iris); }
   .plus-btn :global(.icon) { transition: transform var(--t-fast) var(--ease-out); }
   .plus-btn.open :global(.icon) { transform: rotate(45deg); }

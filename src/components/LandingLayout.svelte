@@ -4,8 +4,8 @@
   import { appState, commitQuery, loadCatalog } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
 
-  /* Fixed pool, shuffled ONCE per visit. Desktop shows the first 9, phone the
-     first 5 — resizing never reshuffles the row, it only changes the count. */
+  /* Fixed pool, shuffled ONCE per visit. Desktop shows 9 (5 + 4), phone 5 (3 + 2).
+     Resizing never reshuffles the row, it only changes the count. */
   const POOL = [
     "Alegreya", "Vollkorn", "IBM Plex Sans", "Lora", "Spectral",
     "Roboto", "Montserrat", "Rubik", "Oswald", "PT Sans",
@@ -33,6 +33,9 @@
   });
 
   const examples = $derived(order.slice(0, coarse ? 5 : 9));
+  /* Explicit rows guarantee the split: 5 + 4 on desktop, 3 + 2 on phone. */
+  const firstRow = $derived(examples.slice(0, coarse ? 3 : 5));
+  const secondRow = $derived(examples.slice(coarse ? 3 : 5));
 </script>
 
 <section class="landing">
@@ -45,18 +48,31 @@
       "The service builds a type system for RU–EN layouts. Accent, subheading, body text. Match combinations to a font you pick or take a random one, with filters for role, scenario, tone and contrast. Comparison by metrics and x-height. There is an API for connecting agents."
     )}
   </p>
-  <div class="rise search-rise" style="animation-delay: 220ms; width: 100%; display: flex; justify-content: center;">
+  <div class="rise search-rise" style="animation-delay: 220ms">
     <SearchBox />
   </div>
   <div class="landing__examples rise" style="animation-delay: 300ms">
-    <span class="examples-label">{t("landing.examples")}</span>
-    {#each examples as name (name)}
-      <button
-        class="example-chip"
-        disabled={appState.catalogStatus !== "ready"}
-        onclick={() => commitQuery(name)}
-      >{name}</button>
-    {/each}
+    <div class="examples-row">
+      <span class="examples-label">{t("landing.examples")}</span>
+      {#each firstRow as name (name)}
+        <button
+          class="example-chip"
+          disabled={appState.catalogStatus !== "ready"}
+          onclick={() => commitQuery(name)}
+        >{name}</button>
+      {/each}
+    </div>
+    {#if secondRow.length}
+      <div class="examples-row">
+        {#each secondRow as name (name)}
+          <button
+            class="example-chip"
+            disabled={appState.catalogStatus !== "ready"}
+            onclick={() => commitQuery(name)}
+          >{name}</button>
+        {/each}
+      </div>
+    {/if}
   </div>
   <div class="landing__meta rise" style="animation-delay: 360ms">
     {#if appState.catalogStatus === "loading"}
@@ -86,8 +102,15 @@
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
-  /* Keep the search above the "Try:" block so the menus are never covered. */
-  .search-rise { position: relative; z-index: 30; width: min(820px, 100%); }
+  /* Keep the search above the "Try:" block so the menus are never covered.
+     The bar itself caps its own width — this block only centres it. */
+  .search-rise {
+    position: relative;
+    z-index: 30;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
   .landing__heading {
     font-family: var(--font-display);
     font-size: clamp(28px, 5vw, 46px);
@@ -108,16 +131,22 @@
     max-width: 620px;
     text-wrap: pretty;
   }
-  /* One centred flow: the label sits on the same line as the first chips,
-     every chip hugs its own text — no empty space inside the pill. */
+  /* Two centred rows; the label sits on the first row with the chips.
+     Every chip hugs its own text — no empty space inside the pill. */
   .landing__examples {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 780px;
+  }
+  .examples-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    width: 100%;
-    max-width: 780px;
   }
   .examples-label {
     font: 400 12px/1 var(--font-ui);
@@ -168,6 +197,7 @@
   @media (max-width: 767px) {
     .landing { gap: 18px; padding: 96px 16px 10vh; }
     .landing__examples { gap: 6px; }
+    .examples-row { gap: 6px; }
     .example-chip { padding: 6px 9px; font-size: 11px; }
   }
   @media (max-width: 360px) {

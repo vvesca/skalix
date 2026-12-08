@@ -4,7 +4,7 @@
   import Icon from "./Icon.svelte";
   import { copyText } from "../lib/clipboard";
   import {
-    loadApiSettings, saveApiSettings, generateToken, apiBaseUrl, buildAgentConfig,
+    loadApiSettings, saveApiSettings, apiBaseUrl, buildAgentConfig,
     API_ENDPOINTS, type ApiSettingsState
   } from "../lib/api-settings";
 
@@ -41,24 +41,12 @@
 
   function toggleEnabled() {
     settings.enabled = !settings.enabled;
-    if (settings.enabled && !settings.token) settings.token = generateToken();
     persist();
   }
 
   async function copyBase() {
     const ok = await copyText(base);
     showToast(ok ? t("toast.copied_base") : t("toast.copy_failed"));
-  }
-
-  async function copyToken() {
-    const ok = await copyText(settings.token);
-    showToast(ok ? t("toast.copied_token") : t("toast.copy_failed"));
-  }
-
-  function regenerate() {
-    settings.token = generateToken();
-    persist();
-    showToast(t("toast.token_new"));
   }
 
   async function copyConfig() {
@@ -116,23 +104,13 @@
             {/each}
           </ul>
         </div>
-
-        <div class="api-field">
-          <span class="api-field__label">{t("api.token")}</span>
-          <div class="api-field__row">
-            <code>{settings.token}</code>
-            <button class="icon-btn" onclick={copyToken} aria-label={t("api.copy")}><Icon name="copy" size={14} /></button>
-            <button class="icon-btn" onclick={regenerate} aria-label={t("api.regenerate")}><Icon name="refresh" size={14} /></button>
-          </div>
-          <span class="api-field__hint">{t("api.token_hint")}</span>
-        </div>
       {:else}
         <p class="api-hint">{t("api.disabled_hint")}</p>
       {/if}
     </div>
 
     <!-- The primary action lives in a fixed footer, never inside the scroll
-         area: on a short desktop window it used to end up below the fold. -->
+         area, so it is always reachable on a short desktop window. -->
     {#if settings.enabled}
       <footer class="api-panel__foot">
         <button class="api-config" onclick={copyConfig}>
@@ -159,8 +137,7 @@
     animation: api-fade 260ms ease both;
   }
   @keyframes api-fade { from { opacity: 0; } to { opacity: 1; } }
-  /* Desktop: popover anchored ABOVE the bottom-left dock. The 560px cap is
-     gone — the panel may use the whole free height so everything fits. */
+  /* Desktop: popover anchored ABOVE the bottom-left dock. */
   .api-panel {
     position: fixed;
     left: 20px;
@@ -264,7 +241,6 @@
     padding: 6px 9px;
     overflow-wrap: anywhere;
   }
-  .api-field__hint { font: 300 10.5px/1.35 var(--font-ui); color: var(--muted); }
   .api-endpoints {
     margin: 0;
     padding: 0;
