@@ -19,13 +19,8 @@
   let resultMode = $derived(picker.searched);
 
   /* OPENING — the glass never changes colour.
-     The previous version swapped the panel to a solid tint while it flew in,
-     which flashed a flat #171719 rectangle before the real glass appeared.
-     Now the surface keeps its own background AND its backdrop-filter for the
-     whole animation:
-       • phone   → opacity only. The panel does not move, so the blurred
-                   backdrop is rasterised once and just composited — cheap.
-       • desktop → the morph (translate + scale) on the GPU. */
+     Phone: opacity only, so the blurred backdrop is rasterised once and just
+     composited. Desktop: the morph (translate + scale) on the GPU. */
   $effect(() => {
     if (!picker.open || !dialog) return;
     const el = dialog;
@@ -158,11 +153,11 @@
       {#if resultMode}
         {#if picker.result}
           {@const res = picker.result}
-          {@const others = picker.candidates.filter((c) => c.font.slug !== res.font.slug)}
-          {@const shown = picker.showAll ? others : others.slice(0, 8)}
+          {@const rank = picker.candidates.findIndex((c) => c.font.slug === res.font.slug) + 1}
+          {@const shown = picker.showAll ? picker.candidates : picker.candidates.slice(0, 8)}
           <div class="result" class:compact={picker.showAll}>
             <div class="result__head">
-              <span class="result__tag">{tx("Подобранный шрифт", "Matched font")} · #1</span>
+              <span class="result__tag">{tx("Подобранный шрифт", "Matched font")} · #{rank}</span>
               <span class="result__score">{res.score}</span>
             </div>
             <div class="specimen" class:ok={fontOk} style="font-family: '{res.font.name}', var(--font-display)">
@@ -204,23 +199,27 @@
               </button>
             </div>
 
-            {#if others.length}
+            {#if picker.candidates.length > 1}
+              <!-- The ranking is fixed: choosing a variant never reorders the
+                   list, it only moves the accent highlight. -->
               <div class="alts" class:all={picker.showAll}>
                 <span class="alts__label">
-                  {tx("Другие варианты", "Other candidates")} · {others.length}
+                  {tx("Остальные варианты", "Other variants")} · {picker.candidates.length}
                 </span>
                 <div class="alts__scroll">
                   <div class="chips">
                     {#each shown as cand, j (cand.font.slug)}
                       <button
                         class="chip"
+                        class:current={cand.font.slug === res.font.slug}
                         style="--i: {j}"
+                        aria-pressed={cand.font.slug === res.font.slug}
                         onclick={() => chooseCandidate(cand.font.slug)}
-                      >#{j + 2} {cand.font.name} · {cand.score}</button>
+                      >#{j + 1} {cand.font.name} · {cand.score}</button>
                     {/each}
-                    {#if !picker.showAll && others.length > 8}
+                    {#if !picker.showAll && picker.candidates.length > 8}
                       <button class="chip chip-more" onclick={toggleShowAll}>
-                        {tx("Показать все", "Show all")} · {others.length}
+                        {tx("Показать все", "Show all")} · {picker.candidates.length}
                       </button>
                     {:else if picker.showAll}
                       <button class="chip chip-more" onclick={toggleShowAll}>
@@ -355,7 +354,6 @@
     overflow: hidden;
     box-shadow: var(--shadow-ambient);
   }
-  /* Only a compositor hint — the surface, tint and blur stay untouched. */
   .picker.entering { will-change: opacity, transform; }
   .picker__top {
     display: flex;
@@ -508,11 +506,20 @@
     font: 500 11px/1 var(--font-ui);
     cursor: pointer;
     transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out),
-                border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+                border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out),
+                box-shadow var(--t-fast) var(--ease-out);
   }
   .chip:hover { color: var(--ink); border-color: color-mix(in srgb, var(--iris) 40%, var(--line)); }
   .chip:active { transform: scale(0.96); }
   .chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  /* The variant currently on stage burns in the brand accent. */
+  .chip.current {
+    background: var(--iris);
+    border-color: var(--iris);
+    color: var(--on-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--iris) 22%, transparent);
+  }
+  .chip.current:hover { color: var(--on-accent); border-color: var(--iris); filter: brightness(1.06); }
   .chip-more {
     color: var(--iris);
     border-color: color-mix(in srgb, var(--iris) 45%, var(--line));
@@ -638,8 +645,8 @@
   }
   .act:hover { border-color: color-mix(in srgb, var(--iris) 50%, var(--line)); color: var(--iris); }
   .act:active { transform: scale(0.97); }
-  .act.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .act.primary:hover { color: var(--bg); opacity: 0.9; }
+  .act.primary { background: var(--iris); border-color: var(--iris); color: var(--on-accent); }
+  .act.primary:hover { color: var(--on-accent); filter: brightness(1.06); }
 
   .alts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-height: 0; }
   .alts.all { flex: 1 1 auto; }

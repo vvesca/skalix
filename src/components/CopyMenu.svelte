@@ -4,8 +4,7 @@
   import { buildChecklist } from "$core/checklist";
   import { contrastRatio } from "$core/contrast";
   import { appState, buildShareUrl, showToast } from "../stores/app.svelte";
-  import { openScale } from "../stores/scale.svelte";
-  import { t, tx, localeState } from "../stores/locale.svelte";
+  import { t, localeState } from "../stores/locale.svelte";
   import { copyText } from "../lib/clipboard";
   import { exportSystemPng } from "../lib/export-png";
   import { systemsToMarkdown } from "../lib/save-markdown";
@@ -27,9 +26,8 @@
   const MENU_W = 196;
 
   /* The card owns a backdrop-filter, which makes it a BACKDROP ROOT: a menu
-     inside it can only sample the card, never the page — that is why the old
-     panel looked like a flat dark sheet. Teleported to <body>, the menu blurs
-     the real page behind it, exactly like every other glass surface. */
+     inside it can only sample the card, never the page. Teleported to <body>,
+     the menu blurs the real page behind it like every other glass surface. */
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return { destroy() { node.remove(); } };
@@ -40,7 +38,7 @@
     const list = listRef;
     if (!b || !list) return;
     const r = b.getBoundingClientRect();
-    const h = list.offsetHeight || 240;
+    const h = list.offsetHeight || 200;
     const vv = window.visualViewport;
     const viewH = vv ? vv.offsetTop + vv.height : window.innerHeight;
     const below = viewH - r.bottom - 12;
@@ -152,11 +150,6 @@
     showToast(ok ? t("toast.copied_markdown") : t("toast.copy_failed"));
     open = false;
   }
-
-  function showScale() {
-    open = false;
-    openScale(match);
-  }
 </script>
 
 <div class="copy-menu" bind:this={root}>
@@ -191,11 +184,6 @@
       <li role="none"><button role="menuitem" onclick={copyPng}><Icon name="image" size={15} />{t("copy.png")}</button></li>
       <li role="none"><button role="menuitem" onclick={copyChecklist}><Icon name="checklist" size={15} />{t("copy.checklist")}</button></li>
       <li role="none"><button role="menuitem" onclick={copyMarkdown}><Icon name="file-text" size={15} />{t("copy.markdown")}</button></li>
-      <li role="none">
-        <button role="menuitem" onclick={showScale} aria-label={tx("Открыть калькулятор шкалы", "Open scale calculator")}>
-          <Icon name="scale" size={15} />{tx("Шкала", "Scale")}
-        </button>
-      </li>
     </ul>
   {/if}
 </div>
