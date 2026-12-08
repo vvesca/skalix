@@ -1,5 +1,13 @@
 * { box-sizing: border-box; }
 
+/* MOBILE TAP FLASH
+   WebKit and Chrome Android paint their own tap highlight over the tapped
+   element, tinted from the page accent — that was the accent-coloured square
+   flashing for a frame on every icon press. The app already gives every
+   control its own :active feedback, so the native highlight is switched off.
+   The keyboard :focus-visible ring below is untouched. */
+* { -webkit-tap-highlight-color: transparent; }
+
 html {
   margin: 0;
   padding: 0;
@@ -21,7 +29,9 @@ body {
 button { font-family: inherit; color: inherit; }
 input, select, textarea { font-family: inherit; color: inherit; }
 
-::selection { background: var(--iris); color: #fff; }
+/* The accent is a light teal in the dark theme, so selected text takes
+   --on-accent instead of white — white on #68bdc2 is only 2.4:1. */
+::selection { background: var(--iris); color: var(--on-accent); }
 
 :focus-visible {
   outline: 2px solid var(--iris);
