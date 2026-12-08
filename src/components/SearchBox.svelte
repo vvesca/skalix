@@ -58,6 +58,54 @@
   let menuLeft = $state(0);
   let menuTop = $state(0);
 
+  /* SUGGESTION TAP GUARD
+     The list used to commit on pointerdown, which on a phone fires the instant
+     a finger lands — a scroll gesture picked a font before it could move, and
+     preventDefault killed the scroll outright. Now touch keeps its native
+     panning (no preventDefault, touch-action: pan-y) and a row is chosen only
+     on pointerup that stayed put: under 10px of travel, under 700ms, and with
+     the list's scrollTop unchanged. The browser's own pointercancel on scroll
+     clears the guard as a second net. Mouse still prevents default on down so
+     the input never loses focus mid-click. */
+  let tapGuard: {
+    id: number; x: number; y: number; t: number; scroll: number; moved: boolean;
+  } | null = null;
+
+  const TAP_SLOP = 10;
+  const TAP_MS = 700;
+
+  function suggestDown(e: PointerEvent) {
+    if (e.pointerType === "mouse") e.preventDefault();
+    tapGuard = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      t: performance.now(),
+      scroll: panelRef?.scrollTop ?? 0,
+      moved: false
+    };
+  }
+
+  function suggestMove(e: PointerEvent) {
+    const g = tapGuard;
+    if (!g || e.pointerId !== g.id) return;
+    if (Math.abs(e.clientX - g.x) > TAP_SLOP || Math.abs(e.clientY - g.y) > TAP_SLOP) g.moved = true;
+  }
+
+  function suggestUp(e: PointerEvent, f: FontCard) {
+    const g = tapGuard;
+    tapGuard = null;
+    if (!g || e.pointerId !== g.id || g.moved) return;
+    if (performance.now() - g.t > TAP_MS) return;
+    if ((panelRef?.scrollTop ?? 0) !== g.scroll) return;
+    if (Math.abs(e.clientX - g.x) > TAP_SLOP || Math.abs(e.clientY - g.y) > TAP_SLOP) return;
+    pick(f);
+  }
+
+  function suggestCancel() {
+    tapGuard = null;
+  }
+
   const W = S(180, SPRING.open[0], SPRING.open[1]);
   const H = S(48, SPRING.height[0], SPRING.height[1]);
   const P = S(1, SPRING.press[0], SPRING.press[1]);
@@ -497,7 +545,7 @@
           onkeydown={onKeydown}
           onblur={(e) => {
             const to = e.relatedTarget as Node | null;
-            if (to && (rootRef?.contains(to) || menuRef?.contains(to))) return;
+            if (to && (rootRef?.contains(to) || panelRef?.contains(to) || menuRef?.contains(to))) return;
             blurTimer = window.setTimeout(() => {
               showDropdown = false;
               if (!isResults && !appState.query.trim() && !plusOpen) collapse();
@@ -601,7 +649,13 @@
             role="option"
             aria-selected={i === active}
             class:active={i === active}
-            onpointerdown={(e) => { e.preventDefault(); pick(s); }}
+            onpointerdown={suggestDown}
+            onpointermove={suggestMove}
+            onpointerup={(e) => suggestUp(e, s)}
+            onpointercancel={suggestCancel}
+            onkeydown={(e) => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(s); }
+            }}
           >
             <span class="font-name">{s.name}</span>
             <span class="font-category">{t(`categories.${CAT_KEY[s.category] ?? "sans"}`)}</span>
@@ -875,6 +929,8 @@
     list-style: none;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* Vertical panning belongs to the list; a tap is resolved on pointerup. */
+    touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     border-radius: var(--r-md);
     border: 1px solid var(--line);
@@ -917,6 +973,10 @@
     cursor: pointer;
     border-radius: 10px;
     text-align: left;
+    /* The row must not swallow the vertical drag either. */
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
     transition: background var(--t-fast) var(--ease-out);
   }
   .search-suggest button:hover,
