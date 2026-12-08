@@ -1,15 +1,21 @@
 :root {
   color-scheme: light;
 
-  /* LIGHT THEME — real light: white canvas, near-black ink.
-     The background rows use --ink, so they turn black on white here. */
+  /* LIGHT THEME — real light: white canvas, near-black ink. */
   --bg: #FFFFFF;
   --ink: #101014;
   --muted: #5A6478;
+  /* One step lighter than --muted, for secondary copy that should recede
+     without disappearing (landing description, "Try:" label). */
+  --muted-soft: #6B7488;
 
-  /* Subject palette: iris dominant + editorial accents (deepened for white) */
-  --iris: #6E56CF;
-  --violet: #A78BFA;
+  /* BRAND ACCENT — teal #68bdc2.
+     Dark theme carries the exact brand value; the light theme uses the same
+     hue deepened, because #68bdc2 on white is only 2.3:1 and would make every
+     accent-coloured label unreadable. */
+  --iris: #2F858C;
+  --violet: #5AAEB4;
+  --on-accent: #FFFFFF;
   --azure: #0EA5E9;
   --cyan: #22D3EE;
   --mint: #047857;
@@ -20,8 +26,6 @@
   --surface: rgba(255, 255, 255, 0.66);
   --glass: rgba(255, 255, 255, 0.55);
   --search-glass: rgba(255, 255, 255, 0.6);
-  --ext-panel: rgba(16, 16, 20, 0.05);
-  --ext-ink: #101014;
   --field: rgba(16, 16, 20, 0.05);
   --line: rgba(16, 16, 20, 0.1);
   --line-strong: rgba(16, 16, 20, 0.18);
@@ -29,7 +33,6 @@
   --tip-bg: rgba(16, 16, 20, 0.92);
   --tip-ink: #FFFFFF;
 
-  /* Quiet texture: the running words never compete with small UI text. */
   --words-alpha: 0.12;
   --shadow-ambient: 0 16px 44px -30px rgba(16, 16, 20, 0.35);
   --glass-solid: rgba(255, 255, 255, 0.92);
@@ -41,15 +44,13 @@
   --r-lg: 20px;
   --r-pill: 999px;
 
-  /* Type — Roboto everywhere; weight carries the hierarchy:
-     300 light (bg words, hero, descriptions) · 400 regular (body)
-     500 medium (buttons, labels, card titles) · 700 bold (wordmark, score) */
+  /* Type — Roboto everywhere; weight carries the hierarchy */
   --font-ui: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Roboto", system-ui, -apple-system, sans-serif;
   --font-mono: "Roboto", system-ui, sans-serif;
   --font-bg: "Roboto", system-ui, sans-serif;
 
-  /* Motion — calm slow-out curves for a refined, expensive feel */
+  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --t-fast: 200ms;
@@ -64,12 +65,15 @@
   --bg: #131313;
   --ink: #F4F5F7;
   --muted: #8F95A0;
+  --muted-soft: #A3A9B5;
 
-  --iris: #8B7CF6;
-  --violet: #C4B5FD;
+  /* The brand accent, exactly as specified. */
+  --iris: #68bdc2;
+  --violet: #9AD9DD;
+  --on-accent: #062023;
   --azure: #38BDF8;
   --cyan: #67E8F9;
-  --mint: #34D399;
+  --mint: #4ADE80;
   --amber: #FBBF24;
   --rose: #FB7185;
 
@@ -77,8 +81,6 @@
   --surface: rgba(19, 19, 19, 0.35);
   --glass: rgba(19, 19, 19, 0.3);
   --search-glass: rgba(19, 19, 19, 0.32);
-  --ext-panel: rgba(255, 255, 255, 0.025);
-  --ext-ink: #F4F5F7;
   --field: rgba(255, 255, 255, 0.045);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.15);
@@ -86,7 +88,6 @@
   --tip-bg: rgba(36, 36, 38, 0.92);
   --tip-ink: #F4F5F7;
 
-  /* Quiet texture on charcoal. */
   --words-alpha: 0.1;
   --shadow-ambient: 0 16px 44px -30px rgba(0, 0, 0, 0.65);
   --glass-solid: rgba(28, 28, 30, 0.92);
@@ -95,10 +96,8 @@
 
 /* MOBILE / TOUCH: the panels keep the SAME translucent glass as on desktop —
    the point of the surface is a real blurred backdrop, not a flat dark film.
-   Readability is guaranteed by a slightly stronger blur (glass.css) and by the
-   solid fallback, which only kicks in when backdrop-filter is truly
-   unsupported. Near-opaque tints are kept ONLY in --glass-solid /
-   --glass-strong-solid for that fallback. */
+   Near-opaque tints are kept ONLY in --glass-solid / --glass-strong-solid,
+   used by the @supports fallback when backdrop-filter is unsupported. */
 @media (pointer: coarse), (max-width: 767px) {
   :root {
     --surface: rgba(255, 255, 255, 0.6);

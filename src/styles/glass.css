@@ -26,24 +26,9 @@
   }
 }
 
-/* EXPORT MENU
-   The menu lives inside a card that has its own backdrop-filter, and such a
-   card is a BACKDROP ROOT: the menu can only sample the card, never the page,
-   so the usual translucent --surface read as a fully transparent sheet.
-   Give it a self-sufficient frosted body: a strong tint of the canvas plus a
-   real blur of everything painted behind it inside the card. */
-.copy-menu__list {
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(22px) saturate(1.25);
-  -webkit-backdrop-filter: blur(22px) saturate(1.25);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-ambient);
-}
-
 /* Check BOTH prefixed and unprefixed support: older iOS Safari only has
    -webkit-backdrop-filter, so the old unprefixed-only test misfired there. */
 @supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
   .glass { background: var(--glass-solid); }
   .glass-strong { background: var(--glass-strong-solid); }
-  .copy-menu__list { background: var(--glass-strong-solid); }
 }

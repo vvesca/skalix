@@ -4,8 +4,7 @@
   import { appState, commitQuery, loadCatalog } from "../stores/app.svelte";
   import { t, tx } from "../stores/locale.svelte";
 
-  /* Fixed pool, shuffled ONCE per visit. Desktop shows 9 (5 + 4), phone 5 (3 + 2).
-     Resizing never reshuffles the row, it only changes the count. */
+  /* Fixed pool, shuffled ONCE per visit. Desktop shows 9 (5 + 4), phone 5 (3 + 2). */
   const POOL = [
     "Alegreya", "Vollkorn", "IBM Plex Sans", "Lora", "Spectral",
     "Roboto", "Montserrat", "Rubik", "Oswald", "PT Sans",
@@ -33,7 +32,6 @@
   });
 
   const examples = $derived(order.slice(0, coarse ? 5 : 9));
-  /* Explicit rows guarantee the split: 5 + 4 on desktop, 3 + 2 on phone. */
   const firstRow = $derived(examples.slice(0, coarse ? 3 : 5));
   const secondRow = $derived(examples.slice(coarse ? 3 : 5));
 </script>
@@ -102,8 +100,6 @@
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
-  /* Keep the search above the "Try:" block so the menus are never covered.
-     The bar itself caps its own width — this block only centres it. */
   .search-rise {
     position: relative;
     z-index: 30;
@@ -121,18 +117,18 @@
     margin: 0;
     max-width: 720px;
   }
+  /* A touch lighter than the standard muted tone, so the long description
+     reads as calm secondary copy rather than body text. */
   .landing__hint {
     font-family: var(--font-ui);
     font-weight: 300;
     font-size: clamp(13px, 1.5vw, 15px);
     line-height: 1.65;
-    color: var(--muted);
+    color: var(--muted-soft);
     margin: 0;
     max-width: 620px;
     text-wrap: pretty;
   }
-  /* Two centred rows; the label sits on the first row with the chips.
-     Every chip hugs its own text — no empty space inside the pill. */
   .landing__examples {
     display: flex;
     flex-direction: column;
@@ -150,7 +146,7 @@
   }
   .examples-label {
     font: 400 12px/1 var(--font-ui);
-    color: var(--muted);
+    color: var(--muted-soft);
     flex: 0 0 auto;
   }
   .example-chip {

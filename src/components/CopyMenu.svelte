@@ -15,22 +15,67 @@
 
   let { match }: { match: Match } = $props();
   let open = $state(false);
-  let root = $state<HTMLDivElement | null>(null);
+  let placed = $state(false);
   let busy = $state(false);
+  let root = $state<HTMLDivElement | null>(null);
+  let triggerRef = $state<HTMLButtonElement | null>(null);
+  let listRef = $state<HTMLUListElement | null>(null);
+  let mx = $state(0);
+  let my = $state(0);
+  let above = $state(false);
+
+  const MENU_W = 196;
+
+  /* The card owns a backdrop-filter, which makes it a BACKDROP ROOT: a menu
+     inside it can only sample the card, never the page — that is why the old
+     panel looked like a flat dark sheet. Teleported to <body>, the menu blurs
+     the real page behind it, exactly like every other glass surface. */
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return { destroy() { node.remove(); } };
+  }
+
+  function place() {
+    const b = triggerRef;
+    const list = listRef;
+    if (!b || !list) return;
+    const r = b.getBoundingClientRect();
+    const h = list.offsetHeight || 240;
+    const vv = window.visualViewport;
+    const viewH = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const below = viewH - r.bottom - 12;
+    above = below < h && r.top - 12 > below;
+    mx = Math.round(Math.max(12, Math.min(r.right - MENU_W, window.innerWidth - MENU_W - 12)));
+    my = Math.round(above ? Math.max(12, r.top - 6 - h) : r.bottom + 6);
+    placed = true;
+  }
 
   $effect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (root && !root.contains(e.target as Node)) open = false;
+    if (!open) { placed = false; return; }
+    if (!listRef) return;
+    place();
+    const update = () => place();
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (root?.contains(target) || listRef?.contains(target)) return;
+      open = false;
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") open = false;
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      open = false;
+      triggerRef?.focus();
     };
-    window.addEventListener("mousedown", onDown);
+    window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
     };
   });
 
@@ -116,6 +161,7 @@
 
 <div class="copy-menu" bind:this={root}>
   <button
+    bind:this={triggerRef}
     class="copy-menu__trigger"
     aria-haspopup="menu"
     aria-expanded={open}
@@ -126,9 +172,20 @@
     <Icon name={busy ? "loader" : "copy"} size={15} />
     <Icon name="chevron-down" size={12} />
   </button>
+</div>
 
+<div class="copy-host">
   {#if open}
-    <ul class="copy-menu__list glass-strong" role="menu">
+    <ul
+      bind:this={listRef}
+      use:portal
+      class="copy-menu__list glass-strong"
+      class:open={placed}
+      class:above
+      role="menu"
+      aria-label={t("a11y.export")}
+      style="left: {mx}px; top: {my}px"
+    >
       <li role="none"><button role="menuitem" onclick={copyCss}><Icon name="copy" size={15} />{t("copy.css")}</button></li>
       <li role="none"><button role="menuitem" onclick={copyLink}><Icon name="link" size={15} />{t("copy.link")}</button></li>
       <li role="none"><button role="menuitem" onclick={copyPng}><Icon name="image" size={15} />{t("copy.png")}</button></li>
@@ -145,6 +202,7 @@
 
 <style>
   .copy-menu { position: relative; }
+  .copy-host { display: contents; }
   .copy-menu__trigger {
     display: flex;
     align-items: center;
@@ -165,23 +223,29 @@
     color: var(--iris);
   }
   .copy-menu__trigger:active { transform: scale(0.96); }
+  /* Body-level frosted panel: real blur of the page, not a dark film. */
   .copy-menu__list {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    z-index: 40;
-    min-width: 190px;
+    position: fixed;
+    z-index: 57;
+    width: 196px;
     padding: 5px;
     margin: 0;
     list-style: none;
     border-radius: var(--r-md);
+    background: var(--surface);
+    backdrop-filter: blur(22px) saturate(1.25);
+    -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    border: 1px solid var(--line);
     box-shadow: var(--shadow-ambient);
-    animation: menu-in 220ms var(--ease-out) both;
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+    transform-origin: top right;
+    transition:
+      opacity var(--ms-swap, 180ms) var(--ms-swap-ease, cubic-bezier(0.23, 1, 0.32, 1)),
+      transform 260ms var(--ms-dock-ease, cubic-bezier(0.16, 1, 0.3, 1));
   }
-  @keyframes menu-in {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: none; }
-  }
+  .copy-menu__list.above { transform-origin: bottom right; transform: translateY(5px) scale(0.98); }
+  .copy-menu__list.open { opacity: 1; transform: none; }
   .copy-menu__list button {
     display: flex;
     align-items: center;
@@ -195,7 +259,22 @@
     color: var(--ink);
     font: 400 13px/1.3 var(--font-ui);
     cursor: pointer;
-    transition: background var(--t-fast) var(--ease-out);
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
-  .copy-menu__list button:hover { background: color-mix(in srgb, var(--iris) 12%, transparent); }
+  .copy-menu__list button:hover {
+    background: color-mix(in srgb, var(--iris) 14%, transparent);
+    color: var(--iris);
+  }
+  @media (pointer: coarse), (max-width: 767px) {
+    .copy-menu__list {
+      backdrop-filter: blur(26px) saturate(1.3);
+      -webkit-backdrop-filter: blur(26px) saturate(1.3);
+    }
+  }
+  @supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    .copy-menu__list { background: var(--glass-strong-solid); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copy-menu__list { transition: none; }
+  }
 </style>

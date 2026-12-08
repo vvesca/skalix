@@ -18,7 +18,6 @@
     if (!appState.apiOpen) return;
     const onDown = (e: MouseEvent) => {
       const target = e.target as Element | null;
-      // Clicks on the dock (its settings button toggles) are not "outside".
       if (root && !root.contains(target as Node) && !target?.closest?.(".lang-dock")) {
         closeApiSettings();
       }
@@ -109,8 +108,6 @@
       {/if}
     </div>
 
-    <!-- The primary action lives in a fixed footer, never inside the scroll
-         area, so it is always reachable on a short desktop window. -->
     {#if settings.enabled}
       <footer class="api-panel__foot">
         <button class="api-config" onclick={copyConfig}>
@@ -123,7 +120,6 @@
 {/if}
 
 <style>
-  /* Scrim exists only on phones (the panel is a near-fullscreen modal there). */
   .api-scrim {
     display: none;
     position: fixed;
@@ -137,7 +133,6 @@
     animation: api-fade 260ms ease both;
   }
   @keyframes api-fade { from { opacity: 0; } to { opacity: 1; } }
-  /* Desktop: popover anchored ABOVE the bottom-left dock. */
   .api-panel {
     position: fixed;
     left: 20px;
@@ -216,7 +211,7 @@
     transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
   }
   .switch.on { background: var(--iris); border-color: var(--iris); }
-  .switch.on .knob { transform: translateX(18px); background: #fff; }
+  .switch.on .knob { transform: translateX(18px); background: var(--on-accent); }
   .api-hint {
     margin: 0;
     font: 300 11.5px/1.45 var(--font-ui);
@@ -284,6 +279,8 @@
     padding: 12px 16px 14px;
     border-top: 1px solid var(--line);
   }
+  /* The accent is a light teal in the dark theme, so the label on it uses
+     --on-accent instead of white — white on #68bdc2 is only 2.4:1. */
   .api-config {
     display: flex;
     width: 100%;
@@ -294,15 +291,14 @@
     border-radius: var(--r-sm);
     border: none;
     background: var(--iris);
-    color: #fff;
+    color: var(--on-accent);
     font: 500 12px/1.2 var(--font-ui);
     cursor: pointer;
     transition: filter var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
   }
   .api-config span { min-width: 0; overflow-wrap: anywhere; }
-  .api-config:hover { filter: brightness(1.1); }
+  .api-config:hover { filter: brightness(1.08); }
   .api-config:active { transform: scale(0.98); }
-  /* Phone: centered modal, almost the whole screen. */
   @media (max-width: 767px) {
     .api-scrim { display: block; }
     .api-panel {

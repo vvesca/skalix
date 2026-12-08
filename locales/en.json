@@ -1,18 +1,14 @@
 {
-  "app": { "name": "Skalix", "tagline": "Typographic systems for RU + EN" },
+  "app": { "name": "Skalix" },
   "landing": {
-    "title_pre": "Pick a type",
-    "title_accent": "system",
     "hint": "Type a font — we'll pick the rest of the tiers: H1–H2, H3, H4–H6 and body.",
     "examples": "Try:",
     "loading": "Loading catalogue…",
-    "meta": "{n} fonts · engine v{v}",
     "error": "Catalogue failed to load",
     "retry": "Retry"
   },
   "search": {
     "placeholder": "Type a font name…",
-    "cta": "Find best combinations",
     "random": "Random pair",
     "showMore": "Show more",
     "submit": "Find matches",
@@ -83,9 +79,7 @@
     "reset": "Filters reset",
     "undo": "Undo",
     "copied_base": "API URL copied",
-    "copied_token": "Token copied",
-    "copied_config": "Agent config copied",
-    "token_new": "Token regenerated"
+    "copied_config": "Agent config copied"
   },
   "artboard": {
     "title": "System preview",
@@ -125,13 +119,10 @@
     "enable": "AI agent access",
     "readonly": "The API is static and read-only.",
     "enabled_hint": "Pass the config to your agent — it can read the catalogue and ready-made pairs via the static Skalix API on its own.",
-    "disabled_hint": "Enable access to get the API URL, a token and the agent config.",
+    "disabled_hint": "Enable access to get the API URL and the agent config.",
     "base": "API URL",
     "endpoints": "Endpoints",
-    "token": "Agent token",
-    "token_hint": "A local agent identifier. Stored only in your browser.",
     "copy": "Copy",
-    "regenerate": "Regenerate",
     "copy_config": "Copy agent config"
   },
   "tips": {

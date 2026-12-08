@@ -23,8 +23,6 @@
 
   let isResults = $derived(appState.layout === "results");
 
-  /* Phone keeps the "+" catch-all menu. Desktop carries the language chip
-     (active value only) and the shuffle button inside the bar itself. */
   let coarse = $state(matchMedia("(max-width: 767px)").matches);
   $effect(() => {
     const mq = matchMedia("(max-width: 767px)");
@@ -41,12 +39,19 @@
   let active = $state(-1);
   let blurTimer: number | undefined;
 
-  /* EDITING drives the results screen: the bar arrives with a locked font and
-     no outline; as soon as the user types, the green/red verdict comes back,
-     and it clears again the moment a new font is committed. */
+  /* VERDICT is resolved locally, on every keystroke, straight from the
+     catalogue. The store's own validation lagged behind (it only settled once
+     the query stopped changing), which is why the outline used to appear only
+     after an extra space. Green is instant; red still waits for a pause or a
+     failed Enter, so a half-typed name never flashes red (I17). */
+  let verdict = $state<"idle" | "typing" | "valid" | "invalid">("idle");
+  let found = $state<FontCard | null>(null);
   let editing = $state(false);
+  let verdictTimer: number | undefined;
+  let seeded = false;
+
   let showValidation = $derived(expanded && (!isResults || editing));
-  let showSend = $derived(isResults && editing && appState.validation === "valid");
+  let showSend = $derived(expanded && editing && verdict === "valid");
 
   let panelLeft = $state(0);
   let panelTop = $state(0);
@@ -68,6 +73,60 @@
 
   const activeLang = $derived(FOCUS.find((f) => f.value === appState.langFocus)?.label ?? "RU");
 
+  function resolveFont(q: string): FontCard | null {
+    const s = q.trim();
+    if (!s) return null;
+    const alias = aliasLookup(s);
+    if (alias) {
+      const f = getFont(alias);
+      if (f) return f;
+    }
+    const lower = s.toLowerCase();
+    for (const f of appState.catalog) if (f.name.toLowerCase() === lower) return f;
+    const best = fuzzysort.go(s, appState.catalog, { key: "name", limit: 1 })[0];
+    return best && best.score > -30 ? best.obj : null;
+  }
+
+  function judge(value: string) {
+    if (verdictTimer) { clearTimeout(verdictTimer); verdictTimer = undefined; }
+    const q = value.trim();
+    if (!q) {
+      found = null;
+      verdict = "idle";
+      return;
+    }
+    const f = resolveFont(q);
+    found = f;
+    if (f) {
+      verdict = "valid";
+      return;
+    }
+    verdict = "typing";
+    verdictTimer = window.setTimeout(() => {
+      verdict = "invalid";
+      verdictTimer = undefined;
+    }, 2500);
+  }
+
+  function clearVerdict() {
+    if (verdictTimer) { clearTimeout(verdictTimer); verdictTimer = undefined; }
+    verdict = "idle";
+    found = null;
+    editing = false;
+  }
+
+  /* Seed once, so a query carried over from the results screen already reads
+     as found when the bar is opened on the landing page. */
+  $effect(() => {
+    if (seeded || appState.catalogStatus !== "ready") return;
+    seeded = true;
+    const q = appState.query;
+    if (!q.trim()) return;
+    const f = resolveFont(q);
+    found = f;
+    verdict = f ? "valid" : "idle";
+  });
+
   function paint() {
     const el = barRef;
     if (el) {
@@ -82,9 +141,8 @@
     if (magRef) magRef.style.transform = `scale(${P.x})`;
   }
 
-  /* offsetWidth / offsetHeight, NOT getBoundingClientRect: the block enters
-     with a scale animation and a transformed rect would freeze the bar at the
-     wrong width. Layout size ignores transforms. */
+  /* offsetWidth / offsetHeight ignore the entrance transform, so the bar never
+     freezes at a scaled-down width. */
   function measure() {
     const shell = shellRef;
     if (!shell) return;
@@ -134,22 +192,11 @@
       if (plusOpen) measureMenu();
     };
     window.addEventListener("resize", onResize);
-    // The label width changes once Roboto arrives — re-measure after that.
     void document.fonts?.ready.then(onResize);
     return () => { window.removeEventListener("resize", onResize); anim.stop(); };
   });
 
-  /* A new locked font means the verdict has been consumed: drop the outline. */
-  $effect(() => {
-    const slug = appState.locked?.slug;
-    void slug;
-    editing = false;
-  });
-
-  /* The send button replaces the trigger, so its menu must not stay open. */
-  $effect(() => {
-    if (showSend) plusOpen = false;
-  });
+  $effect(() => { if (showSend) plusOpen = false; });
 
   function press(down: boolean) {
     P.t = down ? 0.97 : 1;
@@ -254,6 +301,7 @@
     const value = (e.target as HTMLInputElement).value;
     setQuery(value);
     editing = true;
+    judge(value);
     active = -1;
     const q = value.trim();
     if (!q) {
@@ -262,11 +310,7 @@
       return;
     }
     const res = fuzzysort.go(q, appState.catalog, { key: "name" }).map((r) => r.obj);
-    const aliasSlug = aliasLookup(q);
-    if (aliasSlug) {
-      const f = getFont(aliasSlug);
-      if (f && !res.some((x) => x.slug === f.slug)) res.unshift(f);
-    }
+    if (found && !res.some((x) => x.slug === found!.slug)) res.unshift(found);
     suggestions = res;
     showDropdown = suggestions.length > 0;
   }
@@ -287,9 +331,15 @@
       active = (active - 1 + suggestions.length) % suggestions.length;
       scrollActiveIntoView();
     } else if (e.key === "Enter") {
-      if (showDropdown && active >= 0) pick(suggestions[active]);
-      else if (isResults && showSend) submitTyped();
-      else submitAttempt();
+      if (showDropdown && active >= 0) {
+        pick(suggestions[active]);
+      } else if (found) {
+        submitTyped();
+      } else {
+        if (verdictTimer) { clearTimeout(verdictTimer); verdictTimer = undefined; }
+        verdict = "invalid";
+        submitAttempt();
+      }
       showDropdown = false;
     } else if (e.key === "Escape") {
       if (plusOpen) { plusOpen = false; e.stopPropagation(); return; }
@@ -301,23 +351,18 @@
   }
 
   function pick(f: FontCard) {
-    editing = false;
+    clearVerdict();
     commitQuery(f.name);
     showDropdown = false;
   }
 
-  /* Send: commit whatever is typed, resolved to its canonical family name. */
   function submitTyped() {
-    const q = appState.query.trim();
-    if (!q) return;
-    const aliasSlug = aliasLookup(q);
-    const resolved = aliasSlug
-      ? getFont(aliasSlug)
-      : (fuzzysort.go(q, appState.catalog, { key: "name" })[0]?.obj ?? null);
-    editing = false;
+    const f = found ?? resolveFont(appState.query);
+    if (!f) return;
+    clearVerdict();
     plusOpen = false;
     showDropdown = false;
-    commitQuery(resolved ? resolved.name : q);
+    commitQuery(f.name);
   }
 
   function expand() {
@@ -361,7 +406,7 @@
   function runRandom() {
     showDropdown = false;
     plusOpen = false;
-    editing = false;
+    clearVerdict();
     randomize();
   }
 
@@ -372,7 +417,10 @@
     openPicker(r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null);
   }
 
-  $effect(() => () => { if (blurTimer) clearTimeout(blurTimer); });
+  $effect(() => () => {
+    if (blurTimer) clearTimeout(blurTimer);
+    if (verdictTimer) clearTimeout(verdictTimer);
+  });
 </script>
 
 <div class="search-wrapper" bind:this={rootRef}>
@@ -423,8 +471,8 @@
     <div
       id="skalix-search-bar"
       class="search-main"
-      class:valid={showValidation && appState.validation === "valid"}
-      class:invalid={showValidation && appState.validation === "invalid"}
+      class:valid={showValidation && verdict === "valid"}
+      class:invalid={showValidation && verdict === "invalid"}
       bind:this={barRef}
       aria-hidden={!expanded}
     >
@@ -466,23 +514,23 @@
           aria-controls="font-listbox"
           aria-activedescendant={active >= 0 ? `font-opt-${active}` : undefined}
           aria-label={t("search.placeholder")}
-          aria-invalid={showValidation && appState.validation === "invalid"}
+          aria-invalid={showValidation && verdict === "invalid"}
         />
-        {#if showValidation && appState.validation === "typing"}
+        {#if showValidation && verdict === "typing"}
           <span class="search-state"><Icon name="loader" size={16} /></span>
         {/if}
 
         {#if coarse}
           {#if showSend}
             <button
-              class="bar-random send"
+              class="send-btn"
               onclick={submitTyped}
               tabindex={expanded ? 0 : -1}
               aria-label={tx("Подобрать стек для этого шрифта", "Build a stack for this font")}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21.5 2.5 11 13" />
-                <path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4z" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12h16" />
+                <path d="m13 6 6 6-6 6" />
               </svg>
             </button>
           {:else}
@@ -510,14 +558,14 @@
           >{activeLang}</button>
           {#if showSend}
             <button
-              class="bar-random send"
+              class="send-btn"
               onclick={submitTyped}
               tabindex={expanded ? 0 : -1}
               aria-label={tx("Подобрать стек для этого шрифта", "Build a stack for this font")}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21.5 2.5 11 13" />
-                <path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4z" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12h16" />
+                <path d="m13 6 6 6-6 6" />
               </svg>
             </button>
           {:else}
@@ -613,10 +661,6 @@
 </div>
 
 <style>
-  /* The bar caps itself at 820px: on the landing page the parent block is the
-     full content width, and without this cap the opened bar stretched across
-     the whole screen. On the results page the parent is already ≤820px, so
-     100% still matches the cards below exactly. */
   .search-wrapper {
     position: relative;
     width: min(820px, 100%);
@@ -765,16 +809,28 @@
   .back-btn:hover, .plus-btn:hover, .bar-random:hover:not(:disabled) { background: var(--field); color: var(--iris); }
   .back-btn:active, .plus-btn:active, .bar-random:active:not(:disabled) { transform: scale(0.94); }
   .bar-random:disabled { opacity: 0.45; cursor: not-allowed; }
-  /* Send: the found font is ready to be committed. */
-  .bar-random.send {
+  /* Send: a bare arrow pointing straight right, in the brand accent.
+     No circle, no fill, no frame — it stands on its own. */
+  .send-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
     color: var(--iris);
-    background: color-mix(in srgb, var(--iris) 14%, transparent);
+    cursor: pointer;
+    transition: transform var(--t-fast) var(--ease-out), filter var(--t-fast) var(--ease-out);
   }
-  .bar-random.send:hover { background: color-mix(in srgb, var(--iris) 24%, transparent); }
+  .send-btn:hover { filter: brightness(1.18); transform: translateX(2px); }
+  .send-btn:active { transform: translateX(2px) scale(0.92); }
   .plus-btn.open { background: var(--field); color: var(--iris); }
   .plus-btn :global(.icon) { transition: transform var(--t-fast) var(--ease-out); }
   .plus-btn.open :global(.icon) { transform: rotate(45deg); }
-  /* Desktop: only the ACTIVE language is shown; clicking it offers the others. */
   .lang-chip {
     flex-shrink: 0;
     padding: 7px 11px;
@@ -867,7 +923,7 @@
     transition: background var(--t-fast) var(--ease-out);
   }
   .search-suggest button:hover,
-  .search-suggest button.active { background: color-mix(in srgb, var(--iris) 12%, transparent); }
+  .search-suggest button.active { background: color-mix(in srgb, var(--iris) 14%, transparent); }
   .font-name { min-width: 0; overflow-wrap: anywhere; }
   .font-category {
     font: 500 10px/1 var(--font-mono);
@@ -953,7 +1009,7 @@
     transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .plus-menu__item:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--iris) 12%, transparent);
+    background: color-mix(in srgb, var(--iris) 14%, transparent);
     color: var(--iris);
   }
   .plus-menu__item:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -971,7 +1027,7 @@
     text-align: left;
     transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
-  .lang-item:hover { background: color-mix(in srgb, var(--iris) 12%, transparent); color: var(--iris); }
+  .lang-item:hover { background: color-mix(in srgb, var(--iris) 14%, transparent); color: var(--iris); }
   .lang-item__tag {
     flex: 0 0 auto;
     min-width: 44px;
@@ -1001,7 +1057,7 @@
     .search-shell { height: 58px; }
     .bar-inner { padding: 0 8px; gap: 6px; }
     .bar-inner input { font-size: 17px; }
-    .back-btn, .plus-btn, .bar-random { width: 34px; height: 34px; }
+    .back-btn, .plus-btn, .bar-random, .send-btn { width: 34px; height: 34px; }
     .action-icon { width: 44px; height: 44px; }
     .action-search { width: 44px; padding: 0; }
     .action-label { display: none; }
