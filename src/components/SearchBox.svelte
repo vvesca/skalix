@@ -39,9 +39,6 @@
   let active = $state(-1);
   let blurTimer: number | undefined;
 
-  /* VERDICT is resolved locally, on every keystroke, straight from the
-     catalogue. Green is instant; red still waits for a pause or a failed
-     Enter, so a half-typed name never flashes red (I17). */
   let verdict = $state<"idle" | "typing" | "valid" | "invalid">("idle");
   let found = $state<FontCard | null>(null);
   let editing = $state(false);
@@ -57,54 +54,6 @@
   let panelHeight = $state(240);
   let menuLeft = $state(0);
   let menuTop = $state(0);
-
-  /* SUGGESTION TAP GUARD
-     The list used to commit on pointerdown, which on a phone fires the instant
-     a finger lands — a scroll gesture picked a font before it could move, and
-     preventDefault killed the scroll outright. Now touch keeps its native
-     panning (no preventDefault, touch-action: pan-y) and a row is chosen only
-     on pointerup that stayed put: under 10px of travel, under 700ms, and with
-     the list's scrollTop unchanged. The browser's own pointercancel on scroll
-     clears the guard as a second net. Mouse still prevents default on down so
-     the input never loses focus mid-click. */
-  let tapGuard: {
-    id: number; x: number; y: number; t: number; scroll: number; moved: boolean;
-  } | null = null;
-
-  const TAP_SLOP = 10;
-  const TAP_MS = 700;
-
-  function suggestDown(e: PointerEvent) {
-    if (e.pointerType === "mouse") e.preventDefault();
-    tapGuard = {
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      t: performance.now(),
-      scroll: panelRef?.scrollTop ?? 0,
-      moved: false
-    };
-  }
-
-  function suggestMove(e: PointerEvent) {
-    const g = tapGuard;
-    if (!g || e.pointerId !== g.id) return;
-    if (Math.abs(e.clientX - g.x) > TAP_SLOP || Math.abs(e.clientY - g.y) > TAP_SLOP) g.moved = true;
-  }
-
-  function suggestUp(e: PointerEvent, f: FontCard) {
-    const g = tapGuard;
-    tapGuard = null;
-    if (!g || e.pointerId !== g.id || g.moved) return;
-    if (performance.now() - g.t > TAP_MS) return;
-    if ((panelRef?.scrollTop ?? 0) !== g.scroll) return;
-    if (Math.abs(e.clientX - g.x) > TAP_SLOP || Math.abs(e.clientY - g.y) > TAP_SLOP) return;
-    pick(f);
-  }
-
-  function suggestCancel() {
-    tapGuard = null;
-  }
 
   const W = S(180, SPRING.open[0], SPRING.open[1]);
   const H = S(48, SPRING.height[0], SPRING.height[1]);
@@ -161,8 +110,6 @@
     editing = false;
   }
 
-  /* Seed once, so a query carried over from the results screen already reads
-     as found when the bar is opened on the landing page. */
   $effect(() => {
     if (seeded || appState.catalogStatus !== "ready") return;
     seeded = true;
@@ -187,8 +134,6 @@
     if (magRef) magRef.style.transform = `scale(${P.x})`;
   }
 
-  /* offsetWidth / offsetHeight ignore the entrance transform, so the bar never
-     freezes at a scaled-down width. */
   function measure() {
     const shell = shellRef;
     if (!shell) return;
@@ -649,12 +594,13 @@
             role="option"
             aria-selected={i === active}
             class:active={i === active}
-            onpointerdown={suggestDown}
-            onpointermove={suggestMove}
-            onpointerup={(e) => suggestUp(e, s)}
-            onpointercancel={suggestCancel}
-            onkeydown={(e) => {
-              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(s); }
+            onpointerdown={(e) => {
+              /* FIX for issue #2: stopPropagation prevents the click from
+                 bubbling to the toolbar buttons (role / scenario / tone /
+                 contrast) that sit behind the dropdown on the results page. */
+              e.preventDefault();
+              e.stopPropagation();
+              pick(s);
             }}
           >
             <span class="font-name">{s.name}</span>
@@ -861,7 +807,6 @@
   .back-btn:hover, .plus-btn:hover, .bar-random:hover:not(:disabled) { background: var(--field); color: var(--iris); }
   .back-btn:active, .plus-btn:active, .bar-random:active:not(:disabled) { transform: scale(0.94); }
   .bar-random:disabled { opacity: 0.45; cursor: not-allowed; }
-  /* Send: a bare arrow pointing straight right, in the brand accent. */
   .send-btn {
     display: flex;
     align-items: center;
@@ -929,7 +874,6 @@
     list-style: none;
     overflow-y: auto;
     overscroll-behavior: contain;
-    /* Vertical panning belongs to the list; a tap is resolved on pointerup. */
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     border-radius: var(--r-md);
@@ -973,7 +917,6 @@
     cursor: pointer;
     border-radius: 10px;
     text-align: left;
-    /* The row must not swallow the vertical drag either. */
     touch-action: pan-y;
     -webkit-user-select: none;
     user-select: none;
@@ -1110,7 +1053,6 @@
     .search-main { background: var(--glass-solid); }
     .search-suggest { background: var(--glass-strong-solid); }
   }
-  /* Phone: the three collapsed-row controls are 1px larger (44 → 45). */
   @media (max-width: 767px) {
     .search-shell { height: 58px; }
     .bar-inner { padding: 0 8px; gap: 6px; }

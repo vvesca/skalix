@@ -194,86 +194,94 @@
 
 {#if open && m && plan}
   <div class="artboard" role="dialog" aria-modal="true" aria-label="{t('artboard.title')}: {plan.display.font} × {plan.body.font}">
-    <div class="artboard__top glass-strong">
-      <header class="artboard__bar">
-        <button
-          bind:this={closeRef}
-          class="icon-btn"
-          onclick={closeArtboard}
-          aria-label={t("a11y.close")}
-          use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 1500 }}
-        ><Icon name="x" size={17} /></button>
 
-        <div class="artboard__title">
-          <strong>{plan.display.font} × {plan.body.font}</strong>
-          <span class="score-chip" class:perfect={m.tier === "perfect"}>{m.score}</span>
-        </div>
+    <!-- FLOATING EDITOR PANEL.
+         The panel is now a floating island with margins from every edge and
+         rounded corners — it no longer stretches edge-to-edge. The specimen
+         scroll area below reserves enough top padding so its content never
+         hides under the panel. -->
+    <div class="artboard__top-wrap">
+      <div class="artboard__top glass-strong">
+        <header class="artboard__bar">
+          <button
+            bind:this={closeRef}
+            class="icon-btn"
+            onclick={closeArtboard}
+            aria-label={t("a11y.close")}
+            use:helpTip={{ title: t("tips.close.title"), body: t("tips.close.body"), delay: 1500 }}
+          ><Icon name="x" size={17} /></button>
 
-        <div class="artboard__actions">
-          <button class="text-btn" onclick={copyCss}><Icon name="copy" size={14} />{t("artboard.css")}</button>
-          <button class="text-btn" onclick={exportPng} disabled={exporting}>
-            <Icon name={exporting ? "loader" : "image"} size={14} />{t("artboard.png")}
-          </button>
+          <div class="artboard__title">
+            <strong>{plan.display.font} × {plan.body.font}</strong>
+            <span class="score-chip" class:perfect={m.tier === "perfect"}>{m.score}</span>
+          </div>
+
+          <div class="artboard__actions">
+            <button class="text-btn" onclick={copyCss}><Icon name="copy" size={14} />{t("artboard.css")}</button>
+            <button class="text-btn" onclick={exportPng} disabled={exporting}>
+              <Icon name={exporting ? "loader" : "image"} size={14} />{t("artboard.png")}
+            </button>
+            <button
+              class="icon-btn"
+              onclick={copyLink}
+              aria-label={t("a11y.link")}
+              use:helpTip={{ title: t("tips.link.title"), body: t("tips.link.body"), delay: 1500 }}
+            ><Icon name="link" size={16} /></button>
+          </div>
+        </header>
+
+        <div class="controls">
+          <div class="segmented" role="group" aria-label="Sample language">
+            <button class:active={lang === "ru"} onclick={() => (lang = "ru")}>{t("artboard.ru")}</button>
+            <button class:active={lang === "en"} onclick={() => (lang = "en")}>{t("artboard.en")}</button>
+            <button class:active={lang === "custom"} onclick={() => (lang = "custom")}>{t("artboard.custom")}</button>
+          </div>
+
+          {#if lang === "custom"}
+            <input
+              class="custom-input"
+              type="text"
+              bind:value={customText}
+              placeholder={t("artboard.custom_placeholder")}
+              aria-label={t("artboard.custom")}
+            />
+          {/if}
+
+          <label class="range">
+            <span>{t("artboard.h1")} <b>{h1Size}px</b></span>
+            <input type="range" min="40" max="96" step="1" bind:value={h1Size} />
+          </label>
+
+          <label class="range">
+            <span>{t("artboard.body")} <b>{bodySize}px</b></span>
+            <input type="range" min="14" max="20" step="1" bind:value={bodySize} />
+          </label>
+
+          <label class="color">
+            <span>{t("artboard.fg")}</span>
+            <input type="color" bind:value={fg} aria-label={t("artboard.fg")} />
+          </label>
+
+          <label class="color">
+            <span>{t("artboard.bg")}</span>
+            <input type="color" bind:value={bg} aria-label={t("artboard.bg")} />
+          </label>
+
+          <span class="contrast-pill" class:ok={badge !== "fail"} class:bad={badge === "fail"} title={t("artboard.contrast")}>
+            {ratio.toFixed(2)} · {badge === "fail" ? "FAIL" : badge}
+          </span>
+
           <button
             class="icon-btn"
-            onclick={copyLink}
-            aria-label={t("a11y.link")}
-            use:helpTip={{ title: t("tips.link.title"), body: t("tips.link.body"), delay: 1500 }}
-          ><Icon name="link" size={16} /></button>
-        </div>
-      </header>
+            onclick={resetColors}
+            aria-label={t("a11y.reset_colors")}
+            use:helpTip={{ title: t("tips.reset_colors.title"), body: t("tips.reset_colors.body"), delay: 1500 }}
+          ><Icon name="refresh" size={15} /></button>
 
-      <div class="controls">
-        <div class="segmented" role="group" aria-label="Sample language">
-          <button class:active={lang === "ru"} onclick={() => (lang = "ru")}>{t("artboard.ru")}</button>
-          <button class:active={lang === "en"} onclick={() => (lang = "en")}>{t("artboard.en")}</button>
-          <button class:active={lang === "custom"} onclick={() => (lang = "custom")}>{t("artboard.custom")}</button>
-        </div>
-
-        {#if lang === "custom"}
-          <input
-            class="custom-input"
-            type="text"
-            bind:value={customText}
-            placeholder={t("artboard.custom_placeholder")}
-            aria-label={t("artboard.custom")}
-          />
-        {/if}
-
-        <label class="range">
-          <span>{t("artboard.h1")} <b>{h1Size}px</b></span>
-          <input type="range" min="40" max="96" step="1" bind:value={h1Size} />
-        </label>
-
-        <label class="range">
-          <span>{t("artboard.body")} <b>{bodySize}px</b></span>
-          <input type="range" min="14" max="20" step="1" bind:value={bodySize} />
-        </label>
-
-        <label class="color">
-          <span>{t("artboard.fg")}</span>
-          <input type="color" bind:value={fg} aria-label={t("artboard.fg")} />
-        </label>
-
-        <label class="color">
-          <span>{t("artboard.bg")}</span>
-          <input type="color" bind:value={bg} aria-label={t("artboard.bg")} />
-        </label>
-
-        <span class="contrast-pill" class:ok={badge !== "fail"} class:bad={badge === "fail"} title={t("artboard.contrast")}>
-          {ratio.toFixed(2)} · {badge === "fail" ? "FAIL" : badge}
-        </span>
-
-        <button
-          class="icon-btn"
-          onclick={resetColors}
-          aria-label={t("a11y.reset_colors")}
-          use:helpTip={{ title: t("tips.reset_colors.title"), body: t("tips.reset_colors.body"), delay: 1500 }}
-        ><Icon name="refresh" size={15} /></button>
-
-        <div class="segmented" role="group" aria-label="Viewport">
-          <button class:active={viewport === "desktop"} onclick={() => (viewport = "desktop")}>{t("artboard.desktop")}</button>
-          <button class:active={viewport === "mobile"} onclick={() => (viewport = "mobile")}>{t("artboard.mobile")}</button>
+          <div class="segmented" role="group" aria-label="Viewport">
+            <button class:active={viewport === "desktop"} onclick={() => (viewport = "desktop")}>{t("artboard.desktop")}</button>
+            <button class:active={viewport === "mobile"} onclick={() => (viewport = "mobile")}>{t("artboard.mobile")}</button>
+          </div>
         </div>
       </div>
     </div>
@@ -321,11 +329,27 @@
     animation: art-in 320ms var(--ease-out) both;
   }
   @keyframes art-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* FLOATING EDITOR PANEL — desktop.
+     The wrapper is the floating island: fixed, centred horizontally, with
+     margins from every edge. The panel itself keeps the glass body and gets
+     rounded corners from the wrapper's border-radius. pointer-events: none
+     on the wrapper lets clicks pass through the empty space around the panel. */
+  .artboard__top-wrap {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 71;
+    width: min(1100px, calc(100vw - 24px));
+    pointer-events: none;
+  }
   .artboard__top {
-    flex-shrink: 0;
-    border-left: none;
-    border-right: none;
-    border-top: none;
+    pointer-events: auto;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-ambient);
+    overflow: hidden;
   }
   .artboard__bar {
     display: flex;
@@ -473,10 +497,13 @@
   }
   .contrast-pill.ok { background: color-mix(in srgb, var(--mint) 15%, transparent); color: var(--mint); }
   .contrast-pill.bad { background: color-mix(in srgb, var(--rose) 15%, transparent); color: var(--rose); }
+
+  /* Scroll area: top padding reserves room for the floating panel so the
+     specimen's top edge is never hidden under it. */
   .artboard__scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 28px 20px 90px;
+    padding: 200px 20px 90px;
   }
   .font-note {
     display: flex;
@@ -512,12 +539,33 @@
   .ladder__row { display: grid; gap: 8px; min-width: 0; }
   .ladder__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; opacity: 0.9; min-width: 0; }
   .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
-  /* anywhere (not break-word) also shrinks the min-content width,
-     so long words wrap INSIDE the phone frame instead of overflowing it. */
   .ladder__row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 640px) {
-    .artboard__bar { flex-wrap: wrap; }
+
+  /* FLOATING EDITOR PANEL — phone.
+     Tighter margins, smaller radius, still floating. */
+  @media (max-width: 767px) {
+    .artboard__top-wrap {
+      top: 8px;
+      width: calc(100vw - 16px);
+    }
+    .artboard {
+      --panel-h: auto;
+    }
+    .artboard__bar {
+      flex-wrap: wrap;
+      padding: 10px 12px 6px;
+      gap: 8px;
+    }
+    .controls {
+      padding: 6px 12px 10px;
+      gap: 8px;
+    }
     .range input { width: 110px; }
-    .artboard__scroll { padding: 20px 14px 80px; }
+    .artboard__scroll {
+      padding: 220px 14px 80px;
+    }
+  }
+  @media (max-width: 640px) {
+    .artboard__scroll { padding: 220px 14px 80px; }
   }
 </style>

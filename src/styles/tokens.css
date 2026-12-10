@@ -1,18 +1,13 @@
 :root {
   color-scheme: light;
 
-  /* LIGHT THEME — real light: white canvas, near-black ink. */
   --bg: #FFFFFF;
   --ink: #101014;
   --muted: #5A6478;
-  /* One step lighter than --muted, for secondary copy that should recede
-     without disappearing (landing description, "Try:" label). */
   --muted-soft: #6B7488;
 
   /* BRAND ACCENT — teal #68bdc2.
-     Dark theme carries the exact brand value; the light theme uses the same
-     hue deepened, because #68bdc2 on white is only 2.3:1 and would make every
-     accent-coloured label unreadable. */
+     Light theme uses the hue deepened: #68bdc2 on white is only 2.3:1. */
   --iris: #2F858C;
   --violet: #5AAEB4;
   --on-accent: #FFFFFF;
@@ -22,13 +17,14 @@
   --amber: #B45309;
   --rose: #E11D48;
 
-  /* Matte glass surfaces — white translucent glass, dark hairlines */
+  /* Matte glass surfaces — white translucent glass, dark hairlines.
+     Borders are 20% opaque so they recede but never disappear. */
   --surface: rgba(255, 255, 255, 0.66);
   --glass: rgba(255, 255, 255, 0.55);
   --search-glass: rgba(255, 255, 255, 0.6);
   --field: rgba(16, 16, 20, 0.05);
-  --line: rgba(16, 16, 20, 0.1);
-  --line-strong: rgba(16, 16, 20, 0.18);
+  --line: rgba(16, 16, 20, 0.20);
+  --line-strong: rgba(16, 16, 20, 0.30);
   --scrim: rgba(255, 255, 255, 0.66);
   --tip-bg: rgba(16, 16, 20, 0.92);
   --tip-ink: #FFFFFF;
@@ -38,19 +34,16 @@
   --glass-solid: rgba(255, 255, 255, 0.92);
   --glass-strong-solid: rgba(255, 255, 255, 0.96);
 
-  /* Shape */
   --r-sm: 10px;
   --r-md: 14px;
   --r-lg: 20px;
   --r-pill: 999px;
 
-  /* Type — Roboto everywhere; weight carries the hierarchy */
   --font-ui: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Roboto", system-ui, -apple-system, sans-serif;
   --font-mono: "Roboto", system-ui, sans-serif;
   --font-bg: "Roboto", system-ui, sans-serif;
 
-  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --t-fast: 200ms;
@@ -61,13 +54,11 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* DARK THEME — charcoal canvas #131313, light ink */
   --bg: #131313;
   --ink: #F4F5F7;
   --muted: #8F95A0;
   --muted-soft: #A3A9B5;
 
-  /* The brand accent, exactly as specified. */
   --iris: #68bdc2;
   --violet: #9AD9DD;
   --on-accent: #062023;
@@ -77,13 +68,12 @@
   --amber: #FBBF24;
   --rose: #FB7185;
 
-  /* Deep translucent glass — background words stay visible through it */
   --surface: rgba(19, 19, 19, 0.35);
   --glass: rgba(19, 19, 19, 0.3);
   --search-glass: rgba(19, 19, 19, 0.32);
   --field: rgba(255, 255, 255, 0.045);
-  --line: rgba(255, 255, 255, 0.085);
-  --line-strong: rgba(255, 255, 255, 0.15);
+  --line: rgba(255, 255, 255, 0.20);
+  --line-strong: rgba(255, 255, 255, 0.30);
   --scrim: rgba(10, 10, 10, 0.66);
   --tip-bg: rgba(36, 36, 38, 0.92);
   --tip-ink: #F4F5F7;
@@ -94,10 +84,6 @@
   --glass-strong-solid: rgba(24, 24, 26, 0.95);
 }
 
-/* MOBILE / TOUCH: the panels keep the SAME translucent glass as on desktop —
-   the point of the surface is a real blurred backdrop, not a flat dark film.
-   Near-opaque tints are kept ONLY in --glass-solid / --glass-strong-solid,
-   used by the @supports fallback when backdrop-filter is unsupported. */
 @media (pointer: coarse), (max-width: 767px) {
   :root {
     --surface: rgba(255, 255, 255, 0.6);
