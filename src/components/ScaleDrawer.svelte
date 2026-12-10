@@ -95,6 +95,13 @@
     downloadMarkdown(buildScaleMarkdown(i), name);
     showToast(t("toast.downloaded_md"));
   }
+
+  /* Custom stepper arrows for number inputs — background-free, just icons. */
+  function stepNum(field: 'lineHeight' | 'tracking', delta: number, min: number, max: number, step: number) {
+    const cur = Number(scaleState.draft[field] ?? 0);
+    const next = Math.min(max, Math.max(min, cur + delta * step));
+    scaleState.draft[field] = Math.round(next * 1000) / 1000;
+  }
 </script>
 
 {#if scaleState.open && input}
@@ -169,16 +176,30 @@
               onclick={() => (scaleState.draft.lineHeight = "auto")}
               aria-pressed={draft.lineHeight === "auto"}
             >auto</button>
-            <input
-              class="num"
-              type="number"
-              min="1"
-              max="2.2"
-              step="0.05"
-              value={draft.lineHeight === "auto" ? 1.5 : draft.lineHeight}
-              oninput={(e) => (scaleState.draft.lineHeight = Number(e.currentTarget.value) || "auto")}
-              aria-label={tx("Межстрочный интервал", "Line height")}
-            />
+            <div class="num-wrap">
+              <button
+                class="num-arrow"
+                type="button"
+                aria-label="Decrease line-height"
+                onclick={() => stepNum('lineHeight', -1, 1, 2.2, 0.05)}
+              ><Icon name="chevron-down" size={12} /></button>
+              <input
+                class="num"
+                type="number"
+                min="1"
+                max="2.2"
+                step="0.05"
+                value={draft.lineHeight === "auto" ? 1.5 : draft.lineHeight}
+                oninput={(e) => (scaleState.draft.lineHeight = Number(e.currentTarget.value) || "auto")}
+                aria-label={tx("Межстрочный интервал", "Line height")}
+              />
+              <button
+                class="num-arrow"
+                type="button"
+                aria-label="Increase line-height"
+                onclick={() => stepNum('lineHeight', 1, 1, 2.2, 0.05)}
+              ><Icon name="chevron-down" size={12} class="up" /></button>
+            </div>
           </div>
         </div>
 
@@ -191,16 +212,30 @@
               onclick={() => (scaleState.draft.tracking = "auto")}
               aria-pressed={draft.tracking === "auto"}
             >auto</button>
-            <input
-              class="num"
-              type="number"
-              min="-0.05"
-              max="0.1"
-              step="0.005"
-              value={draft.tracking === "auto" ? 0 : draft.tracking}
-              oninput={(e) => (scaleState.draft.tracking = Number(e.currentTarget.value))}
-              aria-label={tx("Межбуквенный интервал", "Tracking")}
-            />
+            <div class="num-wrap">
+              <button
+                class="num-arrow"
+                type="button"
+                aria-label="Decrease tracking"
+                onclick={() => stepNum('tracking', -1, -0.05, 0.1, 0.005)}
+              ><Icon name="chevron-down" size={12} /></button>
+              <input
+                class="num"
+                type="number"
+                min="-0.05"
+                max="0.1"
+                step="0.005"
+                value={draft.tracking === "auto" ? 0 : draft.tracking}
+                oninput={(e) => (scaleState.draft.tracking = Number(e.currentTarget.value))}
+                aria-label={tx("Межбуквенный интервал", "Tracking")}
+              />
+              <button
+                class="num-arrow"
+                type="button"
+                aria-label="Increase tracking"
+                onclick={() => stepNum('tracking', 1, -0.05, 0.1, 0.005)}
+              ><Icon name="chevron-down" size={12} class="up" /></button>
+            </div>
           </div>
         </div>
       </div>
@@ -406,17 +441,53 @@
     transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .mini.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .num {
-    width: 78px;
-    padding: 7px 9px;
+
+  /* FIX for issue #3: custom stepper arrows — background-free, just icons.
+     The native number-input spinners are hidden; our own arrows sit beside
+     the field with no background, only a hover tint. */
+  .num-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: var(--field);
+    overflow: hidden;
+  }
+  .num {
+    width: 62px;
+    padding: 7px 6px;
+    border: none;
+    background: transparent;
     color: var(--ink);
     font: 400 12px/1 var(--font-ui);
     outline: none;
+    -moz-appearance: textfield;
   }
-  .num:focus { border-color: color-mix(in srgb, var(--iris) 55%, var(--line)); }
+  .num::-webkit-inner-spin-button,
+  .num::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+    background: transparent;
+  }
+  .num:focus { background: color-mix(in srgb, var(--iris) 6%, transparent); }
+  .num-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .num-arrow:hover { background: var(--glass); color: var(--iris); }
+  .num-arrow:active { background: color-mix(in srgb, var(--iris) 12%, transparent); }
+  .num-arrow :global(.up) { transform: rotate(180deg); }
 
   .preview {
     display: flex;

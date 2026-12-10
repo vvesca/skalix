@@ -52,7 +52,6 @@
   let closeRef = $state<HTMLButtonElement | null>(null);
   let loadToken = 0;
 
-  /* Detect coarse screen (phone/tablet) to set default viewport. */
   let coarse = $state(window.innerWidth <= 767);
   $effect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -74,7 +73,6 @@
     bg = colors.bg;
     bridgeVariant = match.tier_plan.bridge.variant;
     lang = untrack(() => localeState.current);
-    /* Default viewport depends on screen size: mobile on phone, desktop on PC. */
     viewport = coarse ? "mobile" : "desktop";
     const token = ++loadToken;
     fontState = "loading";
@@ -206,7 +204,6 @@
 {#if open && m && plan}
   <div class="artboard" role="dialog" aria-modal="true" aria-label="{t('artboard.title')}: {plan.display.font} × {plan.body.font}">
 
-    <!-- FLOATING EDITOR PANEL. -->
     <div class="artboard__top-wrap">
       <div class="artboard__top glass-strong">
         <header class="artboard__bar">
@@ -300,10 +297,6 @@
         <p class="font-note warn"><Icon name="alert" size={13} />{t("artboard.fallback")}</p>
       {/if}
 
-      <!-- Specimen width depends on viewport state:
-           - desktop: same width as the floating editor panel (min(1100px, 100vw - 24px))
-           - mobile: smartphone format (390px on desktop, calc(100vw - 32px) on phone)
-           - desktop on phone: 16:9 horizontal monitor format -->
       <div
         class="specimen"
         class:specimen--desktop={viewport === 'desktop'}
@@ -343,7 +336,6 @@
   }
   @keyframes art-in { from { opacity: 0; } to { opacity: 1; } }
 
-  /* FLOATING EDITOR PANEL — desktop. */
   .artboard__top-wrap {
     position: fixed;
     top: 12px;
@@ -524,8 +516,6 @@
   }
   .font-note.warn { color: var(--amber); }
 
-  /* Specimen: width depends on viewport state.
-     All borders use var(--line) for consistent opacity. */
   .specimen {
     margin: 0 auto;
     min-width: 0;
@@ -547,12 +537,10 @@
     to { opacity: 1; transform: none; }
   }
 
-  /* Desktop viewport: same width as the floating editor panel. */
   .specimen--desktop {
     max-width: min(1100px, calc(100vw - 24px));
   }
 
-  /* Mobile viewport: smartphone format. */
   .specimen--mobile {
     max-width: 390px;
   }
@@ -562,11 +550,16 @@
   .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
   .ladder__row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
-  /* FLOATING EDITOR PANEL — phone. */
   @media (max-width: 767px) {
     .artboard__top-wrap {
       top: 8px;
       width: calc(100vw - 16px);
+    }
+    /* FIX for issue #4: border-radius only on top, so scrolling content
+       disappears under straight bottom edges instead of peeking through
+       the rounded corners. */
+    .artboard__top {
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
     }
     .artboard__bar {
       flex-wrap: wrap;
@@ -578,19 +571,23 @@
       gap: 8px;
     }
     .range input { width: 110px; }
+    /* FIX for issue #2: smaller gap between panel and specimen on phone. */
     .artboard__scroll {
-      padding: 220px 14px 80px;
+      padding: 180px 14px 80px;
     }
-
-    /* On phone: desktop viewport becomes 16:9 horizontal monitor format. */
+    /* FIX for issue #1: both specimen modes share the panel's width. */
     .specimen--desktop {
       aspect-ratio: 16/9;
       max-width: 100%;
     }
-
-    /* On phone: mobile viewport is full width minus margins. */
     .specimen--mobile {
-      max-width: calc(100vw - 32px);
+      max-width: 100%;
+    }
+  }
+  /* FIX for issue #2: on desktop, reduce the gap between panel and specimen. */
+  @media (min-width: 768px) {
+    .artboard__scroll {
+      padding: 160px 20px 90px;
     }
   }
 </style>
