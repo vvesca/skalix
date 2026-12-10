@@ -555,11 +555,9 @@
       top: 8px;
       width: calc(100vw - 16px);
     }
-    /* FIX for issue #4: border-radius only on top, so scrolling content
-       disappears under straight bottom edges instead of peeking through
-       the rounded corners. */
+    /* FIX: all four corners rounded on phone, matching the specimen below. */
     .artboard__top {
-      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      border-radius: var(--r-lg);
     }
     .artboard__bar {
       flex-wrap: wrap;
@@ -571,11 +569,12 @@
       gap: 8px;
     }
     .range input { width: 110px; }
-    /* FIX for issue #2: smaller gap between panel and specimen on phone. */
+    /* FIX: bigger gap between the floating panel and the specimen so scrolling
+       content never peeks under the rounded corners. */
     .artboard__scroll {
-      padding: 180px 14px 80px;
+      padding: 220px 14px 80px;
     }
-    /* FIX for issue #1: both specimen modes share the panel's width. */
+    /* FIX: specimen matches the panel width exactly on phone. */
     .specimen--desktop {
       aspect-ratio: 16/9;
       max-width: 100%;
@@ -584,7 +583,6 @@
       max-width: 100%;
     }
   }
-  /* FIX for issue #2: on desktop, reduce the gap between panel and specimen. */
   @media (min-width: 768px) {
     .artboard__scroll {
       padding: 160px 20px 90px;
