@@ -18,13 +18,13 @@
   --rose: #E11D48;
 
   /* Matte glass surfaces — white translucent glass, dark hairlines.
-     Borders are 20% opaque so they recede but never disappear. */
+     Borders are 10% opaque so they whisper instead of drawing attention. */
   --surface: rgba(255, 255, 255, 0.66);
   --glass: rgba(255, 255, 255, 0.55);
   --search-glass: rgba(255, 255, 255, 0.6);
   --field: rgba(16, 16, 20, 0.05);
-  --line: rgba(16, 16, 20, 0.20);
-  --line-strong: rgba(16, 16, 20, 0.30);
+  --line: rgba(16, 16, 20, 0.10);
+  --line-strong: rgba(16, 16, 20, 0.20);
   --scrim: rgba(255, 255, 255, 0.66);
   --tip-bg: rgba(16, 16, 20, 0.92);
   --tip-ink: #FFFFFF;
@@ -72,8 +72,8 @@
   --glass: rgba(19, 19, 19, 0.3);
   --search-glass: rgba(19, 19, 19, 0.32);
   --field: rgba(255, 255, 255, 0.045);
-  --line: rgba(255, 255, 255, 0.20);
-  --line-strong: rgba(255, 255, 255, 0.30);
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.20);
   --scrim: rgba(10, 10, 10, 0.66);
   --tip-bg: rgba(36, 36, 38, 0.92);
   --tip-ink: #F4F5F7;
