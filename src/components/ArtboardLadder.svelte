@@ -7,7 +7,7 @@
   import {
     appState, closeArtboard, getFont, showToast, buildShareUrl
   } from "../stores/app.svelte";
-  import { t, localeState } from "../stores/locale.svelte";
+  import { t, tx, localeState } from "../stores/locale.svelte";
   import { ensureFontsForPlan, type FontStatus } from "../lib/fallback-guard";
   import { copyText } from "../lib/clipboard";
   import { exportSystemPng } from "../lib/export-png";
@@ -247,8 +247,9 @@
             />
           {/if}
 
+          <!-- Renamed: "h1" → "Размер". The slider still drives h1Size. -->
           <label class="range">
-            <span>{t("artboard.h1")} <b>{h1Size}px</b></span>
+            <span>{tx("Размер", "Size")} <b>{h1Size}px</b></span>
             <input type="range" min="40" max="96" step="1" bind:value={h1Size} />
           </label>
 
@@ -293,9 +294,12 @@
         <p class="font-note warn"><Icon name="alert" size={13} />{t("artboard.fallback")}</p>
       {/if}
 
+      <!-- The specimen now matches the floating panel's width exactly:
+           min(1100px, 100vw − 24px) on desktop, 390px on mobile. Same
+           horizontal margins, same rounded corners, same glass border. -->
       <div
         class="specimen"
-        style="background: {bg}; color: {fg}; max-width: {viewport === 'mobile' ? 390 : 860}px"
+        style="background: {bg}; color: {fg};"
       >
         {#each hierarchy as step (step.level)}
           <div class="ladder__row">
@@ -513,12 +517,16 @@
     margin: 0 auto 16px;
     font: 400 11px/1 var(--font-mono);
     color: var(--muted);
-    max-width: 860px;
+    max-width: 1100px;
   }
   .font-note.warn { color: var(--amber); }
+
+  /* Specimen: same width as the floating editor panel, same margins, same
+     rounded corners. On mobile it shrinks to 390px. */
   .specimen {
     margin: 0 auto;
-    max-width: 100%;
+    width: 100%;
+    max-width: min(1100px, calc(100vw - 24px));
     min-width: 0;
     padding: clamp(22px, 4vw, 48px);
     border-radius: var(--r-lg);
@@ -528,7 +536,6 @@
     gap: 30px;
     animation: specimen-in 520ms var(--ease-out) both;
     transition:
-      max-width 420ms var(--ease-inout),
       background 300ms ease,
       color 300ms ease;
   }
@@ -541,15 +548,11 @@
   .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
   .ladder__row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
-  /* FLOATING EDITOR PANEL — phone.
-     Tighter margins, smaller radius, still floating. */
+  /* FLOATING EDITOR PANEL — phone. */
   @media (max-width: 767px) {
     .artboard__top-wrap {
       top: 8px;
       width: calc(100vw - 16px);
-    }
-    .artboard {
-      --panel-h: auto;
     }
     .artboard__bar {
       flex-wrap: wrap;
@@ -563,6 +566,9 @@
     .range input { width: 110px; }
     .artboard__scroll {
       padding: 220px 14px 80px;
+    }
+    .specimen {
+      max-width: 390px;
     }
   }
   @media (max-width: 640px) {
