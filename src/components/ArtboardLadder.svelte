@@ -52,6 +52,16 @@
   let closeRef = $state<HTMLButtonElement | null>(null);
   let loadToken = 0;
 
+  /* Detect coarse screen (phone/tablet) to set default viewport. */
+  let coarse = $state(window.innerWidth <= 767);
+  $effect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const on = () => (coarse = mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  });
+
   const m = $derived(appState.artboard.match);
   const open = $derived(appState.artboard.open);
   const plan = $derived(m?.tier_plan ?? null);
@@ -64,7 +74,8 @@
     bg = colors.bg;
     bridgeVariant = match.tier_plan.bridge.variant;
     lang = untrack(() => localeState.current);
-    viewport = "desktop";
+    /* Default viewport depends on screen size: mobile on phone, desktop on PC. */
+    viewport = coarse ? "mobile" : "desktop";
     const token = ++loadToken;
     fontState = "loading";
     const accent = getFont(match.tier_plan.display.slug);
@@ -195,11 +206,7 @@
 {#if open && m && plan}
   <div class="artboard" role="dialog" aria-modal="true" aria-label="{t('artboard.title')}: {plan.display.font} × {plan.body.font}">
 
-    <!-- FLOATING EDITOR PANEL.
-         The panel is now a floating island with margins from every edge and
-         rounded corners — it no longer stretches edge-to-edge. The specimen
-         scroll area below reserves enough top padding so its content never
-         hides under the panel. -->
+    <!-- FLOATING EDITOR PANEL. -->
     <div class="artboard__top-wrap">
       <div class="artboard__top glass-strong">
         <header class="artboard__bar">
@@ -247,7 +254,6 @@
             />
           {/if}
 
-          <!-- Renamed: "h1" → "Размер". The slider still drives h1Size. -->
           <label class="range">
             <span>{tx("Размер", "Size")} <b>{h1Size}px</b></span>
             <input type="range" min="40" max="96" step="1" bind:value={h1Size} />
@@ -294,11 +300,14 @@
         <p class="font-note warn"><Icon name="alert" size={13} />{t("artboard.fallback")}</p>
       {/if}
 
-      <!-- The specimen now matches the floating panel's width exactly:
-           min(1100px, 100vw − 24px) on desktop, 390px on mobile. Same
-           horizontal margins, same rounded corners, same glass border. -->
+      <!-- Specimen width depends on viewport state:
+           - desktop: same width as the floating editor panel (min(1100px, 100vw - 24px))
+           - mobile: smartphone format (390px on desktop, calc(100vw - 32px) on phone)
+           - desktop on phone: 16:9 horizontal monitor format -->
       <div
         class="specimen"
+        class:specimen--desktop={viewport === 'desktop'}
+        class:specimen--mobile={viewport === 'mobile'}
         style="background: {bg}; color: {fg};"
       >
         {#each hierarchy as step (step.level)}
@@ -334,11 +343,7 @@
   }
   @keyframes art-in { from { opacity: 0; } to { opacity: 1; } }
 
-  /* FLOATING EDITOR PANEL — desktop.
-     The wrapper is the floating island: fixed, centred horizontally, with
-     margins from every edge. The panel itself keeps the glass body and gets
-     rounded corners from the wrapper's border-radius. pointer-events: none
-     on the wrapper lets clicks pass through the empty space around the panel. */
+  /* FLOATING EDITOR PANEL — desktop. */
   .artboard__top-wrap {
     position: fixed;
     top: 12px;
@@ -485,7 +490,7 @@
     width: 30px;
     height: 30px;
     padding: 0;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     border-radius: var(--r-pill);
     background: transparent;
     cursor: pointer;
@@ -502,8 +507,6 @@
   .contrast-pill.ok { background: color-mix(in srgb, var(--mint) 15%, transparent); color: var(--mint); }
   .contrast-pill.bad { background: color-mix(in srgb, var(--rose) 15%, transparent); color: var(--rose); }
 
-  /* Scroll area: top padding reserves room for the floating panel so the
-     specimen's top edge is never hidden under it. */
   .artboard__scroll {
     flex: 1;
     overflow-y: auto;
@@ -521,21 +524,21 @@
   }
   .font-note.warn { color: var(--amber); }
 
-  /* Specimen: same width as the floating editor panel, same margins, same
-     rounded corners. On mobile it shrinks to 390px. */
+  /* Specimen: width depends on viewport state.
+     All borders use var(--line) for consistent opacity. */
   .specimen {
     margin: 0 auto;
-    width: 100%;
-    max-width: min(1100px, calc(100vw - 24px));
     min-width: 0;
     padding: clamp(22px, 4vw, 48px);
     border-radius: var(--r-lg);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 30px;
     animation: specimen-in 520ms var(--ease-out) both;
     transition:
+      max-width 420ms var(--ease-inout),
+      aspect-ratio 420ms var(--ease-inout),
       background 300ms ease,
       color 300ms ease;
   }
@@ -543,6 +546,17 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
   }
+
+  /* Desktop viewport: same width as the floating editor panel. */
+  .specimen--desktop {
+    max-width: min(1100px, calc(100vw - 24px));
+  }
+
+  /* Mobile viewport: smartphone format. */
+  .specimen--mobile {
+    max-width: 390px;
+  }
+
   .ladder__row { display: grid; gap: 8px; min-width: 0; }
   .ladder__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; opacity: 0.9; min-width: 0; }
   .ladder__size { font: 400 10px/1 var(--font-mono); color: var(--muted); }
@@ -567,11 +581,16 @@
     .artboard__scroll {
       padding: 220px 14px 80px;
     }
-    .specimen {
-      max-width: 390px;
+
+    /* On phone: desktop viewport becomes 16:9 horizontal monitor format. */
+    .specimen--desktop {
+      aspect-ratio: 16/9;
+      max-width: 100%;
     }
-  }
-  @media (max-width: 640px) {
-    .artboard__scroll { padding: 220px 14px 80px; }
+
+    /* On phone: mobile viewport is full width minus margins. */
+    .specimen--mobile {
+      max-width: calc(100vw - 32px);
+    }
   }
 </style>

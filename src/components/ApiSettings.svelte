@@ -194,7 +194,7 @@
     height: 24px;
     padding: 0;
     border-radius: var(--r-pill);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     background: var(--field);
     cursor: pointer;
     flex-shrink: 0;
@@ -279,8 +279,6 @@
     padding: 12px 16px 14px;
     border-top: 1px solid var(--line);
   }
-  /* The accent is a light teal in the dark theme, so the label on it uses
-     --on-accent instead of white — white on #68bdc2 is only 2.4:1. */
   .api-config {
     display: flex;
     width: 100%;

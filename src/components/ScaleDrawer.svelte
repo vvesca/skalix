@@ -34,7 +34,6 @@
       : ""
   );
 
-  /* Focus trap + return focus to the button that opened the drawer. */
   $effect(() => {
     if (!scaleState.open || !panel) return;
     const el = panel;
@@ -68,7 +67,6 @@
     };
   });
 
-  /* Live preview must use the real families (I4). */
   $effect(() => {
     const m = scaleState.match;
     if (!m) return;
@@ -290,9 +288,6 @@
     animation: scale-fade 260ms ease;
   }
   @keyframes scale-fade { from { opacity: 0; } to { opacity: 1; } }
-  /* Desktop: centred window, same place as every other dialog.
-     The entrance keeps translate(-50%,-50%) inside BOTH keyframes, so the
-     panel never jumps to the top-left corner while it scales in. */
   .scale-panel {
     position: fixed;
     left: 50%;
@@ -494,7 +489,6 @@
   .foot-btn.accent { border-color: color-mix(in srgb, var(--iris) 45%, var(--line)); color: var(--iris); }
   .foot-btn.accent:hover { background: color-mix(in srgb, var(--iris) 10%, transparent); }
 
-  /* Mobile: bottom sheet — unchanged. */
   @media (max-width: 767px) {
     .scale-panel {
       top: auto;
@@ -516,8 +510,5 @@
     .scale__body { padding: 12px 14px 16px; }
     .scale__foot { padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
     .foot-btn { min-width: 72px; padding: 10px 8px; font-size: 11px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .scale-panel { animation: none; }
   }
 </style>
