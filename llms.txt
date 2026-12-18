@@ -1,0 +1,12 @@
+# SKALIX
+
+Статический SPA подбора типографических систем (RU+EN) на Google Fonts. Svelte 5 + Vite 5 + TypeScript, деплой на GitHub Pages. Бесплатно, без бэкенда.
+
+<!-- Генерируется, не редактировать вручную. -->
+
+## Docs
+- [AGENTS.md](AGENTS.md): правила работы агента, команды, ограничения.
+- [MEMORY.md](MEMORY.md): индекс знаний — предпочтения, инварианты, motion, уроки.
+- [docs/STATE.md](docs/STATE.md): текущее состояние, очередь, блокеры.
+- [docs/TODO.md](docs/TODO.md): активные задачи и приоритеты.
+- [docs/DECISIONS.md](docs/DECISIONS.md): журнал решений.
