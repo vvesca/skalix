@@ -38,8 +38,15 @@ SKALIX — статический SPA подбора типографическ�
 - Если `staging` нет — создай от `main`.
 
 ## Commands
-Типовые npm-скрипты: `npm install`, `npm run dev`, `npm run build`, `npm run preview`, `npm run check`, `npm test`.
-Актуальный список — в `package.json`. Если скрипта нет — не выдумывай, спроси.
+- `npm install`
+- `npm run dev` — Vite dev-сервер
+- `npm run build` — `vite build`
+- `npm run preview` — превью на порту 4173
+- `npm run check` — `svelte-check`
+- `npm test` — `vitest run`
+- `npm run test:e2e` — Playwright (только по явной просьбе)
+- `npm run data:build` — пересборка данных (fetch-catalog → audit-glyphs → build-systems → emit-api); не запускать без просьбы
+Если скрипта нет в `package.json` — не выдумывай, спроси.
 
 ## Rules (общие)
 - Не коммитить `node_modules`, `.env`.
